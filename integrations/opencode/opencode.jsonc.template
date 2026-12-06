@@ -1,0 +1,161 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // ───────────────────────────────────────────────────────────────
+  //  Общие настройки
+  //
+  //  Шаблон: install.sh подставляет __AIPLAT_ROOT__ и копирует файл
+  //  в ~/.config/opencode/opencode.jsonc. Руками не устанавливать.
+  // ───────────────────────────────────────────────────────────────
+
+  // Проверять обновления и предупреждать (не устанавливать молча).
+  "update": "notify",
+
+  // Модель по умолчанию — та же, что использовалась до настройки.
+  // Корневой model в V2 не сохраняет вариант (#high и т. п.).
+  "model": "opencode/deepseek-v4.1-flash-free",
+
+  // Правила aiplat для всех проектов: граф, память, задачи.
+  "instructions": ["aiplat-rules.md"],
+
+  // Автоматическая карточка проекта и переиндексация после правок.
+  "plugins": [
+    {
+      "package": "./plugins/aiplat-context",
+      "options": {
+        "python": "__AIPLAT_ROOT__/.venv/bin/python",
+        "pythonpath": "__AIPLAT_ROOT__/src",
+        "timeout": 8000,
+        "reindex_timeout": 120000,
+        // model | deterministic | hybrid
+        "compaction_mode": "hybrid"
+      }
+    }
+  ],
+
+  // Основной агент, если в сессии не выбран другой.
+  // "default_agent": "build",
+
+  // ───────────────────────────────────────────────────────────────
+  //  Права (permissions)
+  //
+  //  Правила читаются сверху вниз, побеждает ПОСЛЕДНЕЕ совпадение.
+  //  Эффекты: allow — без вопросов, ask — спросить, deny — запретить.
+  // ───────────────────────────────────────────────────────────────
+  "permissions": [
+    // За пределы проекта — только с подтверждения…
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+
+    // …кроме папки проектов: там работаем свободно.
+    // Путь подставляется install.sh из PROJECTS_DIR (по умолчанию ~/projects).
+    { "action": "external_directory", "resource": "__PROJECTS_DIR__/*", "effect": "allow" },
+
+    // Чтение настроек OpenCode нужно для обслуживания конфига,
+    // но правка остаётся под вопросом — иначе агент мог бы
+    // сам себе выдать любые права.
+    { "action": "external_directory", "resource": "$HOME/.config/opencode/*", "effect": "allow" },
+    { "action": "read", "resource": "$HOME/.config/opencode/*", "effect": "allow" },
+
+    // Внутри проекта читаем, ищем и правим файлы свободно.
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+
+    // Любая shell-команда по умолчанию — только с подтверждением.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    // Исключения: безопасные read-only команды без вопросов.
+    // Шаблон, оканчивающийся на " *", покрывает и вариант без аргументов.
+    { "action": "shell", "resource": "ls *", "effect": "allow" },
+    { "action": "shell", "resource": "pwd *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "grep *", "effect": "allow" },
+    { "action": "shell", "resource": "find *", "effect": "allow" },
+    { "action": "shell", "resource": "wc *", "effect": "allow" },
+    { "action": "shell", "resource": "head *", "effect": "allow" },
+    { "action": "shell", "resource": "tail *", "effect": "allow" },
+    { "action": "shell", "resource": "file *", "effect": "allow" },
+    { "action": "shell", "resource": "tree *", "effect": "allow" },
+    { "action": "shell", "resource": "jq *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "date *", "effect": "allow" },
+    { "action": "shell", "resource": "uname *", "effect": "allow" },
+
+    // Git: только осмотр репозитория. Всё, что меняет состояние
+    // (commit, merge, push, reset, clean, checkout), — через подтверждение.
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "git remote -v *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch --show-current *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch -a *", "effect": "allow" },
+    { "action": "shell", "resource": "git stash list *", "effect": "allow" }
+  ],
+
+  // ───────────────────────────────────────────────────────────────
+  //  Политики (policies) — жёсткие запреты.
+  //
+  //  В отличие от permissions, их нельзя обойти кнопкой
+  //  «Разрешить всегда» и их не может ослабить конфиг проекта.
+  // ───────────────────────────────────────────────────────────────
+  "policies": [
+    // Повышение привилегий и управление системой.
+    { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:doas *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:su *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:shutdown *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:reboot *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:diskutil *", "effect": "deny" },
+
+    // Перезапись истории в удалённом репозитории.
+    { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" },
+
+    // Секреты: SSH-ключи не читаем и не правим, креды AWS — только чтение запрещено.
+    { "action": "tool.use", "resource": "read:*/.ssh/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*/.ssh/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*/.aws/credentials", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:*/.config/gh/hosts.yml", "effect": "deny" }
+  ],
+
+  // ───────────────────────────────────────────────────────────────
+  //  MCP-серверы
+  //
+  //  aiplat — локальный анализ кода и память проекта (stdio).
+  //  cwd: "." означает рабочую директорию проекта, поэтому сервер
+  //  видит только индекс и знания текущего проекта.
+  // ───────────────────────────────────────────────────────────────
+  "mcp": {
+    "servers": {
+      "aiplat": {
+        "type": "local",
+        "command": [
+          "__AIPLAT_ROOT__/.venv/bin/python",
+          "-m",
+          "aiplat.mcp_server"
+        ],
+        "cwd": ".",
+        "environment": {
+          "PYTHONPATH": "__AIPLAT_ROOT__/src",
+          "AIPLAT_AUTO_INDEX": "1",
+          "AIPLAT_AUTO_REINDEX": "1"
+        },
+        "timeout": { "execution": 600000 }
+      }
+    }
+  }
+
+  // ───────────────────────────────────────────────────────────────
+  //  Полезные опции, которые можно включить позже
+  // ───────────────────────────────────────────────────────────────
+  //
+  // Автоформатирование после правок:
+  // "formatter": true
+  //
+  // Лимиты вывода инструментов:
+  // "tool_output": { "max_lines": 2000, "max_bytes": 51200 }
+}

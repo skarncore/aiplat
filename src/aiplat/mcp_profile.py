@@ -1,0 +1,114 @@
+"""Профиль MCP-инструментов: минимальный набор под содержимое проекта.
+
+Сервер запускается в каталоге проекта. Если исходников поддерживаемых языков
+нет (документационный проект), граф кода бесполезен: его инструменты не
+регистрируются и не занимают контекст модели. Память, задачи и сведения о
+проекте доступны всегда.
+
+Профиль фиксируется на время жизни процесса: после появления кода или смены
+``AIPLAT_TOOLS`` сервер нужно переподключить.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+from typing import Mapping
+
+from mcp.server.mcpserver import MCPServer
+
+from .codeintel.registry import count_sources
+
+MEMORY_TOOLS = frozenset(
+    {
+        "memory_search",
+        "memory_add",
+        "memory_get",
+        "memory_list",
+        "memory_supersede",
+        "memory_mark_stale",
+    }
+)
+TASK_TOOLS = frozenset(
+    {
+        "task_create",
+        "task_status",
+        "task_step",
+        "task_recover",
+        "task_cancel",
+        "task_complete",
+        "task_result",
+    }
+)
+INFO_TOOLS = frozenset({"code_project_info", "code_index_status"})
+CODE_GRAPH_TOOLS = frozenset(
+    {
+        "code_find_symbol",
+        "code_definition",
+        "code_callers",
+        "code_callees",
+        "code_trace",
+        "code_dependencies",
+        "code_symbol_context",
+        "code_reindex",
+    }
+)
+
+BASE_TOOLS = MEMORY_TOOLS | TASK_TOOLS | INFO_TOOLS
+ALL_TOOLS = BASE_TOOLS | CODE_GRAPH_TOOLS
+
+PROFILES: dict[str, frozenset[str]] = {
+    "memory": MEMORY_TOOLS,
+    "base": BASE_TOOLS,
+    "all": ALL_TOOLS,
+}
+
+ENV_VAR = "AIPLAT_TOOLS"
+DEFAULT_PROFILE = "auto"
+
+
+def has_code_sources(root: str | Path) -> bool:
+    """Есть ли в проекте исходники, которые aiplat умеет индексировать."""
+    counts = count_sources(Path(root))
+    return counts["java"] > 0 or counts["py"] > 0 or counts["ts"] > 0
+
+
+def resolve_profile(
+    root: str | Path,
+    *,
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Возвращает имя профиля: ``memory``, ``base``, ``all``.
+
+    ``AIPLAT_TOOLS=auto`` (по умолчанию) выбирает ``base`` для проекта без
+    исходников и ``all`` для проекта с кодом. Неизвестное значение не роняет
+    сервер: пишется предупреждение в stderr и используется ``auto``.
+    """
+    values = os.environ if env is None else env
+    requested = (values.get(ENV_VAR) or DEFAULT_PROFILE).strip().lower()
+
+    if requested in PROFILES:
+        return requested
+    if requested != DEFAULT_PROFILE:
+        print(
+            f"aiplat: неизвестный {ENV_VAR}={requested!r}; использую {DEFAULT_PROFILE}",
+            file=sys.stderr,
+        )
+
+    return "all" if has_code_sources(root) else "base"
+
+
+async def apply_profile(
+    server: MCPServer,
+    root: str | Path,
+    *,
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Убирает из сервера инструменты, не входящие в выбранный профиль."""
+    profile = resolve_profile(root, env=env)
+    allowed = PROFILES[profile]
+    for tool in await server.list_tools():
+        if tool.name not in allowed:
+            server.remove_tool(tool.name)
+    return profile

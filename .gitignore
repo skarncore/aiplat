@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# рабочее состояние платформы
+.aiplat/
+*.db
+*.db-wal
+*.db-shm
+
+.DS_Store
+
+# Node-зависимости TypeScript-индексатора
+node_modules/
+
+# секреты и логи
+.env
+.env.*
+*.log

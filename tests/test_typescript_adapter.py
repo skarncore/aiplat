@@ -1,0 +1,176 @@
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from aiplat.codeintel import (
+    CodeIntel,
+    TypeScriptAdapter,
+    detect_language,
+    detect_languages,
+    reindex_project,
+)
+from aiplat.codeintel.typescript import find_typescript
+
+FIXTURES = Path(__file__).parent / "fixtures"
+TS_MINI = FIXTURES / "ts-mini"
+PY_MINI = FIXTURES / "python-mini"
+
+
+def _ts_available() -> bool:
+    return bool(TypeScriptAdapter().check()["ok"])
+
+
+def test_typescript_fixture_is_self_contained():
+    assert (TS_MINI / "tsconfig.json").is_file()
+    assert (TS_MINI / "src" / "app.ts").is_file()
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_typescript_adapter_indexes_symbols_and_calls(tmp_path):
+    root = tmp_path / "ts"
+    shutil.copytree(TS_MINI, root)
+
+    payload = TypeScriptAdapter().index(root)
+
+    ids = {symbol.id for symbol in payload.symbols}
+    assert payload.files
+    assert "src/service#Service" in ids
+    assert "src/service#Service.save()" in ids
+    assert "src/app#run()" in ids
+
+    calls = {(call.caller_id, call.callee_id) for call in payload.calls}
+    assert ("src/app#run()", "src/service#createService()") in calls
+    assert ("src/app#run()", "src/service#Service.save()") in calls
+
+    relations = {(item.from_id, item.to_id, item.kind) for item in payload.relations}
+    assert ("file:src/app.ts", "file:src/service.ts", "import") in relations
+
+
+def test_detects_polyglot_project(tmp_path):
+    root = tmp_path / "mixed"
+    shutil.copytree(PY_MINI, root / "backend")
+    frontend = root / "frontend" / "src"
+    frontend.mkdir(parents=True)
+    (root / "frontend" / "tsconfig.json").write_text(
+        '{"compilerOptions": {"strict": true}}', encoding="utf-8"
+    )
+    for index in range(5):
+        (frontend / f"mod{index}.ts").write_text(
+            f"export function run{index}(): number {{ return {index} }}\n",
+            encoding="utf-8",
+        )
+
+    assert detect_language(root) == "polyglot"
+    assert set(detect_languages(root)) == {"python", "typescript"}
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_multi_adapter_merges_python_and_typescript(tmp_path, repo):
+    root = tmp_path / "mixed"
+    shutil.copytree(PY_MINI, root / "backend")
+    frontend = root / "frontend" / "src"
+    frontend.mkdir(parents=True)
+    (root / "frontend" / "tsconfig.json").write_text(
+        '{"compilerOptions": {"strict": true, "jsx": "preserve"}}',
+        encoding="utf-8",
+    )
+    for index in range(5):
+        (frontend / f"mod{index}.ts").write_text(
+            f"export function run{index}(): number {{ return {index} }}\n",
+            encoding="utf-8",
+        )
+    project = repo.create_project("mixed", str(root))
+
+    result = reindex_project(repo.db, project.id, root)
+
+    assert result["language"] == "polyglot"
+    assert result["adapter"] == "multi"
+    assert result["files"] >= 10
+    languages = {
+        row["language"]
+        for row in repo.db.conn.execute(
+            "SELECT DISTINCT language FROM code_symbols WHERE project_id = ?",
+            (project.id,),
+        )
+    }
+    assert {"python", "typescript"} <= languages
+    found = CodeIntel(repo.db).find_symbol(project.id, "run0")
+    assert found and found[0]["language"] == "typescript"
+
+
+def test_typescript_check_reports_available_binary():
+    check = TypeScriptAdapter().check()
+    assert "node" in check
+    assert "script" in check
+    if check["ok"]:
+        assert find_typescript(Path.cwd()) is not None
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_auto_switches_python_to_polyglot(tmp_path, repo):
+    root = tmp_path / "grow"
+    shutil.copytree(PY_MINI, root / "backend")
+    frontend = root / "frontend" / "src"
+    frontend.mkdir(parents=True)
+    for index in range(5):
+        (frontend / f"mod{index}.ts").write_text(
+            f"export function run{index}(): number {{ return {index} }}\n",
+            encoding="utf-8",
+        )
+    project = repo.create_project("grow", str(root))
+
+    first = reindex_project(repo.db, project.id, root, language="python")
+    assert first["language"] == "python"
+
+    second = reindex_project(repo.db, project.id, root)
+    assert second["language"] == "polyglot"
+    assert second["adapter"] == "multi"
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_typescript_incremental_body_change(tmp_path, repo):
+    root = tmp_path / "inc"
+    shutil.copytree(TS_MINI, root)
+    project = repo.create_project("inc", str(root))
+
+    first = reindex_project(repo.db, project.id, root)
+    assert first["language"] == "typescript"
+
+    target = root / "src" / "app.ts"
+    target.write_text(target.read_text(encoding="utf-8") + "\n// note\n", encoding="utf-8")
+
+    second = reindex_project(repo.db, project.id, root)
+
+    assert second["mode"] == "incremental"
+    assert second["files_reindexed"] == 1
+    assert second["stale"] is False
+    found = CodeIntel(repo.db).find_symbol(project.id, "run")
+    assert any(item["file"] == "src/app.ts" for item in found)
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_polyglot_incremental_ts_change(tmp_path, repo):
+    root = tmp_path / "poly"
+    shutil.copytree(PY_MINI, root / "backend")
+    frontend = root / "frontend" / "src"
+    frontend.mkdir(parents=True)
+    for index in range(5):
+        (frontend / f"mod{index}.ts").write_text(
+            f"export function run{index}(): number {{ return {index} }}\n",
+            encoding="utf-8",
+        )
+    project = repo.create_project("poly", str(root))
+
+    first = reindex_project(repo.db, project.id, root)
+    assert first["language"] == "polyglot"
+
+    target = frontend / "mod0.ts"
+    target.write_text(target.read_text(encoding="utf-8") + "\n// note\n", encoding="utf-8")
+    second = reindex_project(repo.db, project.id, root)
+
+    assert second["language"] == "polyglot"
+    assert second["mode"] == "incremental"
+    assert second["files_reindexed"] == 1

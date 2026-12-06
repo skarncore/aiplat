@@ -1,0 +1,273 @@
+"""Запросы к графу кода.
+
+Ответы компактные и ограниченные по размеру: агент сначала находит
+релевантный участок, потом раскрывает связи. Весь граф в контекст не уходит.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from typing import Any
+
+from ..storage import Database
+from .store import CodeIndexRepository
+
+MAX_LIMIT = 200
+
+
+def _clip(limit: int) -> int:
+    return max(1, min(int(limit), MAX_LIMIT))
+
+
+def _row_symbol(row: Any) -> dict[str, Any]:
+    return {
+        "id": row["symbol_id"],
+        "language": row["language"],
+        "kind": row["kind"],
+        "name": row["name"],
+        "qualified_name": row["qualified_name"],
+        "signature": row["signature"],
+        "file": row["file_path"],
+        "lines": [row["start_line"], row["end_line"]],
+        "module": row["module"],
+    }
+
+
+class CodeIntel:
+    def __init__(self, db: Database) -> None:
+        self.db = db
+        self.index = CodeIndexRepository(db)
+
+    # ── поиск и чтение ──────────────────────────────────────────────────
+    def find_symbol(
+        self,
+        project_id: str,
+        name: str,
+        *,
+        kind: str | None = None,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        limit = _clip(limit)
+        clauses = ["project_id = ?", "(name = ? OR qualified_name = ? OR qualified_name LIKE ?)"]
+        params: list[Any] = [project_id, name, name, f"%{name}%"]
+        if kind:
+            clauses.append("kind = ?")
+            params.append(kind)
+        params.append(limit)
+
+        rows = self.db.conn.execute(
+            "SELECT * FROM code_symbols WHERE " + " AND ".join(clauses)
+            + " ORDER BY CASE WHEN name = ? THEN 0 ELSE 1 END, length(qualified_name) LIMIT ?",
+            [*params[:-1], name, params[-1]],
+        ).fetchall()
+        return [_row_symbol(row) for row in rows]
+
+    def get_symbol(self, project_id: str, symbol_id: str) -> dict[str, Any] | None:
+        row = self.db.conn.execute(
+            "SELECT * FROM code_symbols WHERE project_id = ? AND symbol_id = ?",
+            (project_id, symbol_id),
+        ).fetchone()
+        return None if row is None else _row_symbol(row)
+
+    def definition(self, project_id: str, file_path: str, line: int) -> dict[str, Any] | None:
+        """Самое внутреннее определение, накрывающее позицию."""
+        row = self.db.conn.execute(
+            "SELECT * FROM code_symbols WHERE project_id = ? AND file_path = ? "
+            "AND start_line <= ? AND end_line >= ? "
+            "ORDER BY (end_line - start_line) ASC LIMIT 1",
+            (project_id, file_path, line, line),
+        ).fetchone()
+        return None if row is None else _row_symbol(row)
+
+    def file_symbols(self, project_id: str, file_path: str, *, limit: int = 100) -> list[dict[str, Any]]:
+        rows = self.db.conn.execute(
+            "SELECT * FROM code_symbols WHERE project_id = ? AND file_path = ? "
+            "ORDER BY start_line LIMIT ?",
+            (project_id, file_path, _clip(limit)),
+        ).fetchall()
+        return [_row_symbol(row) for row in rows]
+
+    # ── вызовы ──────────────────────────────────────────────────────────
+    def callers(self, project_id: str, symbol_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+        rows = self.db.conn.execute(
+            """
+            SELECT c.caller_id, c.callee_id, c.resolution, c.dispatch, c.file_path, c.line,
+                   s.qualified_name, s.kind, s.signature, s.start_line
+            FROM code_calls c
+            LEFT JOIN code_symbols s
+                   ON s.project_id = c.project_id AND s.symbol_id = c.caller_id
+            WHERE c.project_id = ? AND c.callee_id = ?
+            ORDER BY c.file_path, c.line
+            LIMIT ?
+            """,
+            (project_id, symbol_id, _clip(limit)),
+        ).fetchall()
+        return [_row_caller(row) for row in rows]
+
+    def callees(self, project_id: str, symbol_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+        rows = self.db.conn.execute(
+            """
+            SELECT c.caller_id, c.callee_id, c.callee_hint, c.resolution, c.dispatch,
+                   c.file_path, c.line,
+                   s.qualified_name, s.kind, s.signature, s.start_line
+            FROM code_calls c
+            LEFT JOIN code_symbols s
+                   ON s.project_id = c.project_id AND s.symbol_id = c.callee_id
+            WHERE c.project_id = ? AND c.caller_id = ?
+            ORDER BY c.line
+            LIMIT ?
+            """,
+            (project_id, symbol_id, _clip(limit)),
+        ).fetchall()
+        return [_row_callee(row) for row in rows]
+
+    def trace(
+        self,
+        project_id: str,
+        symbol_id: str,
+        *,
+        direction: str = "callees",
+        depth: int = 3,
+        limit: int = 100,
+    ) -> dict[str, Any]:
+        if direction not in {"callees", "callers"}:
+            raise ValueError("direction должен быть 'callees' или 'callers'")
+        depth = max(1, min(depth, 10))
+        limit = _clip(limit)
+
+        root = self.get_symbol(project_id, symbol_id)
+        if root is None:
+            raise KeyError(f"символ не найден: {symbol_id}")
+
+        nodes: dict[str, dict[str, Any]] = {symbol_id: {**root, "depth": 0}}
+        edges: list[dict[str, Any]] = []
+        queue: deque[tuple[str, int]] = deque([(symbol_id, 0)])
+        truncated = False
+
+        while queue:
+            current, level = queue.popleft()
+            if level >= depth:
+                continue
+            related = (
+                self.callees(project_id, current, limit=limit)
+                if direction == "callees"
+                else self.callers(project_id, current, limit=limit)
+            )
+            for edge in related:
+                other = edge["callee"] if direction == "callees" else edge["caller"]
+                edges.append({"from": current, "to": other, "depth": level + 1, **edge})
+                if other is None or other in nodes:
+                    continue
+                if len(nodes) >= limit:
+                    truncated = True
+                    continue
+                symbol = self.get_symbol(project_id, other)
+                if symbol is None:
+                    continue
+                nodes[other] = {**symbol, "depth": level + 1}
+                queue.append((other, level + 1))
+
+        return {
+            "root": symbol_id,
+            "direction": direction,
+            "depth": depth,
+            "nodes": sorted(nodes.values(), key=lambda item: (item["depth"], item["id"])),
+            "edges": edges,
+            "truncated": truncated,
+        }
+
+    # ── зависимости ─────────────────────────────────────────────────────
+    def dependencies(
+        self,
+        project_id: str,
+        *,
+        file_path: str | None = None,
+        module: str | None = None,
+        limit: int = 100,
+    ) -> dict[str, Any]:
+        limit = _clip(limit)
+        clauses = ["project_id = ?"]
+        params: list[Any] = [project_id]
+
+        if file_path:
+            clauses.append("(from_id = ? OR to_id = ?)")
+            params.extend([f"file:{file_path}", f"file:{file_path}"])
+        elif module:
+            clauses.append(
+                "(from_id IN (SELECT 'file:' || path FROM code_files WHERE project_id = ? AND module = ?) "
+                "OR to_id IN (SELECT 'file:' || path FROM code_files WHERE project_id = ? AND module = ?))"
+            )
+            params.extend([project_id, module, project_id, module])
+
+        rows = self.db.conn.execute(
+            "SELECT * FROM code_relations WHERE " + " AND ".join(clauses)
+            + " ORDER BY file_path, line LIMIT ?",
+            [*params, limit],
+        ).fetchall()
+
+        if file_path:
+            scope_ids = {f"file:{file_path}"}
+        elif module:
+            module_rows = self.db.conn.execute(
+                "SELECT path FROM code_files WHERE project_id = ? AND module = ?",
+                (project_id, module),
+            ).fetchall()
+            scope_ids = {f"file:{row['path']}" for row in module_rows}
+        else:
+            scope_ids = set()
+
+        outgoing = [row for row in rows if not scope_ids or row["from_id"] in scope_ids]
+        incoming = [row for row in rows if not scope_ids or row["to_id"] in scope_ids]
+
+        return {
+            "scope": {"file": file_path, "module": module},
+            "outgoing": [
+                {"from": row["from_id"], "to": row["to_id"], "kind": row["kind"], "line": row["line"]}
+                for row in outgoing
+            ],
+            "incoming": [
+                {"from": row["from_id"], "to": row["to_id"], "kind": row["kind"], "line": row["line"]}
+                for row in incoming
+            ],
+        }
+
+    # ── состояние индекса ───────────────────────────────────────────────
+    def status(self, project_id: str) -> dict[str, Any]:
+        meta = self.index.meta(project_id)
+        if meta is None:
+            return {"project_id": project_id, "indexed": False}
+        return {"indexed": True, **meta.to_dict()}
+
+    def check_stale(self, project_id: str) -> dict[str, Any]:
+        changes = self.index.changed_files(project_id)
+        return {
+            "project_id": project_id,
+            "stale": any(changes.values()),
+            **changes,
+        }
+
+
+def _row_caller(row: Any) -> dict[str, Any]:
+    return {
+        "caller": row["caller_id"],
+        "caller_qualified": row["qualified_name"],
+        "caller_kind": row["kind"],
+        "resolution": row["resolution"],
+        "dispatch": row["dispatch"],
+        "file": row["file_path"],
+        "line": row["line"],
+    }
+
+
+def _row_callee(row: Any) -> dict[str, Any]:
+    return {
+        "caller": row["caller_id"],
+        "callee": row["callee_id"],
+        "callee_hint": row["callee_hint"],
+        "callee_qualified": row["qualified_name"],
+        "callee_kind": row["kind"],
+        "resolution": row["resolution"],
+        "dispatch": row["dispatch"],
+        "file": row["file_path"],
+        "line": row["line"],
+    }

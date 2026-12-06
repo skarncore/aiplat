@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2200" viewBox="0 0 1920 1100">
+<title>BPMN: ответ по коду</title>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+  </marker>
+  <marker id="arrow-dark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect width="1920" height="1100" fill="#ffffff"/>
+<text x="60" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">BPMN: ответ по коду с доказательствами</text>
+<text x="60" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#64748b" text-anchor="start">Дорожки показывают, кто действует; пунктир — сообщения между пулами, сплошная линия — поток управления</text>
+<rect x="60" y="140" width="1800" height="220" rx="0" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<line x1="185" y1="140" x2="185" y2="360" stroke="#475569" stroke-width="1.2"/>
+<text x="122" y="250" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle" transform="rotate(-90 122 250)">Пользователь</text>
+<rect x="60" y="380" width="1800" height="640" rx="0" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<line x1="100" y1="380" x2="100" y2="1020" stroke="#475569" stroke-width="1.2"/>
+<line x1="185" y1="380" x2="185" y2="1020" stroke="#475569" stroke-width="1.2"/>
+<line x1="100" y1="720" x2="1860" y2="720" stroke="#475569" stroke-width="1.2"/>
+<text x="80" y="715" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle" transform="rotate(-90 80 715)">OpenCode + aiplat</text>
+<text x="142" y="550" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle" transform="rotate(-90 142 550)">Агент OpenCode</text>
+<text x="142" y="885" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle" transform="rotate(-90 142 885)">aiplat MCP</text>
+<circle cx="300" cy="180" r="20" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<path d="M 300 200 L 300 245" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="205.0" y="245.0" width="190" height="60" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<text x="300" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2937" text-anchor="middle">Формулирует вопрос</text>
+<rect x="1585.0" y="245.0" width="190" height="60" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+<text x="1680" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2937" text-anchor="middle">Проверяет ответ</text>
+<circle cx="1815" cy="275" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="3.2"/>
+<path d="M 1775 275 L 1795 275" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="205.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="300" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Проверяет индекс</text>
+<text x="300" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">code_index_status</text>
+<path d="M 530 405.0 L 595.0 470 L 530 535.0 L 465.0 470 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="530" y="464" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937" text-anchor="middle">Индекс</text>
+<text x="530" y="480" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937" text-anchor="middle">актуален?</text>
+<rect x="665.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="760" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Ищет символ</text>
+<text x="760" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">по имени и kind</text>
+<rect x="895.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="990" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Раскрывает связи</text>
+<text x="990" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">callers · callees</text>
+<rect x="1125.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1220" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Проверяет file:line</text>
+<text x="1220" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">read + code_definition</text>
+<rect x="1355.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1450" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Ищет знания</text>
+<text x="1450" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">memory_search</text>
+<rect x="1585.0" y="433.0" width="190" height="74" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1680" y="467" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2937" text-anchor="middle">Формирует ответ</text>
+<text x="1680" y="488" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">вывод + доказательства</text>
+<rect x="205.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="300" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">code_index_status</text>
+<text x="300" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">files · symbols · stale</text>
+<rect x="435.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="530" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">code_reindex</text>
+<text x="530" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">инкрементально</text>
+<rect x="665.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="760" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">code_find_symbol</text>
+<text x="760" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">name + kind</text>
+<rect x="895.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="990" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">code_callers</text>
+<text x="990" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">callees · code_trace</text>
+<rect x="1125.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1220" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">code_definition</text>
+<text x="1220" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">file + line</text>
+<rect x="1355.0" y="848.0" width="190" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1450" y="882" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">memory_search</text>
+<text x="1450" y="903" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">code_symbol_context</text>
+<path d="M 395 470 L 465 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 595 470 L 665 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="620" y="455" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">да</text>
+<path d="M 855 470 L 895 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1085 470 L 1125 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1315 470 L 1355 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1545 470 L 1585 470" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 530 535 L 530 845" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="548" y="700" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">нет</text>
+<path d="M 625 885 L 640 885 L 640 560 L 700 560 L 700 510" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 300 507 L 300 848" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 760 507 L 760 848" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 990 507 L 990 848" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 1220 507 L 1220 848" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 1450 507 L 1450 848" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="1015" y="575" width="180" height="72" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="1105" y="597" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">unresolved и</text>
+<text x="1105" y="614" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">dispatch=interface —</text>
+<text x="1105" y="631" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">гипотеза, не факт</text>
+<path d="M 1051 575 L 1032 509" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 4"/>
+<path d="M 300 305 L 300 431" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="306.52" y="360.5" width="46.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="330" y="373.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">вопрос</text>
+<path d="M 1680 431 L 1680 307" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="1679.6" y="360.5" width="40.8" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1700" y="373.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">ответ</text>
+<path d="M 80 1058 L 140 1058" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="150" y="1063" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">поток управления</text>
+<path d="M 390 1058 L 450 1058" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="460" y="1063" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">сообщение между пулами</text>
+<path d="M 760 1058 L 820 1058" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="830" y="1063" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="start">вызов MCP-инструмента и ответ</text>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "name": "aiplat-ts-indexer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TypeScript Compiler API для индексатора aiplat",
+  "type": "module",
+  "dependencies": {
+    "typescript": "^5.9.0"
+  }
+}

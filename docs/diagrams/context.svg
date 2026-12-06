@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="2100" viewBox="0 0 1800 1050">
+<title>Контекст aiplat</title>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+  </marker>
+  <marker id="arrow-dark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect width="1800" height="1050" fill="#ffffff"/>
+<text x="60" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">Контекст aiplat (C4 Level 1)</text>
+<text x="60" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#64748b" text-anchor="start">Кто пользуется платформой, с какими системами она обменивается данными и что пока только планируется</text>
+<rect x="680" y="380" width="440" height="300" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+<text x="900" y="436" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#1f2937" text-anchor="middle">aiplat</text>
+<text x="900" y="470" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#2563eb" text-anchor="middle">локальное ядро для AI-агентов</text>
+<text x="900" y="515" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2937" text-anchor="middle">граф кода · память · задачи</text>
+<text x="900" y="545" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#64748b" text-anchor="middle">Python + SQLite + JDK</text>
+<text x="900" y="575" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#64748b" text-anchor="middle">17 MCP-инструментов</text>
+<text x="900" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle" font-style="italic">без сети · без облака · без выполнения кода проекта</text>
+<rect x="100" y="150" width="320" height="120" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<circle cx="142" cy="194" r="15" fill="#2563eb" opacity="0.9"/>
+<path d="M 122 232 Q 122 208 142 208 Q 162 208 162 232" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+<text x="176" y="188" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="start">Разработчик</text>
+<text x="176" y="212" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">ставит цель</text>
+<text x="176" y="232" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">формулирует вопрос</text>
+<text x="176" y="252" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="start">принимает решение</text>
+<rect x="100" y="360" width="340" height="160" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="270.0" y="390" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">OpenCode</text>
+<text x="270.0" y="414" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">агент · модель · права</text>
+<text x="270.0" y="434" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">runtime сессии</text>
+<text x="270.0" y="454" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">MCP-клиент</text>
+<text x="270" y="540" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" font-style="italic">внешняя система</text>
+<rect x="100" y="650" width="340" height="120" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="270.0" y="680" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">CLI aiplat</text>
+<text x="270.0" y="704" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">index · status · find</text>
+<text x="270.0" y="724" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">memory · demo</text>
+<rect x="1420" y="300" width="300" height="150" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1570.0" y="330" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Анализируемый проект</text>
+<text x="1570.0" y="354" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">исходники Java / Python</text>
+<text x="1570.0" y="374" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">build-файлы</text>
+<text x="1570.0" y="394" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">classpath</text>
+<rect x="1420" y="530" width="300" height="130" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="1570.0" y="560" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">JDK / javac</text>
+<text x="1570.0" y="584" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Compiler API</text>
+<text x="1570.0" y="604" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">type attribution</text>
+<rect x="1420" y="740" width="300" height="130" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="1570.0" y="770" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Локальные кэши</text>
+<text x="1570.0" y="794" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Maven: ~/.m2</text>
+<text x="1570.0" y="814" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Gradle: modules-2</text>
+<path d="M 740 846 A 160.0 16 0 0 1 1060 846 L 1060 954 A 160.0 16 0 0 1 740 954 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<ellipse cx="900.0" cy="846" rx="160.0" ry="16" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="900.0" y="870" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite</text>
+<text x="900.0" y="894" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">state.db · WAL</text>
+<text x="900.0" y="913" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">задачи · знания · индекс</text>
+<rect x="740" y="120" width="320" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="900.0" y="150" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Graphiti + Neo4j</text>
+<text x="900.0" y="174" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">план: вторая реализация</text>
+<text x="900.0" y="194" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">памяти; ждёт LLM/embeddings</text>
+<rect x="852.88" y="252.0" width="94.24" height="20" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="900" y="266.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#7c3aed" text-anchor="middle">не подключено</text>
+<path d="M 260 270 L 260 360" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="256.06" y="304.5" width="97.88000000000001" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="305" y="319.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">цель / вопрос</text>
+<path d="M 440 440 L 680 470" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="517.56" y="421.5" width="84.88" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="560" y="436.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#2563eb" text-anchor="middle">MCP / stdio</text>
+<rect x="506.16" y="444.0" width="107.67999999999999" height="20" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="560" y="458.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2563eb" text-anchor="middle">17 инструментов</text>
+<path d="M 440 700 L 680 610" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="514.96" y="669.5" width="90.08000000000001" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="560" y="684.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle">CLI-команды</text>
+<path d="M 1120 440 L 1420 375" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1208.45" y="379.5" width="123.10000000000002" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1270" y="394.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#059669" text-anchor="middle">читает исходники</text>
+<path d="M 1120 520 L 1420 595" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1230.16" y="529.5" width="79.68" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1270" y="544.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#d97706" text-anchor="middle">subprocess</text>
+<path d="M 1120 615 L 1420 805" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1240.36" y="699.5" width="69.28" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1275" y="714.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle">classpath</text>
+<path d="M 900 680 L 900 830" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="909.38" y="744.5" width="81.24000000000001" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="950" y="759.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle">SQL / WAL</text>
+<path d="M 1570 530 L 1570 450" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1596.74" y="481.5" width="36.519999999999996" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1615" y="496.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#d97706" text-anchor="middle">AST</text>
+<path d="M 900 380 L 900 240" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="935.44" y="299.5" width="39.120000000000005" height="21" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="955" y="314.55" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#7c3aed" text-anchor="middle">план</text>
+<path d="M 100 210 L 60 210 L 60 710 L 100 710" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+<rect x="69.92" y="545.0" width="30.16" height="20" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="85" y="559.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle">CLI</text>
+</svg>

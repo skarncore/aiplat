@@ -1,0 +1,12 @@
+include LICENSE
+include NOTICE
+include README.md
+include README.en.md
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+
+recursive-include src *.py *.java *.mjs
+recursive-include plugins/opencode/aiplat-context *.js *.mjs
+recursive-include integrations/opencode *.md *.template *.sh *.py
+recursive-include ts *.json

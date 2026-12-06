@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3400" height="2420" viewBox="0 0 1700 1210">
+<title>Логическая архитектура aiplat</title>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+  </marker>
+  <marker id="arrow-dark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect width="1700" height="1210" fill="#ffffff"/>
+<text x="60" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">Логическая архитектура aiplat</text>
+<text x="60" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#64748b" text-anchor="start">Пять слоёв: кто принимает запрос, где живут правила, как устроены адаптеры и состояние</text>
+<rect x="250" y="140" width="1400" height="150" rx="18" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+<rect x="50" y="187.0" width="170" height="56" rx="28" fill="#2563eb" stroke="#2563eb" stroke-width="0"/>
+<text x="135" y="220.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Интерфейсы</text>
+<rect x="270" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="485.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">CLI</text>
+<text x="485.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">index · status · find</text>
+<text x="485.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">callers · trace · memory</text>
+<rect x="720" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="935.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">MCP-сервер</text>
+<text x="935.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 17 инструментов</text>
+<text x="935.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">JSON: ok / error</text>
+<rect x="1170" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1385.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Автоиндексация</text>
+<text x="1385.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">AIPLAT_AUTO_INDEX=1</text>
+<text x="1385.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">блокировка state.db.lock</text>
+<rect x="250" y="330" width="1400" height="160" rx="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+<rect x="50" y="382.0" width="170" height="56" rx="28" fill="#7c3aed" stroke="#7c3aed" stroke-width="0"/>
+<text x="135" y="415.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Приложение</text>
+<rect x="270" y="350.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="485.0" y="380.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Оркестратор</text>
+<text x="485.0" y="404.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">зависимости · повторы</text>
+<text x="485.0" y="423.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">чекпоинты · recover · cancel</text>
+<rect x="720" y="350.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="935.0" y="380.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Репозиторий задач</text>
+<text x="935.0" y="404.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">шаги · попытки · события</text>
+<text x="935.0" y="423.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">транзакции в SQLite</text>
+<rect x="1170" y="350.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1385.0" y="380.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Переиндексация</text>
+<text x="1385.0" y="404.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">no-op / частичная</text>
+<text x="1385.0" y="423.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">полный fallback</text>
+<rect x="250" y="530" width="1400" height="180" rx="18" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+<rect x="50" y="592.0" width="170" height="56" rx="28" fill="#059669" stroke="#059669" stroke-width="0"/>
+<text x="135" y="625.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Домен</text>
+<rect x="270" y="555.0" width="430" height="130" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="485.0" y="585.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Доменные модели</text>
+<text x="485.0" y="609.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">Task · Step · Plan</text>
+<text x="485.0" y="628.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">Project · статусы</text>
+<rect x="720" y="555.0" width="430" height="130" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="935.0" y="585.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Память проекта</text>
+<text x="935.0" y="609.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">confirmed / hypothesis / stale</text>
+<text x="935.0" y="628.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">provenance · привязка к символам</text>
+<rect x="1170" y="555.0" width="430" height="130" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1385.0" y="585.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Граф кода</text>
+<text x="1385.0" y="609.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">find · callers · callees</text>
+<text x="1385.0" y="628.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">trace · definition · deps</text>
+<rect x="250" y="750" width="1400" height="170" rx="18" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+<rect x="50" y="807.0" width="170" height="56" rx="28" fill="#d97706" stroke="#d97706" stroke-width="0"/>
+<text x="135" y="840.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Адаптеры</text>
+<rect x="270" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+<text x="485.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Java-адаптер</text>
+<text x="485.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">javac Compiler API</text>
+<text x="485.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">subprocess · type attribution</text>
+<rect x="720" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+<text x="935.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Python-адаптер</text>
+<text x="935.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdlib ast</text>
+<text x="935.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">без импорта кода проекта</text>
+<rect x="1170" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+<text x="1385.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Реестр и зависимости</text>
+<text x="1385.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">выбор адаптера · auto</text>
+<text x="1385.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">Maven/Gradle офлайн</text>
+<rect x="250" y="960" width="1400" height="170" rx="18" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>
+<rect x="50" y="1017.0" width="170" height="56" rx="28" fill="#475569" stroke="#475569" stroke-width="0"/>
+<text x="135" y="1050.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Инфраструктура</text>
+<rect x="270" y="985.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<text x="485.0" y="1015.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite (state.db)</text>
+<text x="485.0" y="1039.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">WAL · транзакции</text>
+<text x="485.0" y="1058.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">projects · tasks · steps · events</text>
+<rect x="720" y="985.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<text x="935.0" y="1015.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Индекс и знания</text>
+<text x="935.0" y="1039.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">code_files · symbols · calls</text>
+<text x="935.0" y="1058.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">knowledge · knowledge_symbols</text>
+<rect x="1170" y="985.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<text x="1385.0" y="1015.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Файловая система</text>
+<text x="1385.0" y="1039.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">исходники проекта</text>
+<text x="1385.0" y="1058.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">state.db · state.db.lock</text>
+<path d="M 485 290 L 485 330" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="500" y="313" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563eb" text-anchor="start">команды</text>
+<path d="M 935 290 L 935 330" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="950" y="313" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563eb" text-anchor="start">MCP-вызовы</text>
+<path d="M 935 490 L 935 530" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="950" y="513" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7c3aed" text-anchor="start">правила и состояние</text>
+<path d="M 485 710 L 485 750" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="500" y="733" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">контракт языка</text>
+<path d="M 935 920 L 935 960" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="950" y="943" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#d97706" text-anchor="start">нормализованный JSON</text>
+<text x="60" y="1170" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">Стрелки показывают главное направление зависимостей. Любой слой пишет состояние только через storage.Database: один state.db на проект, WAL, транзакции.</text>
+</svg>

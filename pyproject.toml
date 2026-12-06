@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiplat-core"
+version = "1.0.0"
+description = "Локальная AI-платформа: оркестрация задач, память, анализ кода"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = []
+keywords = ["ai", "agents", "code-analysis", "memory", "mcp", "opencode"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/skarncore/aiplat"
+Repository = "https://github.com/skarncore/aiplat"
+Issues = "https://github.com/skarncore/aiplat/issues"
+Documentation = "https://github.com/skarncore/aiplat/tree/main/docs"
+Changelog = "https://github.com/skarncore/aiplat/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+aiplat = "aiplat.cli:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "NOTICE"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+aiplat = ["java/*.java", "codeintel/ts/*.mjs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
