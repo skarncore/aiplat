@@ -9,4 +9,8 @@ include SECURITY.md
 recursive-include src *.py *.java *.mjs
 recursive-include plugins/opencode/aiplat-context *.js *.mjs
 recursive-include integrations/opencode *.md *.template *.sh *.py
-recursive-include ts *.json
+include ts/package.json
+include ts/package-lock.json
+
+prune ts/node_modules
+prune plugins/opencode/aiplat-context/node_modules
