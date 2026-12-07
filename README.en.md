@@ -96,6 +96,7 @@ integration are not part of the wheel and are installed from source via
 `integrations/opencode/install.sh`.
 
 Case studies: [`docs/cases/en/README.md`](docs/cases/en/README.md).
+Feedback: [`docs/en/12-feedback.md`](docs/en/12-feedback.md).
 
 ### OpenCode MCP setup
 

@@ -1,0 +1,19 @@
+title: "[setup] "
+labels: ["case"]
+body: |
+  ## What I built
+
+  Which client do you use, and what does your setup look like?
+
+  ## What changed
+
+  Before / after in approximate numbers: context size, cache read, speed,
+  or just "navigation got easier".
+
+  ## What is still rough
+
+  Honest gaps and workarounds.
+
+  ---
+
+  Please remove secrets, tokens, private paths, and project names.

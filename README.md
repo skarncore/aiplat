@@ -41,6 +41,7 @@ TypeScript/JavaScript и Java (включая polyglot); новые языки �
 
 - [Быстрый старт](docs/09-quickstart.md)
 - [Кейсы](docs/cases/README.md)
+- [Обратная связь](docs/12-feedback.md)
 - [Инструкция для модели](docs/10-agent-guide.md)
 - [Публикация и монетизация](docs/11-publishing.md)
 - [Архитектура](docs/02-architecture.md)

@@ -1,0 +1,62 @@
+name: Usage case
+description: Share a real before/after with aiplat (anonymized)
+title: "[case] "
+labels: ["case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cases help prioritize the roadmap. Do not paste proprietary code,
+        internal project names, session ids, or logs with secrets.
+  - type: input
+    id: profile
+    attributes:
+      label: Project profile
+      description: Language mix, approximate file count, client
+      placeholder: Python + TypeScript, ~200 files, OpenCode
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What did you want to improve?
+      options:
+        - Context / cache read
+        - Compaction quality
+        - Code navigation
+        - Memory / decisions
+        - Task orchestration
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: Before
+      description: Metrics or observable behavior. Approximate numbers are fine.
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: After
+      description: The same metrics or behavior after aiplat.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: What did not improve?
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission
+      options:
+        - label: This case may be published in anonymized form.
+        - label: I removed secrets, tokens, private paths, and project names.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: aiplat version
+      placeholder: aiplat 1.0.1

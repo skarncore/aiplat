@@ -1,0 +1,21 @@
+title: "[q&a] "
+labels: ["question"]
+body: |
+  ## Question
+
+  What are you trying to do?
+
+  ## Context
+
+  - aiplat version (`aiplat --version`):
+  - client (CLI / OpenCode / other MCP):
+  - OS and Python:
+  - project profile (language, approximate size):
+
+  ## What you tried
+
+  Commands or config, without secrets or private code.
+
+  ---
+
+  Please remove secrets, tokens, private paths, and project names.

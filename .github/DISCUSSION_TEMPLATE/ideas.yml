@@ -1,0 +1,18 @@
+title: "[idea] "
+labels: ["enhancement"]
+body: |
+  ## Problem
+
+  What are you trying to do, and what gets in the way?
+
+  ## Proposal
+
+  What would a good solution look like?
+
+  ## Alternatives
+
+  What have you tried?
+
+  ---
+
+  Please remove secrets, tokens, private paths, and project names.
