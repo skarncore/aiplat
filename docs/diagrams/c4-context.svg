@@ -84,7 +84,7 @@
 <path d="M 1040 500 L 1230 630" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
 <rect x="1069.92" y="570.5" width="60.16000000000001" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="1100" y="583.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="middle">classpath</text>
-<path d="M 720 550 L 720 620" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 720 550 L 720 610" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <rect x="737.24" y="580.5" width="35.519999999999996" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="755" y="593.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">state</text>
 <path d="M 1040 520 L 1230 770" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow)"/>

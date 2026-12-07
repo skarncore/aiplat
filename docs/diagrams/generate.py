@@ -664,7 +664,7 @@ def c4_context() -> str:
     b.append(arrow([(1040, 500), (1230, 630)], color=GREEN, width=1.8))
     b.append(label(1100, 580, "classpath", size=11, fill=GREEN))
 
-    b.append(arrow([(720, 550), (720, 620)], color=SLATE, width=1.8, head_start=True, head=True))
+    b.append(arrow([(720, 550), (720, 610)], color=SLATE, width=1.8, head_start=True, head=True))
     b.append(label(755, 590, "state", size=11, fill=SLATE))
     b.append(arrow([(1040, 520), (1230, 770)], color=SLATE, width=1.4, dash="6 4"))
     b.append(label(1105, 700, "planned", size=11, fill=SLATE))
