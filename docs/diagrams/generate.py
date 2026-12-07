@@ -614,10 +614,142 @@ def graph_flow() -> str:
     return svg_doc(1600, 810, "\n".join(b), title="Как формируется и читается граф")
 
 
+def c4_context() -> str:
+    """C4 Level 1: акторы, aiplat и внешние системы."""
+    b: list[str] = []
+    b.append(text(60, 58, "C4 Level 1: контекст aiplat", size=30, anchor="start", weight="700"))
+    b.append(
+        text(
+            60,
+            92,
+            "Кто пользуется, что читается и какие локальные инструменты участвуют. Сеть не используется.",
+            size=16,
+            fill=MUTED,
+            anchor="start",
+        )
+    )
+
+    # Акторы и системы слева.
+    b.append(person(60, 190, 300, 120, "Разработчик", ("ставит цель", "принимает решение")))
+    b.append(box(60, 420, 300, 100, "OpenCode", ("агент · модель · права", "runtime сессии"), stroke=PURPLE, title_color=PURPLE))
+
+    # aiplat как система.
+    b.append(rect(460, 270, 580, 280, fill=BLUE_FILL, stroke=BLUE, rx=18, width=1.6))
+    b.append(box(490, 300, 520, 90, "aiplat", ("CLI · MCP · локальное ядро", "граф · память · задачи · context pack"), stroke=BLUE, title_color=BLUE, title_size=24))
+    b.append(box(490, 410, 250, 110, "CLI", ("index · status · find", "memory · task · context"), stroke=BLUE))
+    b.append(box(760, 410, 250, 110, "MCP-сервер", ("stdio · 23 инструмента", "JSON: ok / error"), stroke=BLUE))
+    b.append(cylinder(560, 620, 360, 140, "SQLite · state.db", ("projects · tasks · steps", "knowledge · code graph", "WAL · .lock")))
+
+    # Внешние системы справа.
+    b.append(box(1230, 160, 400, 100, "Анализируемый проект", ("Java · Kotlin · Python · TypeScript", "исходники и build-файлы"), stroke=GREEN, title_color=GREEN))
+    b.append(box(1230, 300, 400, 100, "JDK / javac", ("Compiler API", "type attribution"), stroke=GREEN, title_color=GREEN))
+    b.append(box(1230, 440, 400, 100, "Node.js / TypeScript", ("TS Compiler API", "локальный пакет typescript"), stroke=GREEN, title_color=GREEN))
+    b.append(box(1230, 580, 400, 100, "Maven / Gradle кэши", ("~/.m2 · modules-2", "офлайн classpath"), stroke=GREEN, title_color=GREEN))
+    b.append(box(1230, 720, 400, 100, "Graphiti + Neo4j", ("планируемая память", "нужен внешний LLM"), stroke=SLATE, title_color=SLATE, dash="6 4"))
+
+    # Связи.
+    b.append(arrow([(210, 310), (210, 420)], color=PURPLE, width=1.8))
+    b.append(label(250, 365, "цель", size=11, fill=PURPLE))
+    b.append(arrow([(360, 240), (460, 325)], color=BLUE, width=1.8))
+    b.append(label(405, 270, "CLI", size=11, fill=BLUE))
+    b.append(arrow([(360, 470), (460, 440)], color=PURPLE, width=1.8))
+    b.append(label(400, 500, "MCP stdio", size=11, fill=PURPLE))
+
+    b.append(arrow([(1040, 330), (1230, 210)], color=GREEN, width=1.8))
+    b.append(label(1115, 250, "читает", size=11, fill=GREEN))
+    b.append(arrow([(1040, 370), (1230, 350)], color=GREEN, width=1.8))
+    b.append(label(1110, 378, "javac", size=11, fill=GREEN))
+    b.append(arrow([(1040, 440), (1230, 490)], color=GREEN, width=1.8))
+    b.append(label(1105, 470, "TS API", size=11, fill=GREEN))
+    b.append(arrow([(1040, 500), (1230, 630)], color=GREEN, width=1.8))
+    b.append(label(1100, 580, "classpath", size=11, fill=GREEN))
+
+    b.append(arrow([(720, 550), (720, 620)], color=SLATE, width=1.8, head_start=True, head=True))
+    b.append(label(755, 590, "state", size=11, fill=SLATE))
+    b.append(arrow([(1040, 520), (1230, 770)], color=SLATE, width=1.4, dash="6 4"))
+    b.append(label(1105, 700, "planned", size=11, fill=SLATE))
+
+    b.append(text(60, 840, "Всё локально: aiplat не ходит в сеть и не выполняет код анализируемого проекта.", size=13, fill=MUTED, anchor="start"))
+    b.append(text(60, 864, "Graphiti/Neo4j установлены, но не подключены: для сущностей нужен внешний LLM/embeddings.", size=13, fill=MUTED, anchor="start"))
+
+    return svg_doc(1700, 900, "\n".join(b), title="C4 Level 1: контекст aiplat")
+
+
+def sequence_compaction() -> str:
+    """Sequence: plugin, context pack и компакция."""
+    b: list[str] = []
+    b.append(text(60, 58, "Sequence: context pack, плагин и компакция", size=30, anchor="start", weight="700"))
+    b.append(
+        text(
+            60,
+            92,
+            "Что происходит от промпта до следующего запроса: карточка, journal, pack, гейт и handoff.",
+            size=16,
+            fill=MUTED,
+            anchor="start",
+        )
+    )
+
+    actors = [
+        (120, "Пользователь", BLUE),
+        (400, "OpenCode Agent", PURPLE),
+        (680, "aiplat-context", GREEN),
+        (960, "aiplat CLI / MCP", BLUE),
+        (1240, "SQLite state.db", SLATE),
+    ]
+    for x, name, color in actors:
+        b.append(box(x - 100, 120, 200, 60, name, stroke=color, title_color=color, title_size=16))
+        b.append(f'<line x1="{x}" y1="180" x2="{x}" y2="1120" stroke="{LINE}" stroke-width="1.2" stroke-dasharray="5 5"/>')
+
+    def msg(y: float, x1: float, x2: float, label_text: str, *, color: str = INK, dash: str | None = None) -> None:
+        b.append(arrow([(x1, y), (x2, y)], color=color, width=1.6, dash=dash))
+        mid = (x1 + x2) / 2
+        b.append(label(mid, y - 14, label_text, size=11, fill=color))
+
+    msg(240, 120, 400, "промпт")
+    msg(280, 400, 680, "prompt hook")
+    msg(320, 680, 960, "aiplat brief")
+    msg(360, 960, 1240, "state")
+    msg(390, 1240, 960, "index + decisions", dash="4 4")
+    msg(420, 960, 680, "brief", dash="4 4")
+    msg(460, 680, 400, "instructions.entry", dash="4 4")
+
+    msg(520, 400, 680, "read / edit / write")
+    msg(560, 680, 960, "context note (path only)")
+    msg(600, 960, 1240, "journal")
+    msg(630, 680, 960, "reindex after edit", color=GREEN)
+    msg(660, 960, 1240, "incremental index", color=GREEN, dash="4 4")
+
+    msg(730, 400, 680, "compaction hook")
+    msg(770, 680, 960, "context pack")
+    msg(810, 960, 1240, "task · decisions · files")
+    msg(840, 1240, 960, "rows", dash="4 4")
+    msg(870, 960, 680, "pack + quality", dash="4 4")
+
+    # Гейт и ветки.
+    b.append(rect(720, 900, 260, 76, fill=AMBER_FILL, stroke=AMBER, rx=8, width=1.4, dash="5 4"))
+    b.append(text(850, 922, "packUsable?", size=13, weight="600"))
+    b.append(text(850, 942, "да → handoff", size=11, fill=MUTED))
+    b.append(text(850, 958, "нет → model summary", size=11, fill=MUTED))
+    b.append(arrow([(680, 1000), (680, 940)], color=AMBER, width=1.6, dash="4 4"))
+
+    msg(1010, 680, 400, "handoff / brief", color=GREEN)
+    msg(1040, 680, 1240, "checkpoint + JSONL", color=SLATE)
+    msg(1070, 680, 400, "instructions.entry", color=GREEN, dash="4 4")
+    msg(1100, 400, 120, "ответ", color=BLUE, dash="4 4")
+
+    b.append(text(60, 1140, "hybrid: packUsable → детерминированный handoff; иначе остаётся модельная summary.", size=13, fill=MUTED, anchor="start"))
+    b.append(text(60, 1164, "Код не пересказывается: pack содержит file:line, агент читает исходник с диска.", size=13, fill=MUTED, anchor="start"))
+
+    return svg_doc(1450, 1200, "\n".join(b), title="Sequence: context pack и компакция")
+
+
 def main() -> None:
     render("logical", logical())
     render("task-process", bpmn())
     render("graph-flow", graph_flow())
+    render("c4-context", c4_context())
+    render("sequence-compaction", sequence_compaction())
 
 
 if __name__ == "__main__":

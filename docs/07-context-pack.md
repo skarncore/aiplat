@@ -23,6 +23,11 @@
 Пакет не пересказывает чат. Он содержит **must-have**, решения, файлы,
 символы, тесты и явные gaps.
 
+![Sequence: context pack, плагин и компакция](diagrams/sequence-compaction.svg)
+
+*Схема: от промпта до следующего запроса — карточка, journal, pack, гейт
+`packUsable` и handoff.*
+
 ---
 
 ## 2. Схема v4

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2900" height="2400" viewBox="0 0 1450 1200">
+<title>Sequence: context pack и компакция</title>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+  </marker>
+  <marker id="arrow-dark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect width="1450" height="1200" fill="#ffffff"/>
+<text x="60" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">Sequence: context pack, плагин и компакция</text>
+<text x="60" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#64748b" text-anchor="start">Что происходит от промпта до следующего запроса: карточка, journal, pack, гейт и handoff.</text>
+<rect x="20" y="120" width="200" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="120.0" y="155.44" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#2563eb" text-anchor="middle">Пользователь</text>
+<line x1="120" y1="180" x2="120" y2="1120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="300" y="120" width="200" height="60" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="400.0" y="155.44" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#7c3aed" text-anchor="middle">OpenCode Agent</text>
+<line x1="400" y1="180" x2="400" y2="1120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="580" y="120" width="200" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="680.0" y="155.44" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#059669" text-anchor="middle">aiplat-context</text>
+<line x1="680" y1="180" x2="680" y2="1120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="860" y="120" width="200" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="960.0" y="155.44" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#2563eb" text-anchor="middle">aiplat CLI / MCP</text>
+<line x1="960" y1="180" x2="960" y2="1120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1140" y="120" width="200" height="60" rx="12" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<text x="1240.0" y="155.44" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#475569" text-anchor="middle">SQLite state.db</text>
+<line x1="1240" y1="180" x2="1240" y2="1120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M 120 240 L 400 240" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="236.52" y="216.5" width="46.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="260.0" y="229.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">промпт</text>
+<path d="M 400 280 L 680 280" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="503.21" y="256.5" width="73.58" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="269.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">prompt hook</text>
+<path d="M 680 320 L 960 320" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="787.39" y="296.5" width="65.22" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="309.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">aiplat brief</text>
+<path d="M 960 360 L 1240 360" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1082.24" y="336.5" width="35.519999999999996" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="349.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">state</text>
+<path d="M 1240 390 L 960 390" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="1049.46" y="366.5" width="101.07999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="379.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">index + decisions</text>
+<path d="M 960 420 L 680 420" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="803.56" y="396.5" width="32.879999999999995" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="409.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">brief</text>
+<path d="M 680 460 L 400 460" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="490.12" y="436.5" width="99.75999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="449.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">instructions.entry</text>
+<path d="M 400 520 L 680 520" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="488.14" y="496.5" width="103.71999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="509.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">read / edit / write</text>
+<path d="M 680 560 L 960 560" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="754.61" y="536.5" width="130.77999999999997" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="549.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">context note (path only)</text>
+<path d="M 960 600 L 1240 600" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1077.4" y="576.5" width="45.2" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="589.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">journal</text>
+<path d="M 680 630 L 960 630" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="771.66" y="606.5" width="96.67999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="619.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="middle">reindex after edit</text>
+<path d="M 960 660 L 1240 660" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="1048.69" y="636.5" width="102.61999999999999" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="649.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="middle">incremental index</text>
+<path d="M 400 730 L 680 730" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="490.89" y="706.5" width="98.21999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="719.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">compaction hook</text>
+<path d="M 680 770 L 960 770" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="782.11" y="746.5" width="75.77999999999999" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="759.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">context pack</text>
+<path d="M 960 810 L 1240 810" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="1034.72" y="786.5" width="130.55999999999995" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="799.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">task · decisions · files</text>
+<path d="M 1240 840 L 960 840" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="1082.02" y="816.5" width="35.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1100.0" y="829.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">rows</text>
+<path d="M 960 870 L 680 870" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="778.7" y="846.5" width="82.6" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="820.0" y="859.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#1f2937" text-anchor="middle">pack + quality</text>
+<rect x="720" y="900" width="260" height="76" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="850" y="922" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">packUsable?</text>
+<text x="850" y="942" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">да → handoff</text>
+<text x="850" y="958" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#64748b" text-anchor="middle">нет → model summary</text>
+<path d="M 680 1000 L 680 940" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<path d="M 680 1010 L 400 1010" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="498.26" y="986.5" width="83.47999999999999" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="999.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="middle">handoff / brief</text>
+<path d="M 680 1040 L 1240 1040" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="901.76" y="1016.5" width="116.48000000000003" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="960.0" y="1029.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle">checkpoint + JSONL</text>
+<path d="M 680 1070 L 400 1070" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="490.12" y="1046.5" width="99.75999999999998" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540.0" y="1059.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="middle">instructions.entry</text>
+<path d="M 400 1100 L 120 1100" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="239.6" y="1076.5" width="40.8" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="260.0" y="1089.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563eb" text-anchor="middle">ответ</text>
+<text x="60" y="1140" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">hybrid: packUsable → детерминированный handoff; иначе остаётся модельная summary.</text>
+<text x="60" y="1164" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">Код не пересказывается: pack содержит file:line, агент читает исходник с диска.</text>
+</svg>
