@@ -39,10 +39,10 @@
 <text x="885.0" y="484" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">JSON: ok / error</text>
 <path d="M 560 636 A 180.0 16 0 0 1 920 636 L 920 744 A 180.0 16 0 0 1 560 744 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
 <ellipse cx="740.0" cy="636" rx="180.0" ry="16" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-<text x="740.0" y="660" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite · state.db</text>
-<text x="740.0" y="684" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">projects · tasks · steps</text>
-<text x="740.0" y="703" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">knowledge · code graph</text>
-<text x="740.0" y="722" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">WAL · .lock</text>
+<text x="740.0" y="676" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite · state.db</text>
+<text x="740.0" y="698" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">projects · tasks · steps</text>
+<text x="740.0" y="717" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">knowledge · code graph</text>
+<text x="740.0" y="736" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">WAL · .lock</text>
 <rect x="1230" y="160" width="400" height="100" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
 <text x="1430.0" y="190" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#059669" text-anchor="middle">Анализируемый проект</text>
 <text x="1430.0" y="214" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Java · Kotlin · Python · TypeScript</text>

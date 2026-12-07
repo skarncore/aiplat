@@ -40,10 +40,10 @@
 <text x="850" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">IndexPayload</text>
 <path d="M 600 356 A 180.0 16 0 0 1 960 356 L 960 480 A 180.0 16 0 0 1 600 480 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
 <ellipse cx="780.0" cy="356" rx="180.0" ry="16" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-<text x="780.0" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite · state.db</text>
-<text x="780.0" y="404" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">files · symbols · calls</text>
-<text x="780.0" y="423" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">resolution · dispatch</text>
-<text x="780.0" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stale · state.db.lock</text>
+<text x="780.0" y="396" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite · state.db</text>
+<text x="780.0" y="418" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">files · symbols · calls</text>
+<text x="780.0" y="437" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">resolution · dispatch</text>
+<text x="780.0" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stale · state.db.lock</text>
 <path d="M 985 266 L 900 340" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow)"/>
 <rect x="956.52" y="305.5" width="46.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="980" y="318.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#d97706" text-anchor="middle">запись</text>

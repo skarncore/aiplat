@@ -192,8 +192,8 @@ def cylinder(x: float, y: float, w: float, h: float, title: str, lines: tuple[st
         f'A {w/2} {ry} 0 0 1 {x} {y+h-ry} Z" fill="{SLATE_FILL}" stroke="{SLATE}" stroke-width="1.6"/>',
         f'<ellipse cx="{x+w/2}" cy="{y+ry}" rx="{w/2}" ry="{ry}" fill="{SLATE_FILL}" stroke="{SLATE}" stroke-width="1.6"/>',
     ]
-    out.append(text(x + w / 2, y + 40, title, size=18, fill=INK, weight="600"))
-    offset = y + 64
+    out.append(text(x + w / 2, y + 56, title, size=18, fill=INK, weight="600"))
+    offset = y + 78
     for line in lines:
         out.append(text(x + w / 2, offset, line, size=13, fill=MUTED))
         offset += 19
