@@ -97,6 +97,7 @@ polyglot-слияние. Всё работает локально: без сет
 | CLI `aiplat` | Ручные команды и отладка | Прямой вызов Python-кода |
 | Анализируемый проект | Исходники Java/Kotlin/Python/TypeScript, build-файлы, classpath | Читается адаптерами, не изменяется |
 | JDK / javac | Compiler API и type attribution | Запускается как subprocess |
+| Node.js / TypeScript Compiler | TS Compiler API для `.ts/.tsx` | Локальный пакет `typescript`, без сети |
 | Локальные кэши | Maven `~/.m2`, Gradle `modules-2` | Офлайн-поиск jar для classpath |
 | SQLite | `state.db`: задачи, знания, индекс | Единственное хранилище состояния |
 | Graphiti + Neo4j | Планируемая вторая реализация памяти | Показана пунктиром: не подключена |
