@@ -3,6 +3,18 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.0.1] — 2026-12-07
+
+### Fixed
+
+- Публичные доки и sdist очищены от названий внутренних проектов, session id,
+  имён тестов и задач.
+- sdist больше не включает `node_modules`.
+
+### Changed
+
+- Версия `1.0.1`; функциональность не менялась.
+
 ## [Unreleased]
 
 ### Added

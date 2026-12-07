@@ -42,7 +42,7 @@ unrelated package since 2018. Import and CLI stay `aiplat`.
 
 ### PyPI: published
 
-`aiplat-core 1.0.0` is published:
+`aiplat-core 1.0.1` is published:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
 Verified: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.0`.
 

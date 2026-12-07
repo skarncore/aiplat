@@ -47,7 +47,7 @@ PyPI-дистрибутив называется `aiplat-core`: имя `aiplat` 
 
 ### PyPI: опубликовано
 
-Пакет `aiplat-core 1.0.0` опубликован:
+Пакет `aiplat-core 1.0.1` опубликован:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
 Проверено: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.0`.
 
