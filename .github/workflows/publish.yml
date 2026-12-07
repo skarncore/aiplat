@@ -37,6 +37,9 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Generate checksums
+        run: |
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Attach artifacts to release
         run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
         env:
@@ -55,3 +58,69 @@ jobs:
           name: dist
           path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+
+  verify:
+    needs: [assets, pypi]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p rel
+          gh release download "$GITHUB_REF_NAME" -D rel
+      - name: Verify checksums file
+        run: |
+          cd rel
+          sha256sum -c SHA256SUMS
+      - name: Compare release assets with PyPI
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, sys, time, urllib.request
+
+          version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          pkg = "aiplat-core"
+          rel = pathlib.Path("rel")
+
+          def fetch(url, retries=10, delay=3):
+              last = None
+              for _ in range(retries):
+                  try:
+                      with urllib.request.urlopen(url, timeout=15) as resp:
+                          return resp.read()
+                  except Exception as exc:
+                      last = exc
+                      time.sleep(delay)
+              raise SystemExit(f"cannot fetch {url}: {last}")
+
+          data = json.loads(fetch(f"https://pypi.org/pypi/{pkg}/{version}/json"))
+          published = {f["filename"]: f["digests"]["sha256"] for f in data["urls"]}
+
+          problems = []
+          for name, expected in published.items():
+              path = rel / name
+              if not path.exists():
+                  problems.append(f"missing in release: {name}")
+                  continue
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  problems.append(f"mismatch {name}: release {actual} != pypi {expected}")
+
+          for path in sorted(rel.iterdir()):
+              if path.suffix in {".whl", ".gz"} and path.name not in published:
+                  problems.append(f"extra in release: {path.name}")
+
+          if problems:
+              print("\n".join(problems))
+              sys.exit(1)
+          print(f"release assets match PyPI {pkg} {version}")
+          PY
