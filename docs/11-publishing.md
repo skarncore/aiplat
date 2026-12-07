@@ -41,15 +41,15 @@ PyPI-дистрибутив называется `aiplat-core`: имя `aiplat` 
 - [x] **Имя на PyPI**: `aiplat` занято, публикуем `aiplat-core`;
 - `pipx install "aiplat-core[mcp]"` и `aiplat` CLI;
 - `python -m aiplat.mcp_server` как MCP entrypoint;
-- [x] wheel + sdist собраны (`aiplat_core-1.0.0`) и приложены к релизу;
-- [x] версия `1.0.0`, тег `v1.0.0`, GitHub Release опубликован;
+- [x] wheel + sdist собраны (`aiplat_core-1.0.1`) и приложены к релизу;
+- [x] версия `1.0.1`, тег `v1.0.1`, GitHub Release опубликован;
 - [x] smoke-test установки wheel и sdist в чистом venv.
 
 ### PyPI: опубликовано
 
 Пакет `aiplat-core 1.0.1` опубликован:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
-Проверено: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.0`.
+Проверено: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.1`.
 
 Workflow `.github/workflows/publish.yml` публикует по OIDC, без секретов.
 Для следующего релиза:

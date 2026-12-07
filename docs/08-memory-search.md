@@ -42,7 +42,7 @@ CREATE VIRTUAL TABLE knowledge_fts USING fts5(
 
 - `rowid` FTS совпадает с `rowid` `knowledge`;
 - триггеры `knowledge_fts_ai/ad/au` обновляют индекс;
-- при миграции с v4 индекс перестраивается из `knowledge`;
+- при миграции с v4 на v5 индекс перестраивается из `knowledge`;
 - если trigram недоступен, используется `unicode61 remove_diacritics 2`,
   иначе поиск падает на LIKE.
 

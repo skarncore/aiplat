@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1620" viewBox="0 0 1600 810">
+<title>Как формируется и читается граф</title>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+  </marker>
+  <marker id="arrow-dark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+  </marker>
+  <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+  </marker>
+</defs>
+<rect width="1600" height="810" fill="#ffffff"/>
+<text x="60" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1f2937" text-anchor="start">Как формируется и читается граф</text>
+<text x="60" y="92" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#64748b" text-anchor="start">Индекс пишется адаптерами в SQLite; агент читает граф через MCP и проверяет код по file:line</text>
+<rect x="40" y="120" width="1520" height="180" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="1.0"/>
+<text x="60" y="150" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#2563eb" text-anchor="start">1. Построение индекса</text>
+<rect x="60" y="170" width="230" height="96" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="175.0" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Файлы проекта</text>
+<text x="175.0" y="224" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">.py · .ts · .java · .kt</text>
+<text x="175.0" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">изменения по хешам</text>
+<rect x="330" y="170" width="230" height="96" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="445.0" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Реестр языков</text>
+<text x="445.0" y="224" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">auto · polyglot</text>
+<text x="445.0" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">выбор адаптера</text>
+<rect x="600" y="170" width="230" height="96" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="715.0" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#059669" text-anchor="middle">Адаптеры</text>
+<text x="715.0" y="224" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Python ast · TS API</text>
+<text x="715.0" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">Java javac · Kotlin</text>
+<rect x="870" y="170" width="230" height="96" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="985.0" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">Нормализация</text>
+<text x="985.0" y="224" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">symbols · calls</text>
+<text x="985.0" y="244" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">imports · extends</text>
+<path d="M 290 218.0 L 330 218.0" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M 560 218.0 L 600 218.0" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M 830 218.0 L 870 218.0" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="310" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563eb" text-anchor="start">file → adapter</text>
+<text x="580" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2563eb" text-anchor="start">язык</text>
+<text x="850" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">IndexPayload</text>
+<path d="M 600 356 A 180.0 16 0 0 1 960 356 L 960 480 A 180.0 16 0 0 1 600 480 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<ellipse cx="780.0" cy="356" rx="180.0" ry="16" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="780.0" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">SQLite · state.db</text>
+<text x="780.0" y="404" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">files · symbols · calls</text>
+<text x="780.0" y="423" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">resolution · dispatch</text>
+<text x="780.0" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stale · state.db.lock</text>
+<path d="M 985 266 L 900 340" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="956.52" y="305.5" width="46.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="980" y="318.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#d97706" text-anchor="middle">запись</text>
+<rect x="40" y="540" width="1520" height="180" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.0"/>
+<text x="60" y="570" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#7c3aed" text-anchor="start">2. Чтение графа</text>
+<rect x="60" y="590" width="230" height="96" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="175.0" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#7c3aed" text-anchor="middle">Агент / CLI</text>
+<text x="175.0" y="644" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">MCP stdio · CLI</text>
+<text x="175.0" y="664" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">вопрос по коду</text>
+<rect x="330" y="590" width="230" height="96" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="445.0" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#7c3aed" text-anchor="middle">Запросы к графу</text>
+<text x="445.0" y="644" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">find · callers</text>
+<text x="445.0" y="664" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">callees · trace</text>
+<rect x="600" y="590" width="230" height="96" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="715.0" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#059669" text-anchor="middle">JSON-ответ</text>
+<text x="715.0" y="644" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">file:line · resolution</text>
+<text x="715.0" y="664" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">dispatch · why</text>
+<rect x="870" y="590" width="230" height="96" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="985.0" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#059669" text-anchor="middle">Код на диске</text>
+<text x="985.0" y="644" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">read file:line</text>
+<text x="985.0" y="664" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">без пересказа</text>
+<rect x="1140" y="590" width="300" height="96" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1290.0" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#059669" text-anchor="middle">Проверяемый ответ</text>
+<text x="1290.0" y="644" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">символ + место + степень доверия</text>
+<text x="1290.0" y="664" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">цитата из файла</text>
+<path d="M 290 638.0 L 330 638.0" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="300" y="582" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7c3aed" text-anchor="start">запрос</text>
+<path d="M 560 638.0 L 600 638.0" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="565" y="582" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">строки</text>
+<path d="M 830 638.0 L 870 638.0" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="834" y="582" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">file:line</text>
+<path d="M 1100 638.0 L 1140 638.0" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1105" y="582" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#059669" text-anchor="start">проверка</text>
+<path d="M 445 590 L 650 496" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="523.78" y="545.5" width="32.44" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="540" y="558.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#d97706" text-anchor="middle">SQL</text>
+<path d="M 790 496 L 715 590" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+<rect x="772.02" y="525.5" width="35.96" height="19" rx="3" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="790" y="538.85" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#d97706" text-anchor="middle">rows</text>
+<text x="60" y="742" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">Инкрементально: изменившиеся файлы переиндексируются, остальные остаются в state.db. unresolved и dispatch=interface — гипотеза, а не доказательство вызова.</text>
+<text x="60" y="766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="start">Граф отвечает «где это и кто вызывает», но не заменяет чтение кода: агент получает file:line и проверяет исходник.</text>
+</svg>

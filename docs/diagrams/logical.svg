@@ -23,7 +23,7 @@
 <text x="485.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">callers · trace · memory</text>
 <rect x="720" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="935.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">MCP-сервер</text>
-<text x="935.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 17 инструментов</text>
+<text x="935.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 23 инструмента</text>
 <text x="935.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">JSON: ok / error</text>
 <rect x="1170" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="1385.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Автоиндексация</text>
@@ -63,13 +63,13 @@
 <rect x="50" y="807.0" width="170" height="56" rx="28" fill="#d97706" stroke="#d97706" stroke-width="0"/>
 <text x="135" y="840.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Адаптеры</text>
 <rect x="270" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
-<text x="485.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Java-адаптер</text>
-<text x="485.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">javac Compiler API</text>
-<text x="485.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">subprocess · type attribution</text>
+<text x="485.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Java + Python</text>
+<text x="485.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">javac Compiler API · stdlib ast</text>
+<text x="485.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">type attribution · без импорта кода</text>
 <rect x="720" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
-<text x="935.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Python-адаптер</text>
-<text x="935.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdlib ast</text>
-<text x="935.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">без импорта кода проекта</text>
+<text x="935.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">TypeScript + Kotlin</text>
+<text x="935.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">TS Compiler API · эвристика .kt</text>
+<text x="935.0" y="848.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">Node · без компилятора Kotlin</text>
 <rect x="1170" y="775.0" width="430" height="120" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
 <text x="1385.0" y="805.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Реестр и зависимости</text>
 <text x="1385.0" y="829.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">выбор адаптера · auto</text>

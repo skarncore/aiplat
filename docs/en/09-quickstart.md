@@ -109,7 +109,7 @@ opencode plugin list   # aiplat.context
 
 The script substitutes the real aiplat path; set `AIPLAT_ROOT` and
 `PROJECTS_DIR` if needed. See
-[`integrations/opencode/README.en.md`](../integrations/opencode/README.en.md).
+[`integrations/opencode/README.en.md`](../../integrations/opencode/README.en.md).
 
 Plugin options in `opencode.jsonc`:
 

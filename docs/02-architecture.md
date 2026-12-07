@@ -71,7 +71,7 @@
 | G. MCP Interface | `mcp_server` | реализовано: 23 инструмента, stdio, лимиты |
 | H. Project Isolation | схемы + проверки в репозиториях | реализовано |
 | I. Runtime-инструменты | `build` в OpenCode: правка файлов, shell, webfetch; `aiplat` даёт граф, память и задачи | разделено: MCP не имеет прав на запись, shell и сеть |
-| J. Context Handoff | `context.py`, `context_checkpoints`, `context_items`, CLI `context` | PoC: must-have, решения, файлы/символы, бюджет, gaps |
+| J. Context Handoff | `context.py`, `context_checkpoints`, `context_items`, CLI `context` | реализовано: must-have, решения, файлы/символы, бюджет, gaps |
 
 **Автоматический режим индекса.** Язык выбирается по маркерам и составу
 исходников, но не фиксируется навсегда: `auto` пересматривает его, если
@@ -507,7 +507,7 @@ Python: источник — `<root>/src`, если в нём есть `.py`, и
   автоматический результат при cancel/fail/тупике, MCP `task_complete` и
   `task_result`, CLI `task complete/result/backfill-results`;
 * context pack: must-have, решения, файлы/символы, query, бюджет, `dropped`,
-  миграция схемы v4, CLI `context note/checkpoint/pack`.
+  миграция схемы до v5, CLI `context note/checkpoint/pack`.
 
 Замер на синтетическом проекте (`scripts/bench_index.py`): 1000 файлов /
 3000 символов / 2998 вызовов — индексация 1.37 с, запись в SQLite 27 мс,

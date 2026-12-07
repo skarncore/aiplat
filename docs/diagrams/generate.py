@@ -304,7 +304,7 @@ def logical() -> str:
             BLUE_FILL,
             [
                 ("CLI", ("index · status · find", "callers · trace · memory")),
-                ("MCP-сервер", ("stdio · 17 инструментов", "JSON: ok / error")),
+                ("MCP-сервер", ("stdio · 23 инструмента", "JSON: ok / error")),
                 ("Автоиндексация", ("AIPLAT_AUTO_INDEX=1", "блокировка state.db.lock")),
             ],
             110,
@@ -348,8 +348,8 @@ def logical() -> str:
             AMBER,
             AMBER_FILL,
             [
-                ("Java-адаптер", ("javac Compiler API", "subprocess · type attribution")),
-                ("Python-адаптер", ("stdlib ast", "без импорта кода проекта")),
+                ("Java + Python", ("javac Compiler API · stdlib ast", "type attribution · без импорта кода")),
+                ("TypeScript + Kotlin", ("TS Compiler API · эвристика .kt", "Node · без компилятора Kotlin")),
                 ("Реестр и зависимости", ("выбор адаптера · auto", "Maven/Gradle офлайн")),
             ],
             120,
@@ -524,9 +524,100 @@ def bpmn() -> str:
     return svg_doc(1920, 1100, "\n".join(b), title="BPMN: ответ по коду")
 
 
+def graph_flow() -> str:
+    """Как строится индекс и как агент читает граф."""
+    b: list[str] = []
+    b.append(text(60, 58, "Как формируется и читается граф", size=30, anchor="start", weight="700"))
+    b.append(
+        text(
+            60,
+            92,
+            "Индекс пишется адаптерами в SQLite; агент читает граф через MCP и проверяет код по file:line",
+            size=16,
+            fill=MUTED,
+            anchor="start",
+        )
+    )
+
+    # ── 1. Построение ────────────────────────────────────────────────
+    b.append(rect(40, 120, 1520, 180, fill=BLUE_FILL, stroke=BLUE, rx=16, width=1.0))
+    b.append(text(60, 150, "1. Построение индекса", size=17, fill=BLUE, anchor="start", weight="600"))
+
+    top_y = 170
+    top_h = 96
+    b.append(box(60, top_y, 230, top_h, "Файлы проекта", (".py · .ts · .java · .kt", "изменения по хешам"), stroke=BLUE))
+    b.append(box(330, top_y, 230, top_h, "Реестр языков", ("auto · polyglot", "выбор адаптера"), stroke=BLUE))
+    b.append(box(600, top_y, 230, top_h, "Адаптеры", ("Python ast · TS API", "Java javac · Kotlin"), stroke=GREEN, title_color=GREEN))
+    b.append(box(870, top_y, 230, top_h, "Нормализация", ("symbols · calls", "imports · extends"), stroke=BLUE))
+
+    for x in (290, 560, 830):
+        b.append(arrow([(x, top_y + top_h / 2), (x + 40, top_y + top_h / 2)], color=BLUE, width=1.8))
+    b.append(text(310, top_y - 8, "file → adapter", size=11, fill=BLUE, anchor="start"))
+    b.append(text(580, top_y - 8, "язык", size=11, fill=BLUE, anchor="start"))
+    b.append(text(850, top_y - 8, "IndexPayload", size=11, fill=GREEN, anchor="start"))
+
+    # ── Хранилище ────────────────────────────────────────────────────
+    b.append(cylinder(600, 340, 360, 156, "SQLite · state.db", ("files · symbols · calls", "resolution · dispatch", "stale · state.db.lock")))
+    b.append(arrow([(985, top_y + top_h), (900, 340)], color=AMBER, width=1.8))
+    b.append(label(980, 315, "запись", size=11, fill=AMBER))
+
+    # ── 2. Чтение ────────────────────────────────────────────────────
+    b.append(rect(40, 540, 1520, 180, fill=PURPLE_FILL, stroke=PURPLE, rx=16, width=1.0))
+    b.append(text(60, 570, "2. Чтение графа", size=17, fill=PURPLE, anchor="start", weight="600"))
+
+    bot_y = 590
+    bot_h = 96
+    b.append(box(60, bot_y, 230, bot_h, "Агент / CLI", ("MCP stdio · CLI", "вопрос по коду"), stroke=PURPLE, title_color=PURPLE))
+    b.append(box(330, bot_y, 230, bot_h, "Запросы к графу", ("find · callers", "callees · trace"), stroke=PURPLE, title_color=PURPLE))
+    b.append(box(600, bot_y, 230, bot_h, "JSON-ответ", ("file:line · resolution", "dispatch · why"), stroke=GREEN, title_color=GREEN))
+    b.append(box(870, bot_y, 230, bot_h, "Код на диске", ("read file:line", "без пересказа"), stroke=GREEN, title_color=GREEN))
+    b.append(box(1140, bot_y, 300, bot_h, "Проверяемый ответ", ("символ + место + степень доверия", "цитата из файла"), stroke=GREEN, title_color=GREEN))
+
+    b.append(arrow([(290, bot_y + bot_h / 2), (330, bot_y + bot_h / 2)], color=PURPLE, width=1.8))
+    b.append(text(300, bot_y - 8, "запрос", size=11, fill=PURPLE, anchor="start"))
+    b.append(arrow([(560, bot_y + bot_h / 2), (600, bot_y + bot_h / 2)], color=GREEN, width=1.8))
+    b.append(text(565, bot_y - 8, "строки", size=11, fill=GREEN, anchor="start"))
+    b.append(arrow([(830, bot_y + bot_h / 2), (870, bot_y + bot_h / 2)], color=GREEN, width=1.8))
+    b.append(text(834, bot_y - 8, "file:line", size=11, fill=GREEN, anchor="start"))
+    b.append(arrow([(1100, bot_y + bot_h / 2), (1140, bot_y + bot_h / 2)], color=GREEN, width=1.8))
+    b.append(text(1105, bot_y - 8, "проверка", size=11, fill=GREEN, anchor="start"))
+
+    # SQL: запрос вверх к хранилищу, ответ — в JSON.
+    b.append(arrow([(445, bot_y), (650, 496)], color=AMBER, width=1.8, dash="4 4"))
+    b.append(label(540, 555, "SQL", size=11, fill=AMBER))
+    b.append(arrow([(790, 496), (715, bot_y)], color=AMBER, width=1.8, dash="4 4"))
+    b.append(label(790, 535, "rows", size=11, fill=AMBER))
+
+    # ── Пояснения ────────────────────────────────────────────────────
+    b.append(
+        text(
+            60,
+            742,
+            "Инкрементально: изменившиеся файлы переиндексируются, остальные остаются в state.db. "
+            "unresolved и dispatch=interface — гипотеза, а не доказательство вызова.",
+            size=13,
+            fill=MUTED,
+            anchor="start",
+        )
+    )
+    b.append(
+        text(
+            60,
+            766,
+            "Граф отвечает «где это и кто вызывает», но не заменяет чтение кода: агент получает file:line и проверяет исходник.",
+            size=13,
+            fill=MUTED,
+            anchor="start",
+        )
+    )
+
+    return svg_doc(1600, 810, "\n".join(b), title="Как формируется и читается граф")
+
+
 def main() -> None:
     render("logical", logical())
     render("task-process", bpmn())
+    render("graph-flow", graph_flow())
 
 
 if __name__ == "__main__":
