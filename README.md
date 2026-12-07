@@ -18,6 +18,13 @@ TypeScript/JavaScript и Java (включая polyglot); новые языки �
 - **Hybrid-компакция** — must-have + хвост диалога вместо дорогой summary.
 - **Экономия контекста**: меньше cache read и prompt при том же acceptance.
 
+## Демо
+
+![aiplat demo](docs/assets/demo.gif)
+
+Сценарий и demo-проект — в [`examples/demo`](examples/demo). Запись терминала:
+[`docs/assets/demo.cast`](docs/assets/demo.cast).
+
 ## Замеры (наши задачи и сессии)
 
 | Метрика | Результат |

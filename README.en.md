@@ -33,6 +33,13 @@ from disk by `file:line`; `aiplat` provides structure and history.
 - **Memory search** — FTS5 trigram, Russian morphology, `ё→е`, synonyms.
 - **MCP server** for OpenCode and an optional context/compaction plugin.
 
+## Demo
+
+![aiplat demo](docs/assets/demo.gif)
+
+The scenario and demo project live in [`examples/demo`](examples/demo). Terminal
+recording: [`docs/assets/demo.cast`](docs/assets/demo.cast).
+
 ## Benchmarks (our tasks and sessions)
 
 | Metric | Result |
