@@ -41,7 +41,7 @@ jobs:
         run: |
           cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - name: Attach artifacts to release
-        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -75,7 +75,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p rel
-          gh release download "$GITHUB_REF_NAME" -D rel
+          gh release download "$GITHUB_REF_NAME" -D rel --repo "$GITHUB_REPOSITORY"
       - name: Verify checksums file
         run: |
           cd rel
