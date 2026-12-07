@@ -250,102 +250,6 @@ def render(name: str, svg: str) -> None:
         )
 
 
-def context() -> str:
-    b: list[str] = []
-    b.append(text(60, 58, "Контекст aiplat (C4 Level 1)", size=30, anchor="start", weight="700"))
-    b.append(
-        text(
-            60,
-            92,
-            "Кто пользуется платформой, с какими системами она обменивается данными и что пока только планируется",
-            size=16,
-            fill=MUTED,
-            anchor="start",
-        )
-    )
-
-    # Center
-    b.append(rect(680, 380, 440, 300, fill=BLUE_FILL, stroke=BLUE, width=2.4, rx=18))
-    b.append(text(900, 436, "aiplat", size=34, weight="700"))
-    b.append(text(900, 470, "локальное ядро для AI-агентов", size=16, fill=BLUE))
-    b.append(text(900, 515, "граф кода · память · задачи", size=17))
-    b.append(text(900, 545, "Python + SQLite + JDK", size=15, fill=MUTED))
-    b.append(text(900, 575, "17 MCP-инструментов", size=15, fill=MUTED))
-    b.append(text(900, 620, "без сети · без облака · без выполнения кода проекта", size=13, fill=MUTED, italic=True))
-
-    # Actors
-    b.append(person(100, 150, 320, 120, "Разработчик", ("ставит цель", "формулирует вопрос", "принимает решение")))
-    b.append(
-        box(
-            100,
-            360,
-            340,
-            160,
-            "OpenCode",
-            ("агент · модель · права", "runtime сессии", "MCP-клиент"),
-            fill=PURPLE_FILL,
-            stroke=PURPLE,
-        )
-    )
-    b.append(text(270, 540, "внешняя система", size=12, fill=MUTED, italic=True))
-    b.append(box(100, 650, 340, 120, "CLI aiplat", ("index · status · find", "memory · demo"), fill=SLATE_FILL, stroke=SLATE))
-
-    # External systems
-    b.append(box(1420, 300, 300, 150, "Анализируемый проект", ("исходники Java / Python", "build-файлы", "classpath"), fill=GREEN_FILL, stroke=GREEN))
-    b.append(box(1420, 530, 300, 130, "JDK / javac", ("Compiler API", "type attribution"), fill=AMBER_FILL, stroke=AMBER))
-    b.append(box(1420, 740, 300, 130, "Локальные кэши", ("Maven: ~/.m2", "Gradle: modules-2"), fill=SLATE_FILL, stroke=SLATE))
-    b.append(cylinder(740, 830, 320, 140, "SQLite", ("state.db · WAL", "задачи · знания · индекс")))
-    b.append(
-        box(
-            740,
-            120,
-            320,
-            120,
-            "Graphiti + Neo4j",
-            ("план: вторая реализация", "памяти; ждёт LLM/embeddings"),
-            fill=PURPLE_FILL,
-            stroke=PURPLE,
-            dash="7 5",
-        )
-    )
-    b.append(label(900, 262, "не подключено", size=12, fill=PURPLE))
-
-    # Arrows
-    b.append(arrow([(260, 270), (260, 360)], color=LINE))
-    b.append(label(305, 315, "цель / вопрос", size=13))
-
-    b.append(arrow([(440, 440), (680, 470)], color=BLUE, width=2))
-    b.append(label(560, 432, "MCP / stdio", size=13, fill=BLUE))
-    b.append(label(560, 454, "17 инструментов", size=12, fill=BLUE))
-
-    b.append(arrow([(440, 700), (680, 610)], color=SLATE, width=1.8))
-    b.append(label(560, 680, "CLI-команды", size=13, fill=SLATE))
-
-    b.append(arrow([(1120, 440), (1420, 375)], color=GREEN, width=1.8))
-    b.append(label(1270, 390, "читает исходники", size=13, fill=GREEN))
-
-    b.append(arrow([(1120, 520), (1420, 595)], color=AMBER, width=1.8))
-    b.append(label(1270, 540, "subprocess", size=13, fill=AMBER))
-
-    b.append(arrow([(1120, 615), (1420, 805)], color=SLATE, width=1.8))
-    b.append(label(1275, 710, "classpath", size=13, fill=SLATE))
-
-    b.append(arrow([(900, 680), (900, 830)], color=SLATE, width=1.8))
-    b.append(label(950, 755, "SQL / WAL", size=13, fill=SLATE))
-
-    b.append(arrow([(1570, 530), (1570, 450)], color=AMBER, width=1.6))
-    b.append(label(1615, 492, "AST", size=13, fill=AMBER))
-
-    b.append(arrow([(900, 380), (900, 240)], color=PURPLE, width=1.6, dash="7 5"))
-    b.append(label(955, 310, "план", size=13, fill=PURPLE))
-
-    # Developer -> CLI, around the left edge
-    b.append(arrow([(100, 210), (60, 210), (60, 710), (100, 710)], color=LINE, width=1.4, dash="5 5"))
-    b.append(label(85, 555, "CLI", size=12, fill=MUTED))
-
-    return svg_doc(1800, 1050, "\n".join(b), title="Контекст aiplat")
-
-
 def layer(
     y: float,
     height: float,
@@ -621,7 +525,6 @@ def bpmn() -> str:
 
 
 def main() -> None:
-    render("context", context())
     render("logical", logical())
     render("task-process", bpmn())
 
