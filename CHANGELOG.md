@@ -3,36 +3,50 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
-## [1.0.1] — 2026-12-07
+## [Unreleased]
 
-### Fixed
+## [1.0.2] — 2026-12-08
 
-- Публичные доки и sdist очищены от названий внутренних проектов, session id,
-  имён тестов и задач.
-- sdist больше не включает `node_modules`.
+Документационный релиз. Функциональность пакета не менялась.
+
+### Added
+
+- Публичные отчёты `docs/analysis`: токены за 6–7 декабря, аудит вывода
+  инструментов, A/B порога компакции 200k/400k, A/B на двух реальных задачах.
+- Схемы C4 context, graph-flow и sequence компакции; обновлён генератор
+  `docs/diagrams/generate.py`.
+- Демо: `examples/demo`, GIF и asciinema-запись.
+- Community: launch-тексты ru/en, правила обратной связи, шаблоны Issue,
+  Discussion и Pull Request.
 
 ### Changed
 
-- Версия `1.0.1`; функциональность не менялась.
+- README и обзор архитектуры актуализированы.
+- CI `Publish`: репозиторий передаётся явно, генерируется `SHA256SUMS`,
+  артефакты релиза сверяются с PyPI.
+- Версия `1.0.2`; функциональность пакета не менялась.
 
-## [Unreleased]
+## [1.0.1] — 2026-12-07
 
 ### Added
 
 - `aiplat --version`.
 - Тесты самого плагина OpenCode в CI (локальный стаб `@opencode/plugin`).
 - Workflow `Publish` для Trusted Publishing на PyPI и артефактов релиза.
-- Публикация `aiplat-core 1.0.0` на PyPI: https://pypi.org/project/aiplat-core/
-
-### Changed
-
-- CI: actions запинены по SHA, Node 22, артефакты wheel/sdist.
-- README и quickstart: установка из исходников до публикации на PyPI;
-  явно указано, что плагин не входит в wheel.
 
 ### Fixed
 
+- Публичные доки и sdist очищены от названий внутренних проектов, session id,
+  имён тестов и задач.
+- sdist больше не включает `node_modules`.
 - README и release notes больше не предлагают несуществующий пакет на PyPI.
+
+### Changed
+
+- Версия `1.0.1`; функциональность не менялась.
+- CI: actions запинены по SHA, Node 22, артефакты wheel/sdist.
+- README и quickstart: установка из исходников до публикации на PyPI;
+  явно указано, что плагин не входит в wheel.
 
 ## [1.0.0] — 2026-12-07
 
@@ -56,6 +70,7 @@
 - Готовая интеграция OpenCode: конфиг-шаблон, правила, агенты, `/review`,
   install-скрипт.
 - Публичные доки ru/en, CONTRIBUTING, SECURITY, CI.
+- Публикация `aiplat-core 1.0.0` на PyPI: https://pypi.org/project/aiplat-core/
 
 ### Fixed
 

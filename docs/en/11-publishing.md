@@ -36,15 +36,15 @@ unrelated package since 2018. Import and CLI stay `aiplat`.
 - [x] **PyPI name**: `aiplat` is taken, publish as `aiplat-core`;
 - `pipx install "aiplat-core[mcp]"` and the `aiplat` CLI;
 - `python -m aiplat.mcp_server` as the MCP entrypoint;
-- [x] wheel + sdist built (`aiplat_core-1.0.1`) and attached to the release;
-- [x] version `1.0.1`, tag `v1.0.1`, GitHub Release published;
+- [x] wheel + sdist built (`aiplat_core-1.0.2`) and attached to the release;
+- [x] version `1.0.2`, tag `v1.0.2`, GitHub Release published;
 - [x] install smoke test for wheel and sdist in a clean venv.
 
 ### PyPI: published
 
-`aiplat-core 1.0.1` is published:
+`aiplat-core 1.0.2` is published:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
-Verified: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.1`.
+Verified: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.2`.
 
 `.github/workflows/publish.yml` publishes via OIDC without secrets.
 For the next release:
