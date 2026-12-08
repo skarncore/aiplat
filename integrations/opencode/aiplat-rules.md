@@ -46,6 +46,8 @@
 5. Закрывай задачу результатом: `task_complete` с `summary`, `result` и
    `acceptance_met`. Последний `task_step` этого не заменяет. Если
    `task_status` показывает `result_missing=true`, запиши итог.
+6. Инструмента `task_get` нет. Чтение задачи — `task_status` (без `task_id`
+   вернёт последнюю созданную) и `task_result` (последняя ревизия или история).
 
 ## Экономия контекста
 
