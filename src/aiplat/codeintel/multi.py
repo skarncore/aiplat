@@ -133,6 +133,7 @@ class MultiAdapter:
         relations = []
         roots: set[str] = set()
         suffixes: set[str] = set()
+        classpath: set[str] = set()
         watch_dirs: set[str] = set()
         watch_names: set[str] = set()
         scopes: list[dict[str, Any]] = []
@@ -147,13 +148,14 @@ class MultiAdapter:
                 for item in (payload.source_roots or [])
             )
             suffixes.update(payload.source_suffixes or [])
+            classpath.update(payload.classpath or [])
             watch_dirs.update(payload.watch_dirs or [])
             watch_names.update(payload.watch_names or [])
             diagnostics.extend(payload.diagnostics)
             scopes.append(
                 {
                     "language": payload.language,
-                    "roots": list(payload.source_roots),
+                    "roots": [item if item else "." for item in payload.source_roots],
                     "suffixes": list(payload.source_suffixes or []),
                 }
             )
@@ -169,7 +171,7 @@ class MultiAdapter:
             diagnostics=diagnostics,
             note="polyglot: " + ", ".join(languages),
             source_roots=sorted(roots) or ["."],
-            classpath=[],
+            classpath=sorted(classpath),
             source_suffixes=sorted(suffixes),
             watch_dirs=sorted(watch_dirs),
             watch_names=sorted(watch_names),

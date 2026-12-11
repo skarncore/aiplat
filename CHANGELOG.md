@@ -25,6 +25,8 @@
 
 - `index_meta` хранит `scopes` и `requested_source_roots`; `status` отдаёт
   `source_roots`, `classpath` и `diagnostics_detail`.
+- Polyglot-индекс объединяет `classpath` языковых адаптеров, а пустой корень
+  нормализуется в `"."`.
 
 ## [1.0.2] — 2026-12-08
 
