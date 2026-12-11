@@ -111,3 +111,55 @@ def test_server_honours_env_override(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("# Документ\n", encoding="utf-8")
 
     assert _tool_names(tmp_path, {"AIPLAT_TOOLS": "all"}) == ALL_TOOLS
+
+
+def _instructions(root: Path, extra_env: dict[str, str] | None = None) -> str:
+    env = {
+        name: value
+        for name, value in os.environ.items()
+        if name not in {"AIPLAT_ROOT", "AIPLAT_DB", "AIPLAT_TOOLS", "AIPLAT_AUTO_INDEX"}
+    }
+    env["AIPLAT_ROOT"] = str(root)
+    env.update(extra_env or {})
+
+    async def scenario() -> str:
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "aiplat.mcp_server"],
+            env=env,
+        )
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                result = await asyncio.wait_for(session.initialize(), timeout=30)
+                return result.instructions or ""
+
+    return asyncio.run(scenario())
+
+
+def test_instructions_follow_base_profile(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# Документ\n", encoding="utf-8")
+
+    text = _instructions(tmp_path)
+
+    assert "code_find_symbol" not in text
+    assert "memory_add" in text
+    assert "task_create" in text
+
+
+def test_instructions_follow_all_profile(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+    text = _instructions(tmp_path)
+
+    assert "code_find_symbol" in text
+    assert "code_reindex" in text
+
+
+def test_instructions_follow_memory_profile(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+    text = _instructions(tmp_path, {"AIPLAT_TOOLS": "memory"})
+
+    assert "memory_search" in text
+    assert "task_create" not in text
+    assert "code_find_symbol" not in text

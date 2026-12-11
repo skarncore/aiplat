@@ -163,6 +163,16 @@ Compaction modes — `plugins[].options.compaction_mode`:
 - `deterministic` — always use the deterministic handoff;
 - `model` — legacy behavior, replace only when `quality.degraded`.
 
+Useful plugin options:
+
+- `options.root` — pins the project directory when the OpenCode session is
+  open elsewhere; a relative path is resolved from the session directory.
+- `options.python`, `options.pythonpath` — interpreter and PYTHONPATH.
+- `options.reindex_timeout` — `aiplat index` timeout (120 s by default).
+
+If an edit arrives while a reindex is already running, the plugin does not drop
+it: exactly one follow-up pass runs after the current one finishes.
+
 Compaction metrics go to `.aiplat/compaction_events.jsonl` (no summary text
 or secrets). Analysis: `scripts/analyze_compaction_events.py`.
 

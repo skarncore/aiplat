@@ -67,6 +67,32 @@ PROFILES: dict[str, frozenset[str]] = {
 ENV_VAR = "AIPLAT_TOOLS"
 DEFAULT_PROFILE = "auto"
 
+# Инструкции должны соответствовать профилю: нельзя предлагать инструменты,
+# которых нет в списке. Это и меньше путаницы, и меньше токенов.
+PROFILE_INSTRUCTIONS: dict[str, str] = {
+    "all": (
+        "Локальный анализ кода и память проекта. Сначала найди символ "
+        "(code_find_symbol), затем раскрывай связи (code_callers, code_callees, "
+        "code_trace) или бери готовый срез (code_symbol_context): символ, вызовы "
+        "и привязанные знания. Ответы ограничены по размеру. Связи с "
+        "resolution=unresolved или dispatch=interface не доказывают рантайм-вызов: "
+        "не выдавай их за факт. Перед запросами проверяй code_index_status; при "
+        "stale=true вызови code_reindex."
+    ),
+    "base": (
+        "Память и задачи проекта. Инструменты графа кода в этом проекте "
+        "недоступны: нет поддерживаемых исходников. Состояние смотри через "
+        "code_project_info и code_index_status, решения сохраняй через memory_add, "
+        "поиск — memory_search, задачи — task_create/task_status/task_step."
+    ),
+    "memory": (
+        "Долговременная память проекта. Инструменты графа кода и задач "
+        "недоступны. Ищи знания через memory_search, добавляй через memory_add, "
+        "читай через memory_get/memory_list, устаревшее помечай memory_mark_stale. "
+        "Не выдавай hypothesis за подтверждённое решение."
+    ),
+}
+
 
 def has_code_sources(root: str | Path) -> bool:
     """Есть ли в проекте исходники, которые aiplat умеет индексировать."""
@@ -111,4 +137,6 @@ async def apply_profile(
     for tool in await server.list_tools():
         if tool.name not in allowed:
             server.remove_tool(tool.name)
+    # Публичного setter у MCPServer нет; instructions живут на low-level server.
+    server._lowlevel_server.instructions = PROFILE_INSTRUCTIONS[profile]
     return profile

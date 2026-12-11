@@ -19,3 +19,10 @@ test("setup без options.python не падает и не продолжает
   }
   assert.ok(messages.some((line) => line.includes("options.python")))
 })
+
+test("options.root пинит каталог проекта", async () => {
+  const { resolveProjectRoot } = await import("./index.js")
+  assert.equal(resolveProjectRoot({ root: "/pinned" }, "/cwd"), "/pinned")
+  assert.equal(resolveProjectRoot({ root: "repo" }, "/cwd"), "/cwd/repo")
+  assert.equal(resolveProjectRoot({}, "/cwd"), "")
+})

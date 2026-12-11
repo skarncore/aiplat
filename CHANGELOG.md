@@ -3,6 +3,29 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Added
+
+- `code_index_status` и `code_project_info` принимают `full=true`; по
+  умолчанию classpath и списки изменений отдаются кратко.
+- MCP-инструкции генерируются под профиль (`all`, `base`, `memory`).
+- Плагин OpenCode поддерживает `options.root` и не теряет переиндексацию,
+  пришедшую во время уже идущего прохода.
+
+### Changed
+
+- `index_lock` работает и на Windows (`msvcrt`), а не только через `fcntl`.
+- `check_stale` не обходит `.git`, `node_modules`, `target` и не пишет
+  `UPDATE index_meta`, если флаг уже совпадает с состоянием диска.
+
+### Fixed
+
+- MCP: доменные ошибки (`not_found`, `invalid_argument`, `invalid_state`,
+  `forbidden`) остаются структурированным `ok=false`; неожиданные сбои
+  возвращаются с `isError=true`.
+- Плагин: `options.root` пинит каталог проекта, а не каталог сессии.
+
 ## [1.1.0] — 2026-12-11
 
 Релиз точности графа. Обратная совместимость API и форматов сохранена.

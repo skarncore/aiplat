@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -404,13 +405,17 @@ class CodeIndexRepository:
                 if relative not in added:
                     added.append(relative)
 
-        if changed or deleted or added:
+        # Не пишем UPDATE на каждый вызов: меняем флаг только при переходе.
+        target_stale = 1 if (changed or deleted or added) else 0
+        current = self.db.conn.execute(
+            "SELECT stale FROM index_meta WHERE project_id = ?", (project_id,)
+        ).fetchone()
+        if current is None or bool(current["stale"]) != bool(target_stale):
             with self.db.transaction() as cur:
-                cur.execute("UPDATE index_meta SET stale = 1 WHERE project_id = ?", (project_id,))
-        else:
-            # Проверка может и опровергнуть устаревание: флаг не «залипает».
-            with self.db.transaction() as cur:
-                cur.execute("UPDATE index_meta SET stale = 0 WHERE project_id = ?", (project_id,))
+                cur.execute(
+                    "UPDATE index_meta SET stale = ? WHERE project_id = ?",
+                    (target_stale, project_id),
+                )
 
         return {"changed": sorted(changed), "deleted": sorted(deleted), "added": sorted(added)}
 
@@ -527,12 +532,17 @@ def _walk_sources(root: Path, suffixes: set[str]):
         "site-packages",
         "htmlcov",
     }
-    for path in root.rglob("*"):
-        if not path.is_file() or path.suffix not in suffixes:
-            continue
-        if skip.intersection(path.parts):
-            continue
-        yield path
+    # os.walk с pruning: rglob сначала обходил .git/node_modules/target,
+    # а фильтрация происходила уже после обхода. На больших проектах это
+    # доминировало по времени.
+    for current, directories, names in os.walk(root):
+        directories[:] = sorted(
+            name for name in directories if name not in skip
+        )
+        for name in sorted(names):
+            path = Path(current) / name
+            if path.suffix in suffixes:
+                yield path
 
 
 def _hash_file(path: Path) -> str:
