@@ -121,12 +121,22 @@ def reindex_project(
     changes: dict[str, list[str]] = {"changed": [], "deleted": [], "added": []}
     fallback_reason: str | None = None
 
+    # Удалённый jar — повод не «оптимизировать» noop-проходом, а пересобрать
+    # classpath: иначе сохранённый набор останется в meta навсегда.
+    previous_classpath = (
+        previous.extra.get("classpath") or [] if previous is not None else []
+    )
+    classpath_missing = bool(previous_classpath) and not _classpath_entries_exist(
+        previous_classpath, previous.root
+    )
+
     if (
         incremental
         and previous is not None
         and previous.language == resolved
-        and not classpath
+        and classpath is None
         and not source_roots
+        and not classpath_missing
     ):
         changes = index_repo.changed_files(project_id)
         if not any(changes.values()):
@@ -208,12 +218,17 @@ def reindex_project(
     # Иначе инкремент с fallback или авто-reindex теряли внешние jar и Java
     # снова оставалась без Spring/Jackson.
     effective_classpath = classpath
-    if effective_classpath is None and previous is not None:
-        stored_classpath = previous.extra.get("classpath") or []
-        if stored_classpath and _classpath_still_valid(
-            index_repo, project_id, previous
+    stored_classpath = (
+        previous.extra.get("classpath") or [] if previous is not None else []
+    )
+    reused_stored = False
+    if effective_classpath is None and stored_classpath:
+        # Сначала дешёвая проверка: удалённый jar нельзя передавать в javac.
+        if _classpath_entries_exist(stored_classpath, previous.root) and (
+            _classpath_still_valid(index_repo, project_id, previous)
         ):
             effective_classpath = stored_classpath
+            reused_stored = True
 
     adapter = build_adapter(resolved)
     payload = adapter.index(
@@ -221,14 +236,24 @@ def reindex_project(
         source_roots=effective_roots,
         classpath=effective_classpath,
     )
-    if effective_classpath:
+    if effective_classpath is not None:
         payload = replace(
             payload, classpath=[str(item) for item in effective_classpath]
         )
+    # Явный пустой список очищает сохранённый набор. Если сохранённый набор
+    # отвергнут (build-файлы или jar), не даём store вернуть его обратно через
+    # fallback на previous_extra.
+    if classpath is not None:
+        classpath_override = [str(item) for item in effective_classpath or []]
+    elif stored_classpath and not reused_stored:
+        classpath_override = [str(item) for item in payload.classpath or []]
+    else:
+        classpath_override = None
     meta = index_repo.replace(
         project_id,
         payload,
         requested_source_roots=list(source_roots or []),
+        classpath_override=classpath_override,
     )
     return _response(
         meta,
@@ -239,6 +264,26 @@ def reindex_project(
         files_reindexed=meta.files,
         fallback_reason=fallback_reason,
     )
+
+
+def _classpath_entries_exist(
+    classpath: list[Any],
+    project_root: str,
+) -> bool:
+    """Все пути classpath ещё существуют.
+
+    Удалённый или переехавший jar нельзя передавать дальше: javac начнёт
+    выдавать диагностику, а resolution тихо просядет. Относительные пути
+    считаются от корня проекта, как их трактует Java-адаптер.
+    """
+    root = Path(project_root)
+    for item in classpath:
+        path = Path(str(item))
+        if not path.is_absolute():
+            path = root / path
+        if not path.exists():
+            return False
+    return True
 
 
 def _classpath_still_valid(

@@ -33,8 +33,14 @@ class CodeIndexRepository:
         payload: IndexPayload,
         *,
         requested_source_roots: list[str] | None = None,
+        classpath_override: list[str] | None = None,
     ) -> IndexMeta:
-        """Полностью заменить индекс проекта в одной транзакции."""
+        """Полностью заменить индекс проекта в одной транзакции.
+
+        ``classpath_override`` задаёт точный набор путей: пустой список
+        очищает сохранённый classpath, ``None`` — оставляет прежнее
+        поведение (payload или предыдущее значение).
+        """
         self._require_project(project_id)
         timestamp = _now()
 
@@ -49,6 +55,7 @@ class CodeIndexRepository:
                 payload,
                 timestamp,
                 requested_source_roots=requested_source_roots,
+                classpath_override=classpath_override,
             )
 
         meta = self.meta(project_id)
@@ -252,6 +259,7 @@ class CodeIndexRepository:
         previous_extra: dict[str, Any] | None = None,
         requested_source_roots: list[str] | None = None,
         scopes: list[dict[str, Any]] | None = None,
+        classpath_override: list[str] | None = None,
     ) -> None:
         counts = cur.execute(
             "SELECT COUNT(*) AS files FROM code_files WHERE project_id = ?", (project_id,)
@@ -291,7 +299,11 @@ class CodeIndexRepository:
             "applicable": mode != "docs",
             "source_roots": payload.source_roots or previous_extra.get("source_roots", []),
             "scopes": scopes,
-            "classpath": payload.classpath or previous_extra.get("classpath", []),
+            "classpath": (
+                [str(item) for item in classpath_override]
+                if classpath_override is not None
+                else (payload.classpath or previous_extra.get("classpath", []))
+            ),
             "watch_dirs": payload.watch_dirs or previous_extra.get("watch_dirs", []),
             "watch_names": payload.watch_names or previous_extra.get("watch_names", []),
             "suffixes": (

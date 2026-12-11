@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from aiplat.codeintel import CodeIntel, IndexMeta, reindex_project
-from aiplat.codeintel.reindex import _classpath_still_valid
+from aiplat.codeintel.reindex import _classpath_entries_exist, _classpath_still_valid
 
 
 class _FakeIndexRepo:
@@ -33,12 +33,20 @@ def _meta(watch_names):
     )
 
 
-def test_reindex_persists_explicit_classpath(tmp_path, repo):
+def _project(tmp_path):
     root = tmp_path / "project"
     (root / "src").mkdir(parents=True)
     (root / "src" / "app.py").write_text("def run():\n    return 1\n", encoding="utf-8")
+    return root
+
+
+def test_reindex_persists_explicit_classpath(tmp_path, repo):
+    root = _project(tmp_path)
     project = repo.create_project("project", str(root))
-    classpath = [str(tmp_path / "lib" / "fake.jar")]
+    jar = tmp_path / "lib" / "fake.jar"
+    jar.parent.mkdir()
+    jar.write_bytes(b"jar")
+    classpath = [str(jar)]
 
     first = reindex_project(
         repo.db,
@@ -55,6 +63,57 @@ def test_reindex_persists_explicit_classpath(tmp_path, repo):
     second = reindex_project(repo.db, project.id, root, language="python")
     assert second["language"] == "python"
     assert CodeIntel(repo.db).status(project.id)["classpath"] == classpath
+
+
+def test_explicit_empty_classpath_clears_stored_set(tmp_path, repo):
+    root = _project(tmp_path)
+    project = repo.create_project("project", str(root))
+    jar = tmp_path / "lib" / "fake.jar"
+    jar.parent.mkdir()
+    jar.write_bytes(b"jar")
+
+    reindex_project(
+        repo.db,
+        project.id,
+        root,
+        language="python",
+        classpath=[str(jar)],
+    )
+    reindex_project(
+        repo.db,
+        project.id,
+        root,
+        language="python",
+        classpath=[],
+    )
+
+    # Пустой список — это явный выбор «без внешних jar», а не «как раньше».
+    assert CodeIntel(repo.db).status(project.id)["classpath"] == []
+
+
+def test_missing_jar_is_not_reused(tmp_path, repo):
+    root = _project(tmp_path)
+    project = repo.create_project("project", str(root))
+    jar = tmp_path / "lib" / "fake.jar"
+    jar.parent.mkdir()
+    jar.write_bytes(b"jar")
+    classpath = [str(jar)]
+
+    reindex_project(
+        repo.db,
+        project.id,
+        root,
+        language="python",
+        classpath=classpath,
+    )
+    jar.unlink()
+
+    # Если jar исчез, сохранённый набор нельзя передавать в javac.
+    assert not _classpath_entries_exist(classpath, str(root))
+
+    reindex_project(repo.db, project.id, root, language="python")
+    stored = CodeIntel(repo.db).status(project.id)["classpath"]
+    assert stored == []
 
 
 def test_classpath_invalidated_by_build_file_change():
