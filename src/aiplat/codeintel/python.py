@@ -172,11 +172,13 @@ class PythonAdapter:
         calls: list[CallEdge] = []
         relations: list[CodeRelation] = []
         symbols_by_file: dict[str, list[_Sym]] = {}
+        aliases_by_file: dict[str, dict[str, str]] = {}
         for symbol in symbols:
             symbols_by_file.setdefault(symbol.file_path, []).append(symbol)
 
         for relative, module, _group, tree in parsed:
             aliases, file_relations = _imports(tree, module, relative)
+            aliases_by_file[relative] = aliases
             relations.extend(file_relations)
             module_symbol = by_id[module]
 
@@ -217,6 +219,31 @@ class PythonAdapter:
                         file_path=relative,
                         calls=calls,
                     )
+
+        for symbol in symbols:
+            node = symbol.node
+            if symbol.kind != "class" or not isinstance(node, ast.ClassDef):
+                continue
+            aliases = aliases_by_file.get(symbol.file_path, {})
+            for base in node.bases:
+                target = _resolve_base(
+                    base,
+                    module=symbol.module,
+                    aliases=aliases,
+                    by_id=by_id,
+                    module_members=module_members,
+                )
+                if target is None or target.kind != "class":
+                    continue
+                relations.append(
+                    CodeRelation(
+                        symbol.id,
+                        target.id,
+                        "extends",
+                        symbol.file_path,
+                        getattr(base, "lineno", 0) or 0,
+                    )
+                )
 
         return IndexPayload(
             language=self.language,
@@ -807,6 +834,64 @@ def _resolve(
                     method = class_methods.get(class_symbol.id, {}).get(attribute)
                     if method is not None:
                         return method, "virtual"
+    return None
+
+
+def _resolve_base(
+    node: ast.expr,
+    *,
+    module: str,
+    aliases: dict[str, str],
+    by_id: dict[str, _Sym],
+    module_members: dict[str, dict[str, _Sym]],
+) -> _Sym | None:
+    """Разрешает базовый класс в символ графа.
+
+    Поддерживаются ``Base``, ``pkg.Base``, ``pkg.mod.Base`` и generic-формы
+    ``Base[T]``. Нерезолвимые базисы (внешние библиотеки) не создают ребро.
+    """
+    while isinstance(node, ast.Subscript):
+        node = node.value
+
+    if isinstance(node, ast.Name):
+        imported = _imported_symbol(node.id, aliases, by_id)
+        if imported is not None:
+            return imported
+        return module_members.get(module, {}).get(node.id)
+
+    if not isinstance(node, ast.Attribute):
+        return None
+
+    parts: list[str] = []
+    current: ast.expr = node
+    while isinstance(current, ast.Attribute):
+        parts.append(current.attr)
+        current = current.value
+    if not isinstance(current, ast.Name):
+        return None
+    parts.append(current.id)
+    parts.reverse()
+
+    direct = by_id.get(".".join(parts))
+    if direct is not None and direct.kind == "class":
+        return direct
+
+    head, rest = parts[0], parts[1:]
+    owner = by_id.get(aliases.get(head, "")) or module_members.get(module, {}).get(head)
+    if owner is None:
+        return None
+    if owner.kind == "module":
+        target = by_id.get(".".join([owner.id, *rest]))
+        if target is not None:
+            return target
+        if not rest:
+            return None
+        candidate = module_members.get(owner.id, {}).get(rest[0])
+        if candidate is not None and len(rest) > 1:
+            candidate = by_id.get(".".join([candidate.id, *rest[1:]]))
+        return candidate
+    if owner.kind == "class":
+        return by_id.get(".".join([owner.id, *rest]))
     return None
 
 

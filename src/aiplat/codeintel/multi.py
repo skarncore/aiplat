@@ -135,6 +135,7 @@ class MultiAdapter:
         suffixes: set[str] = set()
         watch_dirs: set[str] = set()
         watch_names: set[str] = set()
+        scopes: list[dict[str, Any]] = []
         for payload in payloads:
             for item in payload.files:
                 files.append({**item, "language": payload.language})
@@ -149,6 +150,13 @@ class MultiAdapter:
             watch_dirs.update(payload.watch_dirs or [])
             watch_names.update(payload.watch_names or [])
             diagnostics.extend(payload.diagnostics)
+            scopes.append(
+                {
+                    "language": payload.language,
+                    "roots": list(payload.source_roots),
+                    "suffixes": list(payload.source_suffixes or []),
+                }
+            )
 
         return IndexPayload(
             language="polyglot",
@@ -165,4 +173,5 @@ class MultiAdapter:
             source_suffixes=sorted(suffixes),
             watch_dirs=sorted(watch_dirs),
             watch_names=sorted(watch_names),
+            scopes=scopes,
         )

@@ -110,6 +110,39 @@ def test_typescript_check_reports_available_binary():
 
 
 @pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_typescript_respects_source_roots(tmp_path):
+    root = tmp_path / "ts-scope"
+    (root / "src").mkdir(parents=True)
+    (root / "docs").mkdir()
+    (root / "src" / "app.ts").write_text(
+        "export function run(): number { return 1 }\n", encoding="utf-8"
+    )
+    (root / "docs" / "note.js").write_text(
+        "function doc(): number { return 2 }\n", encoding="utf-8"
+    )
+
+    payload = TypeScriptAdapter().index(root, source_roots=["src"])
+
+    assert payload.source_roots == ["src"]
+    assert {item["path"] for item in payload.files} == {"src/app.ts"}
+    assert all(not symbol.file_path.startswith("docs/") for symbol in payload.symbols)
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_typescript_config_is_not_a_source_file(tmp_path):
+    root = tmp_path / "ts-config"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "app.ts").write_text("export const value = 1\n", encoding="utf-8")
+    (root / "tsconfig.json").write_text(
+        '{"compilerOptions": {"strict": true}}', encoding="utf-8"
+    )
+
+    payload = TypeScriptAdapter().index(root)
+
+    assert "tsconfig.json" not in {item["path"] for item in payload.files}
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
 def test_auto_switches_python_to_polyglot(tmp_path, repo):
     root = tmp_path / "grow"
     shutil.copytree(PY_MINI, root / "backend")

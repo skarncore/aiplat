@@ -312,3 +312,111 @@ def test_gradle_lockfile_change_invalidates_index(tmp_path, repo, db):
 
     assert changes["stale"] is True
     assert "gradle.lockfile" in changes["added"]
+
+
+def test_android_sdk_jar_is_added_for_android_project(tmp_path):
+    root = tmp_path / "android-project"
+    (root / "app").mkdir(parents=True)
+    (root / "app" / "AndroidManifest.xml").write_text(
+        "<manifest />", encoding="utf-8"
+    )
+    sdk = tmp_path / "sdk"
+    jar = sdk / "platforms" / "android-35" / "android.jar"
+    jar.parent.mkdir(parents=True)
+    jar.write_bytes(b"not a real jar")
+
+    result = resolve_external_dependencies(
+        root,
+        [root / "app"],
+        maven_repo=tmp_path / "empty-m2",
+        gradle_cache=tmp_path / "empty-gradle",
+        android_sdk=sdk,
+    )
+
+    assert jar in result.paths
+    assert not [
+        item
+        for item in result.diagnostics
+        if "Android SDK" in str(item.get("message"))
+    ]
+
+
+def test_android_sdk_missing_is_reported(tmp_path):
+    root = tmp_path / "android-no-sdk"
+    (root / "app").mkdir(parents=True)
+    (root / "app" / "AndroidManifest.xml").write_text(
+        "<manifest />", encoding="utf-8"
+    )
+    empty_sdk = tmp_path / "empty-sdk"
+    empty_sdk.mkdir()
+
+    result = resolve_external_dependencies(
+        root,
+        [root / "app"],
+        maven_repo=tmp_path / "empty-m2",
+        gradle_cache=tmp_path / "empty-gradle",
+        android_sdk=empty_sdk,
+    )
+
+    assert any(
+        "Android SDK" in str(item.get("message")) for item in result.diagnostics
+    )
+
+
+def test_gradle_aar_uses_transformed_classes_jar(tmp_path):
+    root = tmp_path / "android-aar"
+    (root / "app").mkdir(parents=True)
+    (root / "app" / "AndroidManifest.xml").write_text(
+        "<manifest />", encoding="utf-8"
+    )
+    (root / "app" / "build.gradle").write_text(
+        "plugins { id 'com.android.application' }\n"
+        "dependencies {\n"
+        "    implementation 'androidx.media3:media3-exoplayer:1.9.4'\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    cache = tmp_path / "gradle" / "caches" / "modules-2" / "files-2.1"
+    aar = (
+        cache
+        / "androidx.media3"
+        / "media3-exoplayer"
+        / "1.9.4"
+        / "hash"
+        / "media3-exoplayer-1.9.4.aar"
+    )
+    aar.parent.mkdir(parents=True)
+    aar.write_bytes(b"not a real aar")
+    classes = (
+        tmp_path
+        / "gradle"
+        / "caches"
+        / "8.9"
+        / "transforms"
+        / "hash"
+        / "transformed"
+        / "media3-exoplayer-1.9.4"
+        / "jars"
+        / "classes.jar"
+    )
+    classes.parent.mkdir(parents=True)
+    classes.write_bytes(b"not a real jar")
+    sdk = tmp_path / "sdk"
+    jar = sdk / "platforms" / "android-35" / "android.jar"
+    jar.parent.mkdir(parents=True)
+    jar.write_bytes(b"not a real jar")
+
+    result = resolve_external_dependencies(
+        root,
+        [root / "app"],
+        maven_repo=tmp_path / "empty-m2",
+        gradle_cache=cache,
+        android_sdk=sdk,
+    )
+
+    assert classes in result.paths
+    assert not [
+        item
+        for item in result.diagnostics
+        if "media3-exoplayer" in str(item.get("message"))
+    ]

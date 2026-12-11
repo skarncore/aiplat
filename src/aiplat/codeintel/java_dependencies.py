@@ -88,6 +88,106 @@ def default_gradle_cache() -> Path:
     return Path.home() / ".gradle" / "caches" / "modules-2" / "files-2.1"
 
 
+def default_android_sdk() -> Path | None:
+    """Локальный Android SDK без запуска Gradle.
+
+    Порядок: явный override, стандартные переменные, типовые установки.
+    Возвращается только каталог, в котором есть ``platforms``.
+    """
+    override = os.environ.get("AIPLAT_ANDROID_HOME") or os.environ.get(
+        "AIPLAT_ANDROID_SDK"
+    )
+    candidates: list[Path] = []
+    if override:
+        candidates.append(Path(override).expanduser())
+    for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        value = os.environ.get(name)
+        if value:
+            candidates.append(Path(value).expanduser())
+    candidates.extend(
+        [
+            Path.home() / "Library" / "Android" / "sdk",
+            Path.home() / "Android" / "Sdk",
+            Path("/usr/local/share/android-sdk"),
+        ]
+    )
+    for candidate in candidates:
+        try:
+            if (candidate / "platforms").is_dir():
+                return candidate.resolve()
+        except OSError:
+            continue
+    return None
+
+
+def android_platform_jar(sdk: str | Path) -> Path | None:
+    """Самый новый ``platforms/android-XX/android.jar`` в SDK."""
+    platforms = Path(sdk).expanduser() / "platforms"
+    try:
+        directories = [item for item in platforms.iterdir() if item.is_dir()]
+    except OSError:
+        return None
+
+    def version_key(path: Path) -> tuple[int, ...]:
+        numbers = re.findall(r"\d+", path.name)
+        return tuple(int(item) for item in numbers) or (0,)
+
+    for platform in sorted(directories, key=version_key, reverse=True):
+        jar = platform / "android.jar"
+        if jar.is_file():
+            return jar
+    return None
+
+
+_ANDROID_SKIP = {
+    ".git",
+    ".hg",
+    ".svn",
+    ".venv",
+    "venv",
+    "node_modules",
+    "target",
+    "build",
+    "out",
+    "dist",
+    ".gradle",
+    ".idea",
+    ".cache",
+    "__pycache__",
+}
+
+
+def _looks_android(directories: list[Path]) -> bool:
+    """Проект действительно Android: манифест или Android Gradle plugin.
+
+    Модуль может лежать не в корне (например, ``android/app``), поэтому
+    маркеры ищутся на ограниченную глубину с пропуском артефактов сборки.
+    """
+    for directory in directories:
+        base_depth = len(directory.parts)
+        for current, dirs, files in os.walk(directory):
+            current_path = Path(current)
+            depth = len(current_path.parts) - base_depth
+            if depth >= 4:
+                dirs[:] = []
+            else:
+                dirs[:] = [item for item in dirs if item not in _ANDROID_SKIP]
+            if "AndroidManifest.xml" in files:
+                return True
+            for name in ("build.gradle", "build.gradle.kts"):
+                if name not in files:
+                    continue
+                try:
+                    text = (current_path / name).read_text(
+                        encoding="utf-8", errors="ignore"
+                    )
+                except OSError:
+                    continue
+                if "com.android." in text or "android {" in text:
+                    return True
+    return False
+
+
 def resolve_external_dependencies(
     root: str | Path,
     module_directories: list[str | Path],
@@ -95,6 +195,7 @@ def resolve_external_dependencies(
     maven_repo: str | Path | None = None,
     gradle_cache: str | Path | None = None,
     internal_directories: list[str | Path] | None = None,
+    android_sdk: str | Path | None = None,
 ) -> ExternalResolution:
     """Собрать внешний classpath из локальных кэшей.
 
@@ -133,24 +234,45 @@ def resolve_external_dependencies(
 
     catalog_path = root_path / "gradle" / "libs.versions.toml"
     catalog = _parse_version_catalog(catalog_path)
-    build_files = [
-        directory / name
-        for directory in directories
-        for name in ("build.gradle", "build.gradle.kts")
-    ]
-    lock_files = [directory / "gradle.lockfile" for directory in directories]
+    build_files = _discover_build_scripts(
+        directories, ("build.gradle", "build.gradle.kts")
+    )
+    lock_files = _discover_build_scripts(directories, ("gradle.lockfile",))
     gradle = _resolve_gradle(build_files, lock_files, modules_cache, catalog)
 
     paths: list[Path] = []
     diagnostics: list[dict[str, object]] = []
     seen_paths: set[str] = set()
     seen_diagnostics: set[tuple[str, str]] = set()
-    for item in [*maven.paths, *gradle.paths]:
+
+    android = ExternalResolution()
+    if _looks_android(directories):
+        sdk = (
+            Path(android_sdk).expanduser()
+            if android_sdk is not None
+            else default_android_sdk()
+        )
+        if sdk is None:
+            android.diagnostics.append(
+                _warning(
+                    "Android SDK не найден: задайте ANDROID_HOME или AIPLAT_ANDROID_HOME"
+                )
+            )
+        else:
+            jar = android_platform_jar(sdk)
+            if jar is None:
+                android.diagnostics.append(
+                    _warning(f"Android SDK найден, но android.jar отсутствует: {sdk}")
+                )
+            else:
+                android.paths.append(jar)
+
+    for item in [*android.paths, *maven.paths, *gradle.paths]:
         key = str(item)
         if key not in seen_paths:
             seen_paths.add(key)
             paths.append(item)
-    for item in [*maven.diagnostics, *gradle.diagnostics]:
+    for item in [*android.diagnostics, *maven.diagnostics, *gradle.diagnostics]:
         key = (str(item.get("severity")), str(item.get("message")))
         if key not in seen_diagnostics:
             seen_diagnostics.add(key)
@@ -322,6 +444,35 @@ def _maven_jar_path(repository: Path, dependency: Dependency) -> Path | None:
     )
 
 
+def _discover_build_scripts(
+    directories: list[Path],
+    names: tuple[str, ...],
+    *,
+    max_depth: int = 3,
+) -> list[Path]:
+    """Build-файлы модулей, включая вложенные (например, ``android/app``)."""
+    result: list[Path] = []
+    seen: set[str] = set()
+    for directory in directories:
+        base_depth = len(directory.parts)
+        for current, dirs, files in os.walk(directory):
+            current_path = Path(current)
+            depth = len(current_path.parts) - base_depth
+            if depth >= max_depth:
+                dirs[:] = []
+            else:
+                dirs[:] = [item for item in dirs if item not in _ANDROID_SKIP]
+            for name in names:
+                if name not in files:
+                    continue
+                candidate = (current_path / name).resolve()
+                key = str(candidate)
+                if key not in seen:
+                    seen.add(key)
+                    result.append(candidate)
+    return sorted(result)
+
+
 def _resolve_gradle(
     build_files: list[Path],
     lock_files: list[Path],
@@ -359,19 +510,28 @@ def _resolve_gradle(
     paths: list[Path] = []
     seen: set[str] = set()
     for dependency in dependencies:
-        path = _gradle_jar_path(cache, dependency)
-        if path is not None and path.is_file():
-            if str(path) not in seen:
-                seen.add(str(path))
-                paths.append(path)
-        else:
-            expected = path if path is not None else cache
+        found = _gradle_artifact_paths(cache, dependency)
+        if found:
+            for path in found:
+                if path.is_file() and str(path) not in seen:
+                    seen.add(str(path))
+                    paths.append(path)
+            continue
+        expected = _gradle_jar_path(cache, dependency) or cache
+        if _gradle_aar_exists(cache, dependency):
             diagnostics.append(
                 _warning(
-                    "Gradle-зависимость не найдена локально: "
-                    f"{dependency.coordinate} (ожидался {expected})"
+                    "Gradle-зависимость найдена как AAR, но classes.jar не "
+                    f"извлечён: {dependency.coordinate} (нужен хотя бы один build)"
                 )
             )
+            continue
+        diagnostics.append(
+            _warning(
+                "Gradle-зависимость не найдена локально: "
+                f"{dependency.coordinate} (ожидался {expected})"
+            )
+        )
     return ExternalResolution(paths=paths, diagnostics=diagnostics)
 
 
@@ -489,6 +649,51 @@ def _gradle_jar_path(cache: Path, dependency: Dependency) -> Path | None:
     for candidate in candidates:
         if candidate.name == expected:
             return candidate
+    return None
+
+
+def _gradle_aar_exists(cache: Path, dependency: Dependency) -> bool:
+    base = cache / dependency.group / dependency.artifact / dependency.version
+    if not base.is_dir():
+        return False
+    return any(base.rglob("*.aar"))
+
+
+def _gradle_artifact_paths(cache: Path, dependency: Dependency) -> list[Path]:
+    """Jar из кэша или classes.jar, извлечённый Gradle из AAR.
+
+    Android-библиотеки распространяются как ``.aar``; javac читает только
+    ``classes.jar``. Gradle кладёт его в ``caches/<ver>/transforms/...``.
+    """
+    jar = _gradle_jar_path(cache, dependency)
+    if jar is not None:
+        return [jar]
+
+    if not _gradle_aar_exists(cache, dependency):
+        return []
+
+    classes = _transformed_classes_jar(cache, dependency)
+    return [classes] if classes is not None else []
+
+
+def _transformed_classes_jar(cache: Path, dependency: Dependency) -> Path | None:
+    caches_root = cache.parent.parent
+    if not caches_root.is_dir():
+        return None
+    name = f"{dependency.artifact}-{dependency.version}"
+    patterns = (
+        f"*/transforms/*/transformed/{name}/jars/classes.jar",
+        f"transforms-*/*/{name}/jars/classes.jar",
+        f"transforms-*/*/*/{name}/jars/classes.jar",
+    )
+    for pattern in patterns:
+        try:
+            candidates = sorted(caches_root.glob(pattern))
+        except OSError:
+            continue
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
     return None
 
 

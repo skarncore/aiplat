@@ -46,6 +46,7 @@ class JavaAdapter:
         cache_dir: str | Path | None = None,
         maven_repo: str | Path | None = None,
         gradle_cache: str | Path | None = None,
+        android_sdk: str | Path | None = None,
         timeout_seconds: int = 600,
     ) -> None:
         self.java_bin = java_bin or shutil.which("java")
@@ -60,6 +61,9 @@ class JavaAdapter:
             Path(gradle_cache).expanduser()
             if gradle_cache is not None
             else default_gradle_cache()
+        )
+        self.android_sdk = (
+            Path(android_sdk).expanduser() if android_sdk is not None else None
         )
         self.timeout_seconds = timeout_seconds
 
@@ -287,6 +291,7 @@ class JavaAdapter:
             maven_repo=self.maven_repo,
             gradle_cache=self.gradle_cache,
             internal_directories=internal_directories,
+            android_sdk=self.android_sdk,
         )
 
     def _run(

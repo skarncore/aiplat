@@ -138,6 +138,14 @@ def test_broken_file_does_not_break_index(tmp_path, repo):
     # файл с ошибкой остаётся в индексе файлов, но без символов
     assert "bad" not in {symbol.id for symbol in payload.symbols}
 
+    meta = CodeIndexRepository(repo.db).meta(project.id)
+    assert meta is not None
+    assert meta.extra["diagnostics"] == 1
+    assert meta.extra["diagnostics_detail"][0]["file"] == "bad.py"
+    status = CodeIntel(repo.db).status(project.id)
+    assert status["diagnostics"] == 1
+    assert status["diagnostics_detail"][0]["file"] == "bad.py"
+
 
 def test_stale_detection_uses_python_suffixes(tmp_path, repo):
     root, project, _ = _prepare(tmp_path, repo)
@@ -351,3 +359,32 @@ def test_mcp_reindex_accepts_source_roots_and_keeps_them(tmp_path):
     assert after["data"]["mode"] == "full"
     assert after["data"]["files"] == 4
     assert _mcp_data(found_after)["data"]["count"] == 1
+
+
+def test_index_records_class_extends_relations(tmp_path):
+    root = tmp_path / "py-extends"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "pkg" / "base.py").write_text(
+        "class Base:\n    pass\n", encoding="utf-8"
+    )
+    (root / "pkg" / "models.py").write_text(
+        "from pkg.base import Base\n"
+        "from external.lib import Unknown\n\n"
+        "class Middle(Base):\n"
+        "    pass\n\n"
+        "class WithExternal(Unknown):\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+
+    payload = PythonAdapter().index(root)
+
+    relations = {
+        (item.from_id, item.to_id, item.kind) for item in payload.relations
+    }
+    assert ("pkg.models.Middle", "pkg.base.Base", "extends") in relations
+    assert not any(
+        source == "pkg.models.WithExternal" and kind == "extends"
+        for source, _target, kind in relations
+    )

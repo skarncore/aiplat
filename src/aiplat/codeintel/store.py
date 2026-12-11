@@ -26,7 +26,13 @@ class CodeIndexRepository:
     def __init__(self, db: Database) -> None:
         self.db = db
 
-    def replace(self, project_id: str, payload: IndexPayload) -> IndexMeta:
+    def replace(
+        self,
+        project_id: str,
+        payload: IndexPayload,
+        *,
+        requested_source_roots: list[str] | None = None,
+    ) -> IndexMeta:
         """Полностью заменить индекс проекта в одной транзакции."""
         self._require_project(project_id)
         timestamp = _now()
@@ -36,7 +42,13 @@ class CodeIndexRepository:
                 cur.execute(f"DELETE FROM {table} WHERE project_id = ?", (project_id,))
 
             self._insert_payload(cur, project_id, payload, timestamp)
-            self._write_meta(cur, project_id, payload, timestamp)
+            self._write_meta(
+                cur,
+                project_id,
+                payload,
+                timestamp,
+                requested_source_roots=requested_source_roots,
+            )
 
         meta = self.meta(project_id)
         assert meta is not None
@@ -91,6 +103,7 @@ class CodeIndexRepository:
                 payload,
                 timestamp,
                 previous_extra=previous.extra if previous else None,
+                scopes=previous.extra.get("scopes") if previous else None,
             )
 
         meta = self.meta(project_id)
@@ -236,6 +249,8 @@ class CodeIndexRepository:
         timestamp: str,
         *,
         previous_extra: dict[str, Any] | None = None,
+        requested_source_roots: list[str] | None = None,
+        scopes: list[dict[str, Any]] | None = None,
     ) -> None:
         counts = cur.execute(
             "SELECT COUNT(*) AS files FROM code_files WHERE project_id = ?", (project_id,)
@@ -254,12 +269,27 @@ class CodeIndexRepository:
 
         previous_extra = previous_extra or {}
         mode = payload.mode or previous_extra.get("mode", "code")
+        if scopes is None:
+            if payload.scopes:
+                scopes = [dict(item) for item in payload.scopes]
+            elif mode == "docs":
+                scopes = []
+            else:
+                scopes = [
+                    {
+                        "language": payload.language,
+                        "roots": list(payload.source_roots),
+                        "suffixes": list(payload.source_suffixes or []),
+                    }
+                ]
         extra = {
             "diagnostics": len(payload.diagnostics),
+            "diagnostics_detail": _diagnostics_detail(payload.diagnostics),
             "note": payload.note if payload.note is not None else previous_extra.get("note"),
             "mode": mode,
             "applicable": mode != "docs",
             "source_roots": payload.source_roots or previous_extra.get("source_roots", []),
+            "scopes": scopes,
             "classpath": payload.classpath or previous_extra.get("classpath", []),
             "watch_dirs": payload.watch_dirs or previous_extra.get("watch_dirs", []),
             "watch_names": payload.watch_names or previous_extra.get("watch_names", []),
@@ -269,6 +299,10 @@ class CodeIndexRepository:
                 or sorted(SOURCE_SUFFIXES)
             ),
         }
+        if requested_source_roots is not None:
+            extra["requested_source_roots"] = list(requested_source_roots)
+        elif "requested_source_roots" in previous_extra:
+            extra["requested_source_roots"] = previous_extra["requested_source_roots"]
 
         cur.execute(
             "INSERT INTO index_meta(project_id, language, adapter, root, indexed_at, files, symbols, "
@@ -341,22 +375,30 @@ class CodeIndexRepository:
                 "SELECT meta_json FROM index_meta WHERE project_id = ?", (project_id,)
             ).fetchone()
             extra = _json_load(meta_row["meta_json"]) if meta_row else {}
-            # Сканируем только те каталоги, которые реально индексировались:
-            # иначе посторонний .java в репозитории делал бы индекс вечно stale.
-            scan_roots = extra.get("source_roots") or ["."]
-            suffixes = set(extra.get("suffixes") or SOURCE_SUFFIXES)
-            for scan_root in scan_roots:
-                candidate = Path(scan_root)
-                absolute_root = candidate if candidate.is_absolute() else root / candidate
-                if not absolute_root.is_dir():
-                    continue
-                for absolute in _walk_sources(absolute_root, suffixes):
-                    try:
-                        relative = str(absolute.relative_to(root)).replace("\\", "/")
-                    except ValueError:
-                        relative = str(absolute)
-                    if relative not in stored and relative not in added:
-                        added.append(relative)
+            # Сканируем только фактические области каждого адаптера: у polyglot
+            # они могут различаться, и объединение корней давало ложный stale.
+            scopes = extra.get("scopes")
+            if isinstance(scopes, list) and scopes:
+                for scope in scopes:
+                    if not isinstance(scope, dict):
+                        continue
+                    scan_roots = scope.get("roots")
+                    if scan_roots is None:
+                        scan_roots = ["."]
+                    suffixes = set(scope.get("suffixes") or [])
+                    if not suffixes:
+                        continue
+                    self._scan_added(
+                        root, scan_roots, suffixes, stored, added
+                    )
+            elif scopes == [] and "scopes" in extra:
+                # docs-режим: исходников нет, сканировать нечего.
+                pass
+            else:
+                # Индексы, созданные до появления scopes: прежнее поведение.
+                scan_roots = extra.get("source_roots") or ["."]
+                suffixes = set(extra.get("suffixes") or SOURCE_SUFFIXES)
+                self._scan_added(root, scan_roots, suffixes, stored, added)
 
             for relative in _new_watched_files(root, extra, stored):
                 if relative not in added:
@@ -372,10 +414,58 @@ class CodeIndexRepository:
 
         return {"changed": sorted(changed), "deleted": sorted(deleted), "added": sorted(added)}
 
+    @staticmethod
+    def _scan_added(
+        root: Path,
+        scan_roots: list[Any],
+        suffixes: set[str],
+        stored: dict[str, str],
+        added: list[str],
+    ) -> None:
+        seen = set(added)
+        for scan_root in scan_roots:
+            candidate = Path(str(scan_root))
+            absolute_root = candidate if candidate.is_absolute() else root / candidate
+            if not absolute_root.is_dir():
+                continue
+            for absolute in _walk_sources(absolute_root, suffixes):
+                try:
+                    relative = str(absolute.relative_to(root)).replace("\\", "/")
+                except ValueError:
+                    relative = str(absolute)
+                if relative not in stored and relative not in seen:
+                    seen.add(relative)
+                    added.append(relative)
+
     def _require_project(self, project_id: str) -> None:
         row = self.db.conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
         if row is None:
             raise KeyError(f"проект не найден: {project_id}")
+
+
+def _diagnostics_detail(
+    diagnostics: list[dict[str, Any]],
+    *,
+    limit: int = 50,
+) -> list[dict[str, Any]]:
+    """Сохраняет причины диагностики, а не только их число.
+
+    В meta нельзя класть произвольные объекты: только JSON-совместимые поля.
+    """
+    result: list[dict[str, Any]] = []
+    for item in diagnostics[:limit]:
+        if not isinstance(item, dict):
+            result.append({"message": str(item)})
+            continue
+        entry: dict[str, Any] = {}
+        for key in ("level", "severity", "message", "file", "line", "column", "code"):
+            value = item.get(key)
+            if value is not None and isinstance(value, (str, int, float, bool)):
+                entry[key] = value
+        if not entry:
+            entry["message"] = str(item)
+        result.append(entry)
+    return result
 
 
 def _new_watched_files(

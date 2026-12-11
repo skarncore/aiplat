@@ -111,6 +111,10 @@ class IndexMeta:
             "applicable": self.extra.get(
                 "applicable", self.extra.get("mode", "code") != "docs"
             ),
+            "source_roots": self.extra.get("source_roots", []),
+            "classpath": self.extra.get("classpath", []),
+            "diagnostics": self.extra.get("diagnostics", 0),
+            "diagnostics_detail": self.extra.get("diagnostics_detail", []),
         }
 
 
@@ -132,6 +136,10 @@ class IndexPayload:
     source_suffixes: list[str] = field(default_factory=list)
     watch_dirs: list[str] = field(default_factory=list)
     watch_names: list[str] = field(default_factory=list)
+    # Фактические области каждого языкового адаптера: у polyglot они могут
+    # различаться (Python сужается до src-layout, TypeScript сканирует корень).
+    # Проверка свежести обязана идти по ним, а не по объединению корней.
+    scopes: list[dict[str, Any]] = field(default_factory=list)
     mode: str = "code"  # code | docs
 
     @classmethod
@@ -201,4 +209,9 @@ class IndexPayload:
             source_suffixes=[str(item) for item in payload.get("source_suffixes") or []],
             watch_dirs=[str(item) for item in payload.get("watch_dirs") or []],
             watch_names=[str(item) for item in payload.get("watch_names") or []],
+            scopes=[
+                dict(item)
+                for item in payload.get("scopes") or []
+                if isinstance(item, dict)
+            ],
         )

@@ -89,8 +89,8 @@ class TypeScriptAdapter:
         source_roots: list[str | Path] | None = None,
         classpath: list[str | Path] | None = None,
     ) -> IndexPayload:
-        del source_roots, classpath
-        return self._run(Path(root), files=None)
+        del classpath
+        return self._run(Path(root), files=None, source_roots=source_roots)
 
     def index_files(
         self,
@@ -107,16 +107,18 @@ class TypeScriptAdapter:
         всем файлам проекта сам и отдаёт точные связи. В payload попадают
         только запрошенные файлы.
         """
-        del context, source_roots, classpath
+        del context, classpath
         requested = [str(Path(item)) for item in files]
         if not requested:
             raise AdapterUnavailable("index_files вызван без файлов")
-        return self._run(Path(root), files=requested)
+        return self._run(Path(root), files=requested, source_roots=source_roots)
 
     def _run(
         self,
         root: str | Path,
         files: list[str] | None,
+        *,
+        source_roots: list[str | Path] | None = None,
     ) -> IndexPayload:
         root_path = Path(root).expanduser().resolve()
         if not self.node_bin:
@@ -149,6 +151,9 @@ class TypeScriptAdapter:
                     json.dumps(files, ensure_ascii=False), encoding="utf-8"
                 )
                 command += ["--files-file", str(files_json)]
+            roots = [str(item) for item in (source_roots or []) if str(item)]
+            if roots:
+                command += ["--source-roots", os.pathsep.join(roots)]
             completed = subprocess.run(
                 command,
                 capture_output=True,

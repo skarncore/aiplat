@@ -5,6 +5,24 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Polyglot-индекс: проверка `stale` идёт по фактическим областям каждого
+  адаптера, а не по объединению корней. Python src-layout больше не
+  расширяется до корня при повторной индексации.
+- TypeScript: `source_roots` / `--source` учитываются; `tsconfig.json`
+  больше не считается исходным файлом.
+- Python: базовые классы пишутся в `code_relations` как `extends`.
+- Java/Android: `android.jar` подключается из `ANDROID_HOME` / SDK, а
+  `classes.jar` — из Gradle-кэша AAR; вложенные build-файлы модулей
+  учитываются при сборке classpath.
+- Diagnostics сохраняются в `index_meta` сообщениями и видны в `status`.
+
+### Changed
+
+- `index_meta` хранит `scopes` и `requested_source_roots`; `status` отдаёт
+  `source_roots`, `classpath` и `diagnostics_detail`.
+
 ## [1.0.2] — 2026-12-08
 
 Документационный релиз. Функциональность пакета не менялась.

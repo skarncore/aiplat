@@ -3,10 +3,13 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pytest
+
 from aiplat.codeintel import (
     CodeIndexRepository,
     CodeIntel,
     PythonAdapter,
+    TypeScriptAdapter,
     reindex_project,
 )
 
@@ -335,3 +338,61 @@ def test_signature_change_triggers_full_fallback(tmp_path, repo):
 
     assert result["mode"] == "full"
     assert "сигнатура" in result["fallback_reason"]
+
+
+@pytest.mark.skipif(
+    not TypeScriptAdapter().check()["ok"], reason="node/typescript недоступны"
+)
+def test_polyglot_stale_uses_per_adapter_scopes(tmp_path, repo):
+    root = tmp_path / "poly-scope"
+    (root / "src" / "app").mkdir(parents=True)
+    (root / "pyproject.toml").write_text(
+        "[project]\nname = \"poly-scope\"\n", encoding="utf-8"
+    )
+    (root / "src" / "app" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "src" / "app" / "core.py").write_text(
+        "def run():\n    return 1\n", encoding="utf-8"
+    )
+    (root / "web").mkdir()
+    for index in range(5):
+        (root / "web" / f"app{index}.ts").write_text(
+            f"export function web{index}(): number {{ return {index} }}\n",
+            encoding="utf-8",
+        )
+    (root / "docs").mkdir()
+    (root / "docs" / "note.js").write_text(
+        "function doc(): number { return 2 }\n", encoding="utf-8"
+    )
+    project = repo.create_project("poly-scope", str(root))
+
+    first = reindex_project(repo.db, project.id, root)
+    assert first["language"] == "polyglot"
+    meta = CodeIndexRepository(repo.db).meta(project.id)
+    assert meta is not None
+    scopes = {item["language"]: item["roots"] for item in meta.extra["scopes"]}
+    assert scopes["python"] == ["src"]
+    assert scopes["typescript"] == ["."]
+
+    intel = CodeIntel(repo.db)
+    assert intel.check_stale(project.id)["stale"] is False
+
+    # Новый Python-файл вне src не входит в область Python-адаптера и не
+    # должен делать индекс устаревшим.
+    (root / "tests").mkdir()
+    (root / "tests" / "test_core.py").write_text(
+        "def test_run():\n    assert True\n", encoding="utf-8"
+    )
+    after_new = intel.check_stale(project.id)
+    assert after_new["stale"] is False
+    assert after_new["added"] == []
+
+    target = root / "web" / "app0.ts"
+    target.write_text(
+        target.read_text(encoding="utf-8") + "\n// note\n", encoding="utf-8"
+    )
+    second = reindex_project(repo.db, project.id, root)
+    assert second["mode"] == "incremental"
+
+    updated = CodeIndexRepository(repo.db).meta(project.id)
+    assert updated is not None
+    assert updated.extra["scopes"] == meta.extra["scopes"]

@@ -97,7 +97,11 @@ def reindex_project(
         and not source_roots
         and not classpath
     ):
-        meta = index_repo.replace(project_id, _docs_payload(root_path))
+        meta = index_repo.replace(
+            project_id,
+            _docs_payload(root_path),
+            requested_source_roots=list(source_roots or []),
+        )
         return _response(
             meta,
             mode="docs",
@@ -153,7 +157,7 @@ def reindex_project(
                     root_path,
                     changes["changed"],
                     context=old_symbols,
-                    source_roots=previous.extra.get("source_roots") or None,
+                    source_roots=_incremental_roots(previous),
                     classpath=previous.extra.get("classpath") or None,
                 )
             except Exception as error:  # noqa: BLE001 — частичный путь не должен мешать полному
@@ -185,11 +189,18 @@ def reindex_project(
 
     # Полная индексация: единственный путь при структурных изменениях и для
     # адаптеров, которые не умеют анализировать отдельные файлы. Если явные
-    # корни не переданы, сохраняем ранее выбранный набор: иначе полный проход
-    # молча откатился бы к автообнаружению (например, потерял бы `tests/`).
+    # корни не переданы, повторяем только пользовательский выбор: объединение
+    # автообластей (например, [".", "src"]) нельзя передавать обратно, иначе
+    # Python расширится с src до всего проекта.
     effective_roots = source_roots
     if effective_roots is None and previous is not None and previous.language == resolved:
-        effective_roots = previous.extra.get("source_roots") or None
+        requested = previous.extra.get("requested_source_roots")
+        if requested is not None:
+            effective_roots = requested or None
+        elif previous.language != "polyglot":
+            # Старый одиночный индекс: объединение корней совпадает с областью
+            # адаптера, поэтому явный выбор можно безопасно повторить.
+            effective_roots = previous.extra.get("source_roots") or None
 
     adapter = build_adapter(resolved)
     payload = adapter.index(
@@ -197,7 +208,11 @@ def reindex_project(
         source_roots=effective_roots,
         classpath=classpath,
     )
-    meta = index_repo.replace(project_id, payload)
+    meta = index_repo.replace(
+        project_id,
+        payload,
+        requested_source_roots=list(source_roots or []),
+    )
     return _response(
         meta,
         mode="full",
@@ -207,6 +222,34 @@ def reindex_project(
         files_reindexed=meta.files,
         fallback_reason=fallback_reason,
     )
+
+
+def _incremental_roots(previous: IndexMeta | None) -> list[str] | None:
+    """Корни для частичного прохода без искажения автообластей.
+
+    Новые индексы хранят пользовательский выбор отдельно от слияния
+    автообластей. Для старых polyglot-индексов безопаснее автообнаружение:
+    переданное объединение ``[".", "src"]`` расширило бы Python до корня.
+    """
+    if previous is None:
+        return None
+    if "requested_source_roots" in previous.extra:
+        return previous.extra.get("requested_source_roots") or None
+
+    scopes = previous.extra.get("scopes")
+    if isinstance(scopes, list) and scopes:
+        roots = [
+            tuple(scope.get("roots") or ())
+            for scope in scopes
+            if isinstance(scope, dict)
+        ]
+        if roots and all(item == roots[0] for item in roots):
+            return list(roots[0]) or None
+        return None
+
+    if previous.language == "polyglot":
+        return None
+    return previous.extra.get("source_roots") or None
 
 
 def _response(

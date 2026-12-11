@@ -95,7 +95,31 @@ function findTsconfig(start) {
 }
 
 const files = []
-discover(root, files)
+const discovered = []
+const rawSourceRoots = args["source-roots"]
+let sourceRoots
+if (rawSourceRoots) {
+  sourceRoots = []
+  for (const item of rawSourceRoots.split(path.delimiter)) {
+    const value = item.trim()
+    if (!value) continue
+    const resolved = path.resolve(root, value)
+    if (resolved !== root && !resolved.startsWith(root + path.sep)) continue
+    if (!fs.existsSync(resolved)) continue
+    if (!sourceRoots.includes(resolved)) sourceRoots.push(resolved)
+  }
+} else {
+  sourceRoots = [root]
+}
+for (const sourceRoot of sourceRoots) {
+  const stat = fs.statSync(sourceRoot)
+  if (stat.isDirectory()) {
+    discover(sourceRoot, discovered)
+  } else if (SUFFIXES.includes(path.extname(sourceRoot))) {
+    discovered.push(sourceRoot)
+  }
+}
+files.push(...new Set(discovered))
 files.sort()
 
 const filesFile = args["files-file"]
@@ -158,7 +182,7 @@ const payload = {
   calls: [],
   relations: [],
   diagnostics: [],
-  source_roots: ["."],
+  source_roots: sourceRoots.map((item) => relative(item) || "."),
   source_suffixes: SUFFIXES,
   watch_dirs: [],
   watch_names: [],
@@ -520,18 +544,5 @@ payload.files = files
     hash: hashFile(file),
     size: fs.statSync(file).size,
   }))
-
-if (emit === null && tsconfig) {
-  const configPath = relative(tsconfig)
-  if (!configPath.startsWith("..")) {
-    payload.files.push({
-      path: configPath,
-      language: "typescript",
-      module: null,
-      hash: hashFile(tsconfig),
-      size: fs.statSync(tsconfig).size,
-    })
-  }
-}
 
 fs.writeFileSync(out, JSON.stringify(payload))
