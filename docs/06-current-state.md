@@ -105,9 +105,10 @@ SQLite <проект>/.aiplat/state.db
 ### Ключевые потоки
 
 **Старт сессии.** Плагин вызывает `aiplat brief`, кладёт карточку в
-`instructions.entry`: язык, покрытие, stale, задачи, последние решения. MCP при
-первом обращении создаёт состояние, если его нет, и доводит индекс до
-пригодного.
+`instructions.entry`: язык, покрытие и stale по последнему снимку индекса,
+задачи, последние решения. Живой stale/coverage — через `code_index_status`
+или `aiplat status`. MCP при первом обращении создаёт состояние, если его
+нет, и доводит индекс до пригодного.
 
 **Вопрос о коде.** `code_index_status` → `code_find_symbol` →
 `code_callers`/`code_callees`/`code_trace`/`code_symbol_context`. `grep` и

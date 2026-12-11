@@ -106,10 +106,14 @@ def _coverage(index: dict, changes: dict) -> float | None:
 
 
 def cmd_brief(args) -> int:
-    """Компактная карточка проекта для OpenCode-плагина."""
+    """Компактная карточка проекта для OpenCode-плагина.
+
+    Не проверяет изменения на диске: карточка запрашивается на каждом
+    промпте и должна быть дешёвой. Живой stale/coverage доступен через
+    ``status`` или MCP-инструмент ``code_index_status``.
+    """
     db, repo, project = _context(args)
     intel = CodeIntel(db)
-    changes = intel.check_stale(project.id)
     index = intel.status(project.id)
 
     tasks = repo.list_tasks(project.id)
@@ -151,6 +155,9 @@ def cmd_brief(args) -> int:
         if calls
         else None
     )
+    # Покрытие считаем только по сохранённому снимку: если индекс помечен
+    # устаревшим, честнее вернуть null, чем показывать 1.0.
+    coverage = None if index.get("stale") else _coverage(index, {})
 
     decisions = SqliteMemory(db).search(
         project.id,
@@ -172,7 +179,7 @@ def cmd_brief(args) -> int:
             "files": index.get("files", 0),
             "symbols": index.get("symbols", 0),
             "stale": bool(index.get("stale")),
-            "coverage": _coverage(index, changes),
+            "coverage": coverage,
             "resolution_rate": resolution_rate,
         },
         "tasks": {

@@ -3,6 +3,14 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Changed
+
+- `brief`: карточка проекта больше не сканирует диск на каждом промпте;
+  `stale` и `coverage` берутся по последнему снимку индекса. Живая проверка
+  остаётся в `status` и `code_index_status`.
+
 ## [1.1.0] — 2026-12-11
 
 Релиз точности графа. Обратная совместимость API и форматов сохранена.
