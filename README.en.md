@@ -32,6 +32,10 @@ from disk by `file:line`; `aiplat` provides structure and history.
   costly model summary, with a safe fallback to the model.
 - **Memory search** — FTS5 trigram, Russian morphology, `ё→е`, synonyms.
 - **MCP server** for OpenCode and an optional context/compaction plugin.
+- **Fewer service tokens**: a compact index status by default; the full
+  response is available with `full=true`.
+- **Fast change detection**: the `mtime` fast path skips hashing files whose
+  size and modification time did not change.
 
 ## Demo
 
@@ -76,10 +80,10 @@ packs still work.
 | Python adapter (stdlib `ast`, no code imports) | ready |
 | TypeScript/JavaScript adapter (TS Compiler API, Node optional) | ready |
 | Polyglot: Python + TypeScript + Java in one graph | ready |
-| Code index, callers/callees/trace, change detection, safe incremental reindex | ready |
+| Code index, callers/callees/trace, change detection (`mtime` fast path), safe incremental reindex, Windows lock | ready |
 | Durable memory (SQLite, provenance, freshness, symbol links) | ready |
 | Memory management (get/list/supersede/stale, `meta` and `decision_id`) | ready |
-| MCP interface for OpenCode (stdio, up to 23 tools, per-project profile) | ready |
+| MCP interface for OpenCode (stdio, up to 23 tools, per-project profile, compact status) | ready |
 | Step-by-step task execution by an agent (plan, attempts, checkpoints) | ready |
 | Task result (append-only, acceptance, revision history) | ready |
 | Graphiti + Neo4j | Neo4j 2026.10.0 and JDK 21 running; Graphiti 0.31.2 installed; waiting for an external LLM/embeddings profile |
@@ -172,6 +176,10 @@ text. For methods, `dispatch` is also reported:
 So `callers` of an interface implementation stays empty until a call is proven:
 that is an honest precision boundary, not an indexing failure.
 
+An explicit `--classpath` is stored in the index state and reused by full
+reindexing until `pom.xml`/`build.gradle` changes. If a jar disappears or the
+set is cleared with an empty value, the classpath is collected again.
+
 Python is dynamic, so only statically provable calls are resolved: functions and
 classes in the current module, imported names, `self.method(...)`,
 `ClassName().method(...)`, and `module.func(...)`. Calls through attributes of
@@ -207,6 +215,7 @@ For a docs project, the value comes from `memory_*`, `task_*`, and project rules
 - [Architecture overview](docs/04-architecture-overview.md)
 - [Context pack](docs/07-context-pack.md)
 - [Memory search](docs/08-memory-search.md)
+- [Changelog](CHANGELOG.md)
 - [Feedback](docs/en/12-feedback.md)
 - Case studies: [`docs/cases/en/README.md`](docs/cases/en/README.md)
 
@@ -222,7 +231,9 @@ For a docs project, the value comes from `memory_*`, `task_*`, and project rules
   version variables, `gradle.lockfile`, `gradle/libs.versions.toml`, and the
   local module cache are supported. The build tool (`mvn`/`gradle`) is never
   run and the network is not used. An explicit `--classpath` takes precedence
-  and disables auto-resolution. If a jar is missing locally, the call remains
+  and disables auto-resolution; the set is remembered between runs, rebuilt
+  when build files change or a jar disappears, and cleared by an empty value.
+  If a jar is missing locally, the call remains
   `unresolved`, and diagnostics carry a warning with the coordinate.
   Diagnostics are stored in `index_meta` and exposed by `code_index_status` as
   `diagnostics` and `diagnostics_detail`.
