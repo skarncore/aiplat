@@ -2,7 +2,7 @@
 
 [Русский](../11-publishing.md) | English
 
-Date: 2026-12-07.
+Date: 2026-12-11.
 
 ## 1. Before publishing
 
@@ -36,15 +36,18 @@ unrelated package since 2018. Import and CLI stay `aiplat`.
 - [x] **PyPI name**: `aiplat` is taken, publish as `aiplat-core`;
 - `pipx install "aiplat-core[mcp]"` and the `aiplat` CLI;
 - `python -m aiplat.mcp_server` as the MCP entrypoint;
-- [x] wheel + sdist built (`aiplat_core-1.0.2`) and attached to the release;
-- [x] version `1.0.2`, tag `v1.0.2`, GitHub Release published;
+- [x] wheel + sdist built (`aiplat_core-1.1.0`) and attached to the release;
+- [x] version `1.1.0`, tag `v1.1.0`, GitHub Release published;
 - [x] install smoke test for wheel and sdist in a clean venv.
 
 ### PyPI: published
 
-`aiplat-core 1.0.2` is published:
+`aiplat-core 1.1.0` is published:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
-Verified: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.2`.
+Verified: `pipx install "aiplat-core[mcp]"` → `aiplat 1.1.0`.
+Release 1.1.0 is the graph-accuracy release: per-adapter scopes, TypeScript
+`source_roots`, Python `extends`, Android SDK/Gradle AAR, transitive Gradle
+POMs, and diagnostics in `index_meta`.
 
 `.github/workflows/publish.yml` publishes via OIDC without secrets.
 For the next release:
@@ -77,7 +80,7 @@ Our internal measurements (not a universal guarantee):
 | Context pack A/B, 10 tasks | acceptance 20/20, cache_read −65.7%, prompt_total −64.1% |
 | Hybrid A/B, 5 tasks × 2 | acceptance 10/10, total −40.5%, cache −39.8%, time −49.3% |
 | Memory search | recall 1.0 vs 0.0 for the old LIKE search |
-| Tests | 207 |
+| Tests | 216 |
 
 Wording: "on our tasks and sessions", with the limitations stated.
 

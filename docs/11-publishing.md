@@ -2,7 +2,7 @@
 
 [English](en/11-publishing.md) | Русский
 
-Дата: 2026-12-07.
+Дата: 2026-12-11.
 
 ## 1. Перед публикацией
 
@@ -41,15 +41,18 @@ PyPI-дистрибутив называется `aiplat-core`: имя `aiplat` 
 - [x] **Имя на PyPI**: `aiplat` занято, публикуем `aiplat-core`;
 - `pipx install "aiplat-core[mcp]"` и `aiplat` CLI;
 - `python -m aiplat.mcp_server` как MCP entrypoint;
-- [x] wheel + sdist собраны (`aiplat_core-1.0.2`) и приложены к релизу;
-- [x] версия `1.0.2`, тег `v1.0.2`, GitHub Release опубликован;
+- [x] wheel + sdist собраны (`aiplat_core-1.1.0`) и приложены к релизу;
+- [x] версия `1.1.0`, тег `v1.1.0`, GitHub Release опубликован;
 - [x] smoke-test установки wheel и sdist в чистом venv.
 
 ### PyPI: опубликовано
 
-Пакет `aiplat-core 1.0.2` опубликован:
+Пакет `aiplat-core 1.1.0` опубликован:
 https://pypi.org/project/aiplat-core/ (Trusted Publishing, OIDC).
-Проверено: `pipx install "aiplat-core[mcp]"` → `aiplat 1.0.2`.
+Проверено: `pipx install "aiplat-core[mcp]"` → `aiplat 1.1.0`.
+Релиз 1.1.0 — точность графа: scopes по адаптерам, TypeScript
+`source_roots`, Python `extends`, Android SDK/Gradle AAR, транзитивные
+Gradle POM и diagnostics в `index_meta`.
 
 Workflow `.github/workflows/publish.yml` публикует по OIDC, без секретов.
 Для следующего релиза:
@@ -81,7 +84,7 @@ Workflow `.github/workflows/publish.yml` публикует по OIDC, без с
 | Context pack A/B, 10 задач | acceptance 20/20, cache_read −65,7%, prompt_total −64,1% |
 | Hybrid A/B, 5 задач × 2 | acceptance 10/10, total −40,5%, cache −39,8%, время −49,3% |
 | Поиск памяти | recall 1.0 против 0.0 у LIKE |
-| Тесты | 207 |
+| Тесты | 216 |
 
 Формулировка: «на наших задачах и сессиях», с указанием ограничений.
 
