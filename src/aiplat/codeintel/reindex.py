@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -202,12 +203,28 @@ def reindex_project(
             # адаптера, поэтому явный выбор можно безопасно повторить.
             effective_roots = previous.extra.get("source_roots") or None
 
+    # Явный classpath — тоже часть конфигурации: он сохраняется в состоянии и
+    # переиспользуется полной индексацией, пока не изменились build-файлы.
+    # Иначе инкремент с fallback или авто-reindex теряли внешние jar и Java
+    # снова оставалась без Spring/Jackson.
+    effective_classpath = classpath
+    if effective_classpath is None and previous is not None:
+        stored_classpath = previous.extra.get("classpath") or []
+        if stored_classpath and _classpath_still_valid(
+            index_repo, project_id, previous
+        ):
+            effective_classpath = stored_classpath
+
     adapter = build_adapter(resolved)
     payload = adapter.index(
         root_path,
         source_roots=effective_roots,
-        classpath=classpath,
+        classpath=effective_classpath,
     )
+    if effective_classpath:
+        payload = replace(
+            payload, classpath=[str(item) for item in effective_classpath]
+        )
     meta = index_repo.replace(
         project_id,
         payload,
@@ -222,6 +239,27 @@ def reindex_project(
         files_reindexed=meta.files,
         fallback_reason=fallback_reason,
     )
+
+
+def _classpath_still_valid(
+    index_repo: CodeIndexRepository,
+    project_id: str,
+    previous: IndexMeta,
+) -> bool:
+    """Сохранённый classpath актуален, пока build-файлы не менялись.
+
+    Версии зависимостей живут в pom.xml/build.gradle, поэтому после их
+    изменения сохранённый набор jar нужно собрать заново.
+    """
+    watch = set(previous.extra.get("watch_names") or [])
+    if not watch:
+        return True
+    try:
+        changes = index_repo.changed_files(project_id, include_new=False)
+    except Exception:  # noqa: BLE001 — проверка не должна мешать индексации
+        return True
+    touched = [*changes.get("changed", []), *changes.get("deleted", [])]
+    return not any(Path(path).name in watch for path in touched)
 
 
 def _incremental_roots(previous: IndexMeta | None) -> list[str] | None:

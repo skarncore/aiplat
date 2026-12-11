@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- Classpath: явный набор jar сохраняется в состоянии индекса и
+  переиспользуется полной индексацией.
 - MCP: доменные ошибки (`not_found`, `invalid_argument`, `invalid_state`,
   `forbidden`) остаются структурированным `ok=false`; неожиданные сбои
   возвращаются с `isError=true`.
