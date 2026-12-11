@@ -178,6 +178,6 @@ def test_old_database_gets_symbol_link_table(tmp_path):
         version = reopened.conn.execute(
             "SELECT value FROM schema_meta WHERE key = 'schema_version'"
         ).fetchone()
-        assert version["value"] == "5"
+        assert version["value"] == "6"
     finally:
         reopened.close()

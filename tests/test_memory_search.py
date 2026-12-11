@@ -105,6 +105,6 @@ def test_schema_migration_backfills_fts(tmp_path):
         version = reopened.conn.execute(
             "SELECT value FROM schema_meta WHERE key = 'schema_version'"
         ).fetchone()
-        assert version["value"] == "5"
+        assert version["value"] == "6"
     finally:
         reopened.close()

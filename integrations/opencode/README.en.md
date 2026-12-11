@@ -166,7 +166,11 @@ Compaction modes — `plugins[].options.compaction_mode`:
 Useful plugin options:
 
 - `options.root` — pins the project directory when the OpenCode session is
-  open elsewhere; a relative path is resolved from the session directory.
+  open elsewhere; a relative path is resolved from the session directory. The
+  path must exist and be a directory, otherwise the plugin logs an error and
+  stays disabled — better than silently creating a second
+  `.aiplat/state.db`. `root` must match the MCP server `cwd` and
+  `AIPLAT_ROOT`.
 - `options.python`, `options.pythonpath` — interpreter and PYTHONPATH.
 - `options.reindex_timeout` — `aiplat index` timeout (120 s by default).
 

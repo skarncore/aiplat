@@ -1,5 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import { execFile } from "node:child_process"
+import { statSync } from "node:fs"
 import { appendFile, readFile } from "node:fs/promises"
 import path from "node:path"
 import { promisify } from "node:util"
@@ -91,6 +92,22 @@ export default Plugin.define({
     const reindexTimeout = Number(options.reindex_timeout || 120_000)
     const env = { ...process.env, PYTHONPATH: pythonpath }
     const rootOverride = resolveProjectRoot(options, ctx.location.directory)
+    if (rootOverride) {
+      try {
+        if (!statSync(rootOverride).isDirectory()) {
+          throw new Error("не каталог")
+        }
+      } catch (error) {
+        // Не подменяем корень каталогом сессии: иначе плагин молча создаст
+        // вторую БД и разойдётся с MCP, который закреплён за AIPLAT_ROOT.
+        console.error(
+          `[aiplat-context] options.root недоступен, плагин отключён: ${rootOverride}: ${
+            error?.message || error
+          }`
+        )
+        return
+      }
+    }
 
     /** @type {Map<string, {dir: string, text: string, at: number}>} */
     const cache = new Map()
