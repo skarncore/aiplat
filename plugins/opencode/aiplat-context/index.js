@@ -1,5 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import { execFile } from "node:child_process"
+import { statSync } from "node:fs"
 import { appendFile, readFile } from "node:fs/promises"
 import path from "node:path"
 import { promisify } from "node:util"
@@ -64,10 +65,40 @@ function renderBrief(data) {
   return lines.join("\n").slice(0, 1200)
 }
 
+/**
+ * Явный корень проекта из `plugins[].options.root`.
+ *
+ * `null` означает прежнее поведение: работать с каталогом сессии OpenCode.
+ * Путь не проверяется здесь — валидация выполняется в `setup()`, чтобы
+ * ошибка конфигурации была видна в логе сервера.
+ */
+export function resolveConfiguredRoot(options = {}) {
+  const raw = options.root
+  if (!raw) return null
+  return path.resolve(String(raw))
+}
+
 export default Plugin.define({
   id: "aiplat.context",
   async setup(ctx) {
     const options = ctx.options || {}
+    const configuredRoot = resolveConfiguredRoot(options)
+    if (configuredRoot) {
+      try {
+        if (!statSync(configuredRoot).isDirectory()) {
+          throw new Error("не каталог")
+        }
+      } catch (error) {
+        // Не подменяем корень каталогом сессии: иначе плагин молча создаст
+        // вторую БД и разойдётся с MCP, который закреплён за AIPLAT_ROOT.
+        console.error(
+          `[aiplat-context] options.root недоступен: ${configuredRoot}: ${
+            error?.message || error
+          }`
+        )
+        return
+      }
+    }
     const requestedMode = String(options.compaction_mode || "model").toLowerCase()
     const compactionMode = ["model", "deterministic", "hybrid"].includes(
       requestedMode
@@ -126,6 +157,8 @@ export default Plugin.define({
     }
 
     async function sessionDirectory(sessionID) {
+      // Явный корень важнее каталога сессии: MCP-сервер закреплён за ним же.
+      if (configuredRoot) return configuredRoot
       const cached = cache.get(sessionID)
       if (cached && cached.dir) return cached.dir
       const session = await ctx.session.get({ sessionID })

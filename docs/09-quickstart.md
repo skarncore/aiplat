@@ -120,6 +120,8 @@ opencode plugin list   # aiplat.context
     "options": {
       "python": "<AIPLAT_ROOT>/.venv/bin/python",
       "pythonpath": "<AIPLAT_ROOT>/src",
+      // Если OpenCode запущен не из корня проекта:
+      // "root": "/abs/path/to/project",
       "compaction_mode": "hybrid"
     }
   }
@@ -128,6 +130,11 @@ opencode plugin list   # aiplat.context
 
 `compaction_mode`: `model` | `deterministic` | `hybrid`.
 По умолчанию рекомендуется `hybrid`, с fallback на модель при слабом pack.
+
+Если OpenCode запущен в родительском воркспейсе, а проект лежит во вложенном
+каталоге, задайте `plugins[].options.root` — абсолютный путь к проекту. Он
+должен совпадать с `cwd` MCP-сервера и его `AIPLAT_ROOT`, иначе плагин и MCP
+будут писать в разные `.aiplat/state.db`.
 
 ## 5. После обновления aiplat
 

@@ -25,6 +25,9 @@
       "options": {
         "python": "__AIPLAT_ROOT__/.venv/bin/python",
         "pythonpath": "__AIPLAT_ROOT__/src",
+        // Если OpenCode запущен не из корня проекта, задайте его явно.
+        // Должен совпадать с cwd и AIPLAT_ROOT MCP-сервера.
+        // "root": "/abs/path/to/project",
         "timeout": 8000,
         "reindex_timeout": 120000,
         // model | deterministic | hybrid

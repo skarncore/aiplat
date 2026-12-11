@@ -166,6 +166,27 @@ Compaction modes — `plugins[].options.compaction_mode`:
 Compaction metrics go to `.aiplat/compaction_events.jsonl` (no summary text
 or secrets). Analysis: `scripts/analyze_compaction_events.py`.
 
+### When `options.root` is needed
+
+By default the plugin works with the OpenCode session directory. If OpenCode
+is opened in a parent workspace and the project lives in a nested directory,
+the project card, journal and auto-reindex go to a different `.aiplat` than
+the one the MCP server reads. Set `plugins[].options.root` to the absolute
+project path:
+
+```jsonc
+"options": {
+  "python": "<AIPLAT_ROOT>/.venv/bin/python",
+  "pythonpath": "<AIPLAT_ROOT>/src",
+  "root": "/abs/path/to/project",
+  "compaction_mode": "hybrid"
+}
+```
+
+`root` must match the MCP server `cwd` and its `AIPLAT_ROOT`. If the path does
+not exist or is not a directory, the plugin does not activate and writes an
+error to the server log — better than silently creating a second database.
+
 ## Layout
 
 ```

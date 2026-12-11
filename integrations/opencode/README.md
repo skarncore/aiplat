@@ -164,6 +164,27 @@ PROJECTS_DIR=$HOME/projects \
 Метрики компакций пишутся в `.aiplat/compaction_events.jsonl` (без текста
 summary и секретов). Анализ: `scripts/analyze_compaction_events.py`.
 
+### Когда нужен `options.root`
+
+По умолчанию плагин работает с каталогом сессии OpenCode. Если OpenCode
+запущен в родительском воркспейсе, а проект лежит во вложенном каталоге,
+карточка, journal и автопереиндексация уходят в другой `.aiplat`, чем тот,
+который читает MCP-сервер. Задайте `plugins[].options.root` — абсолютный
+путь к проекту:
+
+```jsonc
+"options": {
+  "python": "<AIPLAT_ROOT>/.venv/bin/python",
+  "pythonpath": "<AIPLAT_ROOT>/src",
+  "root": "/abs/path/to/project",
+  "compaction_mode": "hybrid"
+}
+```
+
+`root` должен совпадать с `cwd` MCP-сервера и его `AIPLAT_ROOT`. Если путь
+не существует или указывает не на каталог, плагин не активируется и пишет
+ошибку в лог сервера — это лучше, чем молча создать вторую БД.
+
 ## Структура
 
 ```
