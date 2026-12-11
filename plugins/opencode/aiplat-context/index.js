@@ -11,8 +11,14 @@ import {
   renderCompactionSummary,
   renderPack,
 } from "./handoff.js"
+import { createReindexScheduler } from "./reindex-scheduler.js"
 
 const execFileAsync = promisify(execFile)
+
+export function resolveProjectRoot(options, baseDirectory) {
+  if (!options || !options.root) return ""
+  return path.resolve(baseDirectory, String(options.root))
+}
 const CODE_FILE = /\.(py|java|ts|tsx|js|jsx|go|rs|rb|php|cs|cpp|c|h)$/
 const REINDEX_DELAY_MS = 3000
 const BRIEF_TTL_MS = 60_000
@@ -84,6 +90,7 @@ export default Plugin.define({
     const briefTimeout = Number(options.timeout || 8000)
     const reindexTimeout = Number(options.reindex_timeout || 120_000)
     const env = { ...process.env, PYTHONPATH: pythonpath }
+    const rootOverride = resolveProjectRoot(options, ctx.location.directory)
 
     /** @type {Map<string, {dir: string, text: string, at: number}>} */
     const cache = new Map()
@@ -91,8 +98,6 @@ export default Plugin.define({
     const packCache = new Map()
     /** @type {Map<string, Set<string>>} */
     const journalSeen = new Map()
-    /** @type {Map<string, {timer?: any, running?: boolean}>} */
-    const scheduled = new Map()
 
     async function runAiplat(dir, args, timeout = briefTimeout) {
       const { stdout } = await execFileAsync(
@@ -126,6 +131,8 @@ export default Plugin.define({
     }
 
     async function sessionDirectory(sessionID) {
+      // options.root пинит проект: сессия может быть открыта в другом каталоге.
+      if (rootOverride) return rootOverride
       const cached = cache.get(sessionID)
       if (cached && cached.dir) return cached.dir
       const session = await ctx.session.get({ sessionID })
@@ -309,23 +316,14 @@ export default Plugin.define({
       }
     }
 
+    const reindexScheduler = createReindexScheduler({
+      run: (dir) => runAiplat(dir, ["index"], reindexTimeout),
+      refresh: refreshDirectory,
+      delay: REINDEX_DELAY_MS,
+    })
+
     function scheduleReindex(dir) {
-      const state = scheduled.get(dir) || {}
-      if (state.timer) clearTimeout(state.timer)
-      state.timer = setTimeout(async () => {
-        if (state.running) return
-        state.running = true
-        try {
-          await runAiplat(dir, ["index"], reindexTimeout)
-          await refreshDirectory(dir)
-        } catch (error) {
-          console.error("[aiplat-context] reindex:", error?.message || error)
-        } finally {
-          state.running = false
-          state.timer = undefined
-        }
-      }, REINDEX_DELAY_MS)
-      scheduled.set(dir, state)
+      reindexScheduler.schedule(dir)
     }
 
     await ctx.session.hook("prompt", async (event) => {

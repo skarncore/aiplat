@@ -25,8 +25,10 @@ from pathlib import Path
 from typing import Any, Callable, Iterator, TypeVar
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from .codeintel import (
+    AdapterUnavailable,
     CodeIntel,
     count_sources,
     detect_language,
@@ -73,7 +75,31 @@ def _ok(data: Any) -> dict[str, Any]:
 
 
 def _error(error: Exception) -> dict[str, Any]:
-    return {"ok": False, "error": str(error), "type": type(error).__name__}
+    """Доменная ошибка: ожидаемый ответ, а не сбой инструмента.
+
+    Такие ошибки остаются ``isError=false``: «не найдено» или «неверный
+    аргумент» — нормальный результат, который не надо ретраить.
+    """
+    message = str(error)
+    if isinstance(error, KeyError):
+        message = message.strip("'\"")
+        code = "not_found"
+    elif isinstance(error, ValueError):
+        code = "invalid_argument"
+    elif isinstance(error, PermissionError):
+        code = "forbidden"
+    elif isinstance(error, FileNotFoundError):
+        code = "not_found"
+    elif isinstance(error, RuntimeError):
+        code = "invalid_state"
+    else:
+        code = "error"
+    return {
+        "ok": False,
+        "error": message,
+        "type": type(error).__name__,
+        "error_code": code,
+    }
 
 
 def _resolve_root(project: str) -> Path:
@@ -294,14 +320,31 @@ def _call(
     try:
         with _service(project, create=create, init_db=init_db) as service:
             return _ok(action(service))
-    except Exception as error:  # noqa: BLE001 — ошибка должна вернуться агенту, а не уронить сервер
+    except AdapterUnavailable as error:
+        # Нет JDK/Node/исходников: это не доменный ответ, а сбой окружения.
+        raise ToolError(f"{type(error).__name__}: {error}") from error
+    except (
+        KeyError,
+        ValueError,
+        PermissionError,
+        FileNotFoundError,
+        RuntimeError,
+    ) as error:
+        # Ожидаемые доменные ответы: агент видит ok=false, но это не сбой.
         return _error(error)
+    except ToolError:
+        raise
+    except Exception as error:  # noqa: BLE001 — сбой инструмента должен быть isError=true
+        raise ToolError(f"{type(error).__name__}: {error}") from error
 
 
 @server.tool()
-def code_project_info(project: str = "") -> dict[str, Any]:
-    """Информация о проекте: корень, язык, адаптер, размеры индекса, покрытие."""
-    return _call(project, _project_info)
+def code_project_info(project: str = "", full: bool = False) -> dict[str, Any]:
+    """Информация о проекте: корень, язык, адаптер, размеры индекса, покрытие.
+
+    По умолчанию classpath отдаётся кратко; full=true — полностью.
+    """
+    return _call(project, lambda service: _project_info(service, full=full))
 
 
 @server.tool()
@@ -410,11 +453,14 @@ def code_symbol_context(
 
 
 @server.tool()
-def code_index_status(project: str = "") -> dict[str, Any]:
-    """Состояние индекса и обнаружение изменений исходников."""
+def code_index_status(project: str = "", full: bool = False) -> dict[str, Any]:
+    """Состояние индекса и обнаружение изменений исходников.
+
+    По умолчанию изменения и classpath отдаются кратко; full=true — полностью.
+    """
     return _call(
         project,
-        lambda service: _index_status(service),
+        lambda service: _index_status(service, full=full),
     )
 
 
@@ -715,14 +761,52 @@ def _callees(service: Service, symbol_id: str, limit: int) -> dict[str, Any]:
     return {"symbol": symbol_id, "count": len(callees), "callees": callees}
 
 
-def _index_status(service: Service) -> dict[str, Any]:
+def _compact_index(index: dict[str, Any], *, full: bool) -> dict[str, Any]:
+    """Краткий статус без полного списка classpath.
+
+    Полный список нужен редко: он занимает тысячи токенов и почти всегда
+    содержит пути, которые агент не использует. full=true возвращает как есть.
+    """
+    if full or "classpath" not in index:
+        return index
+    classpath = index.get("classpath") or []
+    compact = {
+        key: value
+        for key, value in index.items()
+        if key != "classpath"
+    }
+    compact["classpath_count"] = len(classpath)
+    compact["classpath_sample"] = list(classpath[:8])
+    compact["classpath_truncated"] = len(classpath) > 8
+    return compact
+
+
+def _compact_changes(changes: dict[str, Any], *, full: bool) -> dict[str, Any]:
+    """Краткие изменения: stale, счётчики и небольшой пример."""
+    if full:
+        return changes
+    result: dict[str, Any] = {"stale": bool(changes.get("stale"))}
+    sample: dict[str, list[Any]] = {}
+    for key in ("changed", "deleted", "added"):
+        items = changes.get(key) or []
+        if not isinstance(items, list):
+            continue
+        result[key] = len(items)
+        if items:
+            sample[key] = items[:10]
+    if sample:
+        result["sample"] = sample
+    return result
+
+
+def _index_status(service: Service, *, full: bool = False) -> dict[str, Any]:
     # Сначала проверяем диск: check_stale обновляет флаг, затем читаем его.
     changes = service.intel.check_stale(service.project.id)
     index = service.intel.status(service.project.id)
     return {
         "project_id": service.project.id,
-        "index": index,
-        "changes": changes,
+        "index": _compact_index(index, full=full),
+        "changes": _compact_changes(changes, full=full),
         "coverage": _coverage(index, changes),
         "resolution_rate": _resolution_rate(index),
         "missing_files": _outstanding(changes),
@@ -747,14 +831,14 @@ def _resolution_rate(index: dict[str, Any]) -> float | None:
     return round(1 - unresolved / calls, 3)
 
 
-def _project_info(service: Service) -> dict[str, Any]:
+def _project_info(service: Service, *, full: bool = False) -> dict[str, Any]:
     changes = service.intel.check_stale(service.project.id)
     index = service.intel.status(service.project.id)
     return {
         "project_id": service.project.id,
         "name": service.project.name,
         "root": service.project.root_path,
-        "index": index,
+        "index": _compact_index(index, full=full),
         "coverage": _coverage(index, changes),
         "resolution_rate": _resolution_rate(index),
         "missing_files": _outstanding(changes),

@@ -47,8 +47,10 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `all` | есть `.java`, `.py` или `.ts/.tsx/.js/.jsx` | все 23 |
 
 `AIPLAT_TOOLS=auto` (по умолчанию) выбирает между `base` и `all`; `memory`
-оставляет только `memory_search` и `memory_add`, `base` и `all` задают профиль
-явно. Неизвестное значение даёт предупреждение в stderr и откат к `auto`.
+оставляет только инструменты памяти (6), `base` и `all` задают профиль явно.
+Неизвестное значение даёт предупреждение в stderr и откат к `auto`.
+Инструкции сервера тоже зависят от профиля: в `base` и `memory` они не
+предлагают скрытые инструменты графа.
 
 Профиль фиксируется при запуске процесса. Если в документационном проекте
 появился код или изменился `AIPLAT_TOOLS`, переподключите MCP-сервер (или
@@ -96,7 +98,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 
 | Инструмент | Аргументы | Назначение |
 | --- | --- | --- |
-| `code_project_info` | `project?` | корень, язык, метаданные индекса, покрытие, resolution_rate и число недостающих файлов |
+| `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, resolution_rate и число недостающих файлов; по умолчанию classpath кратко |
 | `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
 | `code_callers` | `symbol_id`, `project?`, `limit?` | кто вызывает |
@@ -104,7 +106,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_trace` | `symbol_id`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
 | `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы и знания |
-| `code_index_status` | `project?` | метаданные, обнаружение изменений, покрытие, resolution_rate |
+| `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, resolution_rate; по умолчанию classpath и списки изменений краткие |
 | `code_reindex` | `project?`, `classpath?`, `language?`, `incremental?`, `source_roots?` | no-op / частичное обновление / полная переиндексация; создаёт state, если его нет |
 | `task_create` | `goal`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план |
 | `task_status` | `task_id?`, `project?` | шаги, `ready`, счётчики, результат, `result_missing`, `acceptance_pending`, события |
@@ -205,6 +207,19 @@ TypeScript строится полный `Program` (иначе не разреш
 `files / (files + added)`. `1.0` — всё, что найдено на диске, уже в индексе;
 `0.0` — индекс пуст; `null` — docs-режим. `missing_files` — сумма изменённых,
 удалённых и новых файлов, `changes` — разбивка по видам.
+
+По умолчанию `code_index_status` отдаёт `classpath_count` и
+`classpath_sample` (до 8 путей), а `changes` — счётчики и пример до 10 файлов.
+Это экономит токены: полный список из 100 jar занимает тысячи символов.
+Для диагностики передайте `full=true` — тогда вернётся прежний полный ответ.
+
+### Ошибки инструментов
+
+Доменные ответы (`not_found`, `invalid_argument`, `invalid_state`,
+`forbidden`) возвращаются как структурированный `{"ok": false, ...}` с
+`error_code` и не помечаются `isError`: «не найдено» не надо ретраить.
+Неожиданные сбои и недоступный адаптер (нет JDK/Node) возвращаются как
+MCP `isError=true`, чтобы агент не принял их за успешный вызов.
 
 Проект без исходников поддерживаемых языков не получает пустой Java-индекс.
 `auto` создаёт осознанный docs-режим: `mode="docs"`, `language="none"`,

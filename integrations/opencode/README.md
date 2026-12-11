@@ -161,6 +161,16 @@ PROJECTS_DIR=$HOME/projects \
 - `deterministic` — всегда детерминированный handoff;
 - `model` — старое поведение, подмена только при `quality.degraded`.
 
+Полезные параметры плагина:
+
+- `options.root` — прибивает каталог проекта, если сессия OpenCode открыта в
+  другом каталоге; относительный путь считается от каталога сессии.
+- `options.python`, `options.pythonpath` — интерпретатор и PYTHONPATH.
+- `options.reindex_timeout` — таймаут `aiplat index` (по умолчанию 120 с).
+
+Если правка пришла во время уже идущей переиндексации, плагин не теряет её:
+после завершения запускается ровно один дополнительный проход.
+
 Метрики компакций пишутся в `.aiplat/compaction_events.jsonl` (без текста
 summary и секретов). Анализ: `scripts/analyze_compaction_events.py`.
 
