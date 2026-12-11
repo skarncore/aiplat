@@ -14,6 +14,7 @@ import os
 import re
 import tomllib
 import xml.etree.ElementTree as ET
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,6 +51,7 @@ class Dependency:
     version: str
     classifier: str | None = None
     scope: str | None = None
+    optional: bool = False
 
     @property
     def coordinate(self) -> str:
@@ -407,6 +409,9 @@ def _dependency_from_element(
     version = _resolve_value(_child_text(element, "version"), properties)
     classifier = _resolve_value(_child_text(element, "classifier"), properties)
     scope = _resolve_value(_child_text(element, "scope"), properties)
+    optional = (
+        _resolve_value(_child_text(element, "optional"), properties) or ""
+    ).lower() == "true"
     kind = (_resolve_value(_child_text(element, "type"), properties) or "jar").lower()
 
     if not group or not artifact:
@@ -426,6 +431,7 @@ def _dependency_from_element(
             version=version,
             classifier=classifier,
             scope=scope,
+            optional=optional,
         ),
         None,
     )
@@ -473,6 +479,68 @@ def _discover_build_scripts(
     return sorted(result)
 
 
+_TRANSITIVE_SKIP_SCOPES = {"test", "provided", "system", "import"}
+
+
+def _gradle_pom_path(cache: Path, dependency: Dependency) -> Path | None:
+    base = cache / dependency.group / dependency.artifact / dependency.version
+    if not base.is_dir():
+        return None
+    expected = f"{dependency.artifact}-{dependency.version}.pom"
+    candidates = sorted(path for path in base.rglob("*.pom") if path.name == expected)
+    return candidates[0] if candidates else None
+
+
+def _gradle_dependency_closure(
+    cache: Path,
+    direct: list[Dependency],
+    *,
+    max_depth: int = 8,
+    max_nodes: int = 400,
+) -> tuple[list[tuple[Dependency, int]], list[dict[str, object]]]:
+    """Транзитивное замыкание по POM из Gradle-кэша.
+
+    Учитываются compile/runtime-зависимости; test/provided/system и optional
+    пропускаются. Ключ — ``group:artifact``: прямой выбор важнее транзитивного,
+    одинаковые координаты не дублируются, циклы не разворачиваются.
+    """
+    queue: deque[tuple[Dependency, int]] = deque((item, 0) for item in direct)
+    seen: set[tuple[str, str]] = set()
+    result: list[tuple[Dependency, int]] = []
+    diagnostics: list[dict[str, object]] = []
+
+    while queue and len(result) < max_nodes:
+        dependency, depth = queue.popleft()
+        key = (dependency.group, dependency.artifact)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append((dependency, depth))
+
+        pom = _gradle_pom_path(cache, dependency)
+        if pom is None or depth >= max_depth:
+            continue
+        dependencies, problems, _project = _parse_pom_dependencies(pom)
+        if depth == 0:
+            for problem in problems[:2]:
+                diagnostics.append(_warning(f"Gradle POM ({pom.name}): {problem}"))
+        for item in dependencies:
+            if item.optional:
+                continue
+            if (item.scope or "").lower() in _TRANSITIVE_SKIP_SCOPES:
+                continue
+            queue.append((item, depth + 1))
+
+    if queue:
+        diagnostics.append(
+            _warning(
+                "Gradle: транзитивное замыкание обрезано "
+                f"({len(result)} зависимостей)"
+            )
+        )
+    return result, diagnostics
+
+
 def _resolve_gradle(
     build_files: list[Path],
     lock_files: list[Path],
@@ -507,9 +575,14 @@ def _resolve_gradle(
             elif problem and ":" in coordinate:
                 diagnostics.append(_warning(f"Gradle ({lock_file.name}): {problem}"))
 
+    closure, transitive_diagnostics = _gradle_dependency_closure(
+        cache, dependencies
+    )
+    diagnostics.extend(transitive_diagnostics)
+
     paths: list[Path] = []
     seen: set[str] = set()
-    for dependency in dependencies:
+    for dependency, depth in closure:
         found = _gradle_artifact_paths(cache, dependency)
         if found:
             for path in found:
@@ -526,12 +599,20 @@ def _resolve_gradle(
                 )
             )
             continue
-        diagnostics.append(
-            _warning(
-                "Gradle-зависимость не найдена локально: "
-                f"{dependency.coordinate} (ожидался {expected})"
+        if depth == 0:
+            diagnostics.append(
+                _warning(
+                    "Gradle-зависимость не найдена локально: "
+                    f"{dependency.coordinate} (ожидался {expected})"
+                )
             )
-        )
+        else:
+            diagnostics.append(
+                _warning(
+                    "Gradle-транзитивная зависимость не найдена локально: "
+                    f"{dependency.coordinate}"
+                )
+            )
     return ExternalResolution(paths=paths, diagnostics=diagnostics)
 
 
@@ -659,21 +740,39 @@ def _gradle_aar_exists(cache: Path, dependency: Dependency) -> bool:
     return any(base.rglob("*.aar"))
 
 
+def _gradle_artifact_candidates(dependency: Dependency) -> list[Dependency]:
+    """Основная координата и KMP-вариант ``-jvm`` (например, annotation-jvm)."""
+    result = [dependency]
+    if dependency.classifier is None and not dependency.artifact.endswith("-jvm"):
+        result.append(
+            Dependency(
+                group=dependency.group,
+                artifact=f"{dependency.artifact}-jvm",
+                version=dependency.version,
+                scope=dependency.scope,
+                optional=dependency.optional,
+            )
+        )
+    return result
+
+
 def _gradle_artifact_paths(cache: Path, dependency: Dependency) -> list[Path]:
     """Jar из кэша или classes.jar, извлечённый Gradle из AAR.
 
     Android-библиотеки распространяются как ``.aar``; javac читает только
     ``classes.jar``. Gradle кладёт его в ``caches/<ver>/transforms/...``.
+    Для Kotlin Multiplatform проверяется вариант ``<artifact>-jvm``.
     """
-    jar = _gradle_jar_path(cache, dependency)
-    if jar is not None:
-        return [jar]
-
-    if not _gradle_aar_exists(cache, dependency):
-        return []
-
-    classes = _transformed_classes_jar(cache, dependency)
-    return [classes] if classes is not None else []
+    for candidate in _gradle_artifact_candidates(dependency):
+        jar = _gradle_jar_path(cache, candidate)
+        if jar is not None:
+            return [jar]
+        if not _gradle_aar_exists(cache, candidate):
+            continue
+        classes = _transformed_classes_jar(cache, candidate)
+        if classes is not None:
+            return [classes]
+    return []
 
 
 def _transformed_classes_jar(cache: Path, dependency: Dependency) -> Path | None:

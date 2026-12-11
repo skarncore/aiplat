@@ -420,3 +420,130 @@ def test_gradle_aar_uses_transformed_classes_jar(tmp_path):
         for item in result.diagnostics
         if "media3-exoplayer" in str(item.get("message"))
     ]
+
+
+def _write_pom(path: Path, group: str, artifact: str, version: str, deps: str = "") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "<project>"
+        f"<groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+        f"<version>{version}</version>"
+        f"<dependencies>{deps}</dependencies>"
+        "</project>",
+        encoding="utf-8",
+    )
+
+
+def _write_aar(cache: Path, group: str, artifact: str, version: str) -> Path:
+    path = (
+        cache
+        / group
+        / artifact
+        / version
+        / "hash"
+        / f"{artifact}-{version}.aar"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"not a real aar")
+    return path
+
+
+def _write_classes_jar(cache: Path, artifact: str, version: str) -> Path:
+    path = (
+        cache.parent.parent
+        / "8.9"
+        / "transforms"
+        / "hash"
+        / "transformed"
+        / f"{artifact}-{version}"
+        / "jars"
+        / "classes.jar"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"not a real jar")
+    return path
+
+
+def test_gradle_transitive_pom_scopes_cycle_and_kmp_variant(tmp_path):
+    root = tmp_path / "android-transitive"
+    (root / "app").mkdir(parents=True)
+    (root / "app" / "AndroidManifest.xml").write_text(
+        "<manifest />", encoding="utf-8"
+    )
+    (root / "app" / "build.gradle").write_text(
+        "plugins { id 'com.android.application' }\n"
+        "dependencies {\n"
+        "    implementation 'com.example:parent:1.0'\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    cache = tmp_path / "gradle" / "caches" / "modules-2" / "files-2.1"
+
+    parent = _write_aar(cache, "com.example", "parent", "1.0")
+    child = _write_aar(cache, "com.example", "child", "1.0")
+    parent_jar = _write_classes_jar(cache, "parent", "1.0")
+    child_jar = _write_classes_jar(cache, "child", "1.0")
+    _write_pom(
+        parent.parent / "parent-1.0.pom",
+        "com.example",
+        "parent",
+        "1.0",
+        "<dependency><groupId>com.example</groupId>"
+        "<artifactId>child</artifactId><version>1.0</version>"
+        "<scope>compile</scope></dependency>"
+        "<dependency><groupId>com.example</groupId>"
+        "<artifactId>optional</artifactId><version>1.0</version>"
+        "<optional>true</optional></dependency>"
+        "<dependency><groupId>com.example</groupId>"
+        "<artifactId>testonly</artifactId><version>1.0</version>"
+        "<scope>test</scope></dependency>"
+        "<dependency><groupId>com.example</groupId>"
+        "<artifactId>multi</artifactId><version>1.0</version>"
+        "</dependency>",
+    )
+    _write_pom(
+        child.parent / "child-1.0.pom",
+        "com.example",
+        "child",
+        "1.0",
+        "<dependency><groupId>com.example</groupId>"
+        "<artifactId>parent</artifactId><version>1.0</version>"
+        "</dependency>",
+    )
+    kmp = (
+        cache
+        / "com.example"
+        / "multi-jvm"
+        / "1.0"
+        / "hash"
+        / "multi-jvm-1.0.jar"
+    )
+    kmp.parent.mkdir(parents=True, exist_ok=True)
+    kmp.write_bytes(b"not a real jar")
+    sdk = tmp_path / "sdk"
+    android_jar = sdk / "platforms" / "android-35" / "android.jar"
+    android_jar.parent.mkdir(parents=True)
+    android_jar.write_bytes(b"not a real jar")
+
+    result = resolve_external_dependencies(
+        root,
+        [root / "app"],
+        maven_repo=tmp_path / "empty-m2",
+        gradle_cache=cache,
+        android_sdk=sdk,
+    )
+
+    assert android_jar in result.paths
+    assert parent_jar in result.paths
+    assert child_jar in result.paths
+    assert kmp in result.paths
+    # optional и test-зависимости не должны попадать в classpath.
+    assert not [item for item in result.paths if "optional" in str(item)]
+    assert not [item for item in result.paths if "testonly" in str(item)]
+    # Цикл parent -> child -> parent не должен давать предупреждений.
+    assert not [
+        item
+        for item in result.diagnostics
+        if "parent" in str(item.get("message"))
+        or "child" in str(item.get("message"))
+    ]

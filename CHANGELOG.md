@@ -16,6 +16,9 @@
 - Java/Android: `android.jar` подключается из `ANDROID_HOME` / SDK, а
   `classes.jar` — из Gradle-кэша AAR; вложенные build-файлы модулей
   учитываются при сборке classpath.
+- Gradle-зависимости разворачиваются транзитивно по POM из локального кэша:
+  compile/runtime, без test/provided/optional, с защитой от циклов и
+  поддержкой KMP-варианта `-jvm`.
 - Diagnostics сохраняются в `index_meta` сообщениями и видны в `status`.
 
 ### Changed
