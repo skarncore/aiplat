@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -153,6 +153,7 @@ CREATE TABLE IF NOT EXISTS code_files (
     module     TEXT,
     hash       TEXT NOT NULL,
     size       INTEGER,
+    mtime      REAL,
     indexed_at TEXT NOT NULL,
     PRIMARY KEY (project_id, path)
 );
@@ -305,6 +306,7 @@ class Database:
 
     def _migrate(self) -> None:
         self._conn.executescript(SCHEMA)
+        self._ensure_code_file_mtime()
         row = self._conn.execute(
             "SELECT value FROM schema_meta WHERE key = 'schema_version'"
         ).fetchone()
@@ -318,6 +320,15 @@ class Database:
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (str(SCHEMA_VERSION),),
         )
+
+    def _ensure_code_file_mtime(self) -> None:
+        """Добавляет mtime в старые БД: без него нельзя пропускать хэширование."""
+        columns = {
+            row["name"]
+            for row in self._conn.execute("PRAGMA table_info(code_files)")
+        }
+        if "mtime" not in columns:
+            self._conn.execute("ALTER TABLE code_files ADD COLUMN mtime REAL")
 
     def _ensure_fts(self, old_version: int) -> None:
         """Создаёт FTS5-таблицу и триггеры; trigram с фоллбэком на unicode61."""

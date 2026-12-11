@@ -181,17 +181,34 @@ class CodeIndexRepository:
         payload: IndexPayload,
         timestamp: str,
     ) -> None:
+        root_row = cur.execute(
+            "SELECT root_path FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        root = Path(root_row["root_path"]) if root_row is not None else None
         for file in payload.files:
+            relative = file.get("path")
+            mtime: float | None = None
+            size = file.get("size")
+            if relative and root is not None:
+                try:
+                    stat = (root / str(relative)).stat()
+                except OSError:
+                    stat = None
+                if stat is not None:
+                    mtime = stat.st_mtime
+                    if size is None:
+                        size = stat.st_size
             cur.execute(
-                "INSERT INTO code_files(project_id, path, language, module, hash, size, indexed_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO code_files(project_id, path, language, module, hash, size, mtime, indexed_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     project_id,
-                    file.get("path"),
+                    relative,
                     file.get("language") or payload.language,
                     file.get("module"),
                     file.get("hash") or "",
-                    file.get("size"),
+                    size,
+                    mtime,
                     timestamp,
                 ),
             )
@@ -361,7 +378,8 @@ class CodeIndexRepository:
     def changed_files(self, project_id: str, *, include_new: bool = True) -> dict[str, list[str]]:
         """Сравнивает индекс с диском: изменённые, удалённые и новые файлы."""
         rows = self.db.conn.execute(
-            "SELECT path, hash FROM code_files WHERE project_id = ?", (project_id,)
+            "SELECT path, hash, size, mtime FROM code_files WHERE project_id = ?",
+            (project_id,),
         ).fetchall()
         stored = {row["path"]: row["hash"] for row in rows}
 
@@ -374,13 +392,50 @@ class CodeIndexRepository:
 
         changed: list[str] = []
         deleted: list[str] = []
-        for path, digest in stored.items():
+        refreshed: list[tuple[float, int, str, str]] = []
+        for row in rows:
+            path = row["path"]
+            digest = row["hash"]
             absolute = root / path
+            try:
+                stat = absolute.stat()
+            except OSError:
+                deleted.append(path)
+                continue
             if not absolute.is_file():
                 deleted.append(path)
                 continue
-            if _hash_file(absolute) != digest:
+
+            # Быстрый путь: размер и mtime не менялись — файл не читаем.
+            # mtime NULL (старые БД) и любое расхождение требуют хэширования.
+            same_stat = (
+                row["mtime"] is not None
+                and row["size"] is not None
+                and stat.st_size == row["size"]
+                and abs(stat.st_mtime - row["mtime"]) < 1e-6
+            )
+            if same_stat:
+                continue
+
+            try:
+                current = _hash_file(absolute)
+            except OSError:
+                deleted.append(path)
+                continue
+            if current != digest:
                 changed.append(path)
+            else:
+                # Содержимое то же, но stat изменился (touch, копирование):
+                # обновляем метаданные, чтобы следующий вызов не хэшировал.
+                refreshed.append((stat.st_mtime, stat.st_size, project_id, path))
+
+        if refreshed:
+            with self.db.transaction() as cur:
+                cur.executemany(
+                    "UPDATE code_files SET mtime = ?, size = ? "
+                    "WHERE project_id = ? AND path = ?",
+                    refreshed,
+                )
 
         added: list[str] = []
         if include_new:
