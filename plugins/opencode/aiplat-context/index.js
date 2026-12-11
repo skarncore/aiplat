@@ -108,6 +108,7 @@ export default Plugin.define({
           env,
           timeout,
           maxBuffer: 8 * 1024 * 1024,
+          windowsHide: true,
         }
       )
       return stdout
@@ -351,7 +352,9 @@ export default Plugin.define({
       }
 
       if (name.includes("aiplat")) {
-        await putBrief(sessionID, true)
+        // Не запускаем CLI на каждый вызов: помечаем карточку устаревшей.
+        // Она пересоберётся на следующем промпте через prompt-hook.
+        cache.delete(sessionID)
       }
     })
 
