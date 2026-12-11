@@ -105,7 +105,7 @@ pip install -e ".[dev,mcp]"
 # optional: TypeScript/JavaScript adapter
 (cd ts && npm install)
 
-pytest -q                      # 228 tests
+pytest -q                      # 236 tests
 aiplat demo                    # demo task: plan → steps → checkpoints → events
 ```
 

@@ -101,7 +101,7 @@ pip install -e ".[dev,mcp]"
 # опционально: TypeScript/JavaScript-адаптер
 (cd ts && npm install)
 
-pytest -q                      # 228 тестов
+pytest -q                      # 236 тестов
 aiplat demo                    # демо-задача: план → шаги → чекпоинты → события
 ```
 
