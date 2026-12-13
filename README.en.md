@@ -27,6 +27,7 @@ from disk by `file:line`; `aiplat` provides structure and history.
 - **Code graph** — symbols, callers, callees, traces, dependencies.
 - **React relations** — `renders` (component → component) and `hook`
   (component → project `use*`) in the graph.
+- **FastAPI/Flask** — `route` from a handler to its declared path.
 - **Durable memory** — decisions with provenance, confidence, and staleness.
 - **Tasks** — goals, plans, steps, acceptance, append-only results.
 - **Context pack** — a bounded, deterministic working set for handoff.

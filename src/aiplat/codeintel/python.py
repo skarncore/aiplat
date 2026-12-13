@@ -65,6 +65,9 @@ _EXTERNAL_BUILTINS = frozenset(
     if not name.startswith("_") and name not in _DYNAMIC_BUILTINS
 )
 
+_ROUTE_METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
+_ROUTE_FACTORIES = {"FastAPI", "APIRouter", "Flask", "Blueprint"}
+
 
 @dataclass
 class _Sym:
@@ -221,6 +224,7 @@ class PythonAdapter:
         relations: list[CodeRelation] = []
         symbols_by_file: dict[str, list[_Sym]] = {}
         aliases_by_file: dict[str, dict[str, str]] = {}
+        routers_by_file: dict[str, set[str]] = {}
         for symbol in symbols:
             symbols_by_file.setdefault(symbol.file_path, []).append(symbol)
 
@@ -240,6 +244,7 @@ class PythonAdapter:
         for relative, module, _group, tree in parsed:
             aliases, file_relations = _imports(tree, module, relative)
             aliases_by_file[relative] = aliases
+            routers_by_file[relative] = _router_names(tree, aliases)
             relations.extend(file_relations)
             module_symbol = by_id[module]
 
@@ -282,6 +287,10 @@ class PythonAdapter:
                         file_path=relative,
                         calls=calls,
                     )
+
+        for symbol in symbols:
+            routers = routers_by_file.get(symbol.file_path, set())
+            relations.extend(_route_relations(symbol, routers))
 
         for symbol in symbols:
             node = symbol.node
@@ -849,6 +858,93 @@ def _record(
             column=column,
         )
     )
+
+
+def _callee_tail(func: ast.expr, aliases: dict[str, str]) -> str:
+    if isinstance(func, ast.Name):
+        return aliases.get(func.id, func.id).rsplit(".", 1)[-1]
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return ""
+
+
+def _router_names(tree: ast.Module, aliases: dict[str, str]) -> set[str]:
+    names: set[str] = set()
+    for statement in tree.body:
+        targets: list[ast.expr] = []
+        value: ast.expr | None = None
+        if isinstance(statement, ast.Assign):
+            targets = list(statement.targets)
+            value = statement.value
+        elif isinstance(statement, ast.AnnAssign) and statement.value is not None:
+            targets = [statement.target]
+            value = statement.value
+        if not isinstance(value, ast.Call):
+            continue
+        if _callee_tail(value.func, aliases) not in _ROUTE_FACTORIES:
+            continue
+        for target in targets:
+            if isinstance(target, ast.Name):
+                names.add(target.id)
+    return names
+
+
+def _route_methods(decorator: ast.Call) -> list[str]:
+    for keyword in decorator.keywords:
+        if keyword.arg != "methods" or not isinstance(
+            keyword.value, (ast.List, ast.Tuple, ast.Set)
+        ):
+            continue
+        values = [
+            item.value.upper()
+            for item in keyword.value.elts
+            if isinstance(item, ast.Constant) and isinstance(item.value, str)
+        ]
+        if values:
+            return values
+    return ["GET"]
+
+
+def _route_relations(symbol: _Sym, routers: set[str]) -> list[CodeRelation]:
+    node = symbol.node
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not routers:
+        return []
+    result: list[CodeRelation] = []
+    seen: set[str] = set()
+    for decorator in node.decorator_list:
+        if not isinstance(decorator, ast.Call):
+            continue
+        func = decorator.func
+        if not isinstance(func, ast.Attribute):
+            continue
+        if not isinstance(func.value, ast.Name) or func.value.id not in routers:
+            continue
+        attribute = func.attr.lower()
+        if attribute not in _ROUTE_METHODS and attribute != "route":
+            continue
+        if not decorator.args:
+            continue
+        first = decorator.args[0]
+        if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
+            continue
+        methods = (
+            [attribute.upper()] if attribute != "route" else _route_methods(decorator)
+        )
+        for method in methods:
+            target = f"route:{method} {first.value}"
+            if target in seen:
+                continue
+            seen.add(target)
+            result.append(
+                CodeRelation(
+                    symbol.id,
+                    target,
+                    "route",
+                    symbol.file_path,
+                    getattr(decorator, "lineno", 0) or 0,
+                )
+            )
+    return result
 
 
 def _leftmost_name(node: ast.expr) -> str | None:

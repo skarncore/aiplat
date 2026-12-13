@@ -333,22 +333,37 @@ class CodeIntel:
             f"LEFT JOIN code_symbols s ON s.project_id = r.project_id "
             f"AND s.symbol_id = r.{other} "
             f"WHERE r.project_id = ? AND r.{column} = ? "
-            "AND r.kind IN ('renders', 'hook', 'extends', 'implements') "
+            "AND r.kind IN ('renders', 'hook', 'extends', 'implements', 'route') "
             "ORDER BY r.kind, r.line LIMIT ?",
             (project_id, symbol_id, _clip(limit)),
         ).fetchall()
-        return [
-            {
-                "kind": row["kind"],
-                "id": row[other],
-                "name": row["other_name"],
-                "qualified_name": row["other_qualified"],
-                "file": row["file_path"],
-                "line": row["line"],
-            }
-            for row in rows
-            if row["other_name"] is not None
-        ]
+        result: list[dict[str, Any]] = []
+        for row in rows:
+            if row["kind"] == "route":
+                target = str(row[other])
+                result.append(
+                    {
+                        "kind": "route",
+                        "id": target,
+                        "route": target.removeprefix("route:"),
+                        "file": row["file_path"],
+                        "line": row["line"],
+                    }
+                )
+                continue
+            if row["other_name"] is None:
+                continue
+            result.append(
+                {
+                    "kind": row["kind"],
+                    "id": row[other],
+                    "name": row["other_name"],
+                    "qualified_name": row["other_qualified"],
+                    "file": row["file_path"],
+                    "line": row["line"],
+                }
+            )
+        return result
 
     def dependencies(
         self,

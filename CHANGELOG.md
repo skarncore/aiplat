@@ -25,6 +25,8 @@
 - TypeScript/React: связи `renders` (JSX-компонент → компонент) и `hook`
   (компонент → проектный `use*`), дедуплицированные по паре. Видны в
   `code_symbol_context` как `relations_out`/`relations_in`.
+- Python: связь `route` от handler к объявленному пути для
+  `FastAPI`/`APIRouter`/`Flask`/`Blueprint`; динамические пути пропускаются.
 
 ### Changed
 
