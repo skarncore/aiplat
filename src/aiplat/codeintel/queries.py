@@ -14,10 +14,35 @@ from ..storage import Database
 from .store import CodeIndexRepository
 
 MAX_LIMIT = 200
+_SCOPES = ("prod", "test", "docs")
 
 
 def _clip(limit: int) -> int:
     return max(1, min(int(limit), MAX_LIMIT))
+
+
+def _check_scope(scope: str | None) -> str | None:
+    if scope in (None, "", "all"):
+        return None
+    if scope not in _SCOPES:
+        raise ValueError("scope должен быть all, prod, test или docs")
+    return scope
+
+
+def _scope_sql(column: str) -> str:
+    """Классификация файла по пути: prod, test или docs."""
+    return (
+        "CASE "
+        f"WHEN {column} LIKE 'docs/%' OR {column} LIKE '%/docs/%' "
+        f"OR {column} LIKE 'doc/%' OR {column} LIKE '%/doc/%' THEN 'docs' "
+        f"WHEN {column} LIKE 'tests/%' OR {column} LIKE '%/tests/%' "
+        f"OR {column} LIKE 'test/%' OR {column} LIKE '%/test/%' "
+        f"OR {column} LIKE '__tests__/%' OR {column} LIKE '%/__tests__/%' "
+        f"OR {column} LIKE '%test_%' OR {column} LIKE '%_test.%' "
+        f"OR {column} LIKE '%.test.%' OR {column} LIKE '%.spec.%' "
+        f"OR {column} LIKE '%spec/%' THEN 'test' "
+        "ELSE 'prod' END"
+    )
 
 
 def _row_symbol(row: Any) -> dict[str, Any]:
@@ -162,7 +187,21 @@ class CodeIntel:
         return [_row_symbol(row) for row in rows]
 
     # ── вызовы ──────────────────────────────────────────────────────────
-    def callers(self, project_id: str, symbol_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+    def callers(
+        self,
+        project_id: str,
+        symbol_id: str,
+        *,
+        limit: int = 50,
+        scope: str | None = None,
+    ) -> list[dict[str, Any]]:
+        scope = _check_scope(scope)
+        scope_clause = ""
+        params: list[Any] = [project_id, symbol_id]
+        if scope:
+            scope_clause = f" AND ({_scope_sql('c.file_path')}) = ?"
+            params.append(scope)
+        params.append(_clip(limit))
         rows = self.db.conn.execute(
             """
             SELECT c.caller_id, c.callee_id, c.resolution, c.dispatch, c.file_path, c.line,
@@ -171,14 +210,31 @@ class CodeIntel:
             LEFT JOIN code_symbols s
                    ON s.project_id = c.project_id AND s.symbol_id = c.caller_id
             WHERE c.project_id = ? AND c.callee_id = ?
+            """
+            + scope_clause
+            + """
             ORDER BY c.file_path, c.line
             LIMIT ?
             """,
-            (project_id, symbol_id, _clip(limit)),
+            params,
         ).fetchall()
         return [_row_caller(row) for row in rows]
 
-    def callees(self, project_id: str, symbol_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+    def callees(
+        self,
+        project_id: str,
+        symbol_id: str,
+        *,
+        limit: int = 50,
+        scope: str | None = None,
+    ) -> list[dict[str, Any]]:
+        scope = _check_scope(scope)
+        scope_clause = ""
+        params: list[Any] = [project_id, symbol_id]
+        if scope:
+            scope_clause = f" AND ({_scope_sql('c.file_path')}) = ?"
+            params.append(scope)
+        params.append(_clip(limit))
         rows = self.db.conn.execute(
             """
             SELECT c.caller_id, c.callee_id, c.callee_hint, c.resolution, c.dispatch,
@@ -188,38 +244,82 @@ class CodeIntel:
             LEFT JOIN code_symbols s
                    ON s.project_id = c.project_id AND s.symbol_id = c.callee_id
             WHERE c.project_id = ? AND c.caller_id = ?
+            """
+            + scope_clause
+            + """
             ORDER BY c.line
             LIMIT ?
             """,
-            (project_id, symbol_id, _clip(limit)),
+            params,
         ).fetchall()
         return [_row_callee(row) for row in rows]
 
-    def outgoing_summary(self, project_id: str, symbol_id: str) -> dict[str, int]:
+    def outgoing_summary(
+        self, project_id: str, symbol_id: str, *, scope: str | None = None
+    ) -> dict[str, int]:
         """Сколько исходящих вызовов символа разрешено, не разрешено и внешнее."""
+        scope = _check_scope(scope)
+        scope_clause = ""
+        params: list[Any] = [project_id, symbol_id]
+        if scope:
+            scope_clause = f" AND ({_scope_sql('file_path')}) = ?"
+            params.append(scope)
         rows = self.db.conn.execute(
             "SELECT resolution, COUNT(*) AS count FROM code_calls "
-            "WHERE project_id = ? AND caller_id = ? GROUP BY resolution",
-            (project_id, symbol_id),
+            "WHERE project_id = ? AND caller_id = ?" + scope_clause + " GROUP BY resolution",
+            params,
         ).fetchall()
         summary = {"exact": 0, "unresolved": 0, "external": 0}
         for row in rows:
             summary[row["resolution"]] = int(row["count"])
         return summary
 
-    def incoming_count(self, project_id: str, symbol_id: str) -> int:
+    def scope_counts(
+        self, project_id: str, symbol_id: str, direction: str = "in"
+    ) -> dict[str, int]:
+        """Счётчики вызовов по scope: prod, test, docs."""
+        if direction not in {"in", "out"}:
+            raise ValueError("direction должен быть 'in' или 'out'")
+        column = "callee_id" if direction == "in" else "caller_id"
+        rows = self.db.conn.execute(
+            f"SELECT {_scope_sql('file_path')} AS scope, COUNT(*) AS count "
+            f"FROM code_calls WHERE project_id = ? AND {column} = ? GROUP BY scope",
+            (project_id, symbol_id),
+        ).fetchall()
+        counts = {"prod": 0, "test": 0, "docs": 0}
+        for row in rows:
+            counts[str(row["scope"])] = int(row["count"])
+        return counts
+
+    def incoming_count(
+        self, project_id: str, symbol_id: str, *, scope: str | None = None
+    ) -> int:
+        scope = _check_scope(scope)
+        scope_clause = ""
+        params: list[Any] = [project_id, symbol_id]
+        if scope:
+            scope_clause = f" AND ({_scope_sql('file_path')}) = ?"
+            params.append(scope)
         row = self.db.conn.execute(
             "SELECT COUNT(*) AS count FROM code_calls "
-            "WHERE project_id = ? AND callee_id = ?",
-            (project_id, symbol_id),
+            "WHERE project_id = ? AND callee_id = ?" + scope_clause,
+            params,
         ).fetchone()
         return int(row["count"])
 
-    def outgoing_count(self, project_id: str, symbol_id: str) -> int:
+    def outgoing_count(
+        self, project_id: str, symbol_id: str, *, scope: str | None = None
+    ) -> int:
+        scope = _check_scope(scope)
+        scope_clause = ""
+        params: list[Any] = [project_id, symbol_id]
+        if scope:
+            scope_clause = f" AND ({_scope_sql('file_path')}) = ?"
+            params.append(scope)
         row = self.db.conn.execute(
             "SELECT COUNT(*) AS count FROM code_calls "
-            "WHERE project_id = ? AND caller_id = ?",
-            (project_id, symbol_id),
+            "WHERE project_id = ? AND caller_id = ?" + scope_clause,
+            params,
         ).fetchone()
         return int(row["count"])
 

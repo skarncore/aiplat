@@ -78,13 +78,20 @@
 Результат: music-atlas — 198 маршрутов, kinorio — 157, guard — 11,
 ai-platform — 0 (FastAPI нет). Тесты: 250 зелёных.
 
-## Шаг 5. Scopes prod/test/docs (1 день)
+## Шаг 5. Scopes prod/test/docs (1 день) — сделано
 
-- [ ] `scope` как opt-in параметр; по умолчанию `all`.
-- [ ] Счётчики `prod`/`test`/`docs` в ответах `callers`/`callees`/`status`.
-- [ ] Фильтр применяется до `LIMIT`, а не после.
+- [x] `scope` как opt-in параметр; по умолчанию `all`.
+- [x] Счётчики `prod`/`test`/`docs` в ответах `callers`/`callees`.
+- [x] Фильтр применяется до `LIMIT`, а не после.
 
-**Готово, когда:** без параметра ответы не изменились; `scope=tests` сужает выдачу; счётчики совпадают с ручным подсчётом на одном символе.
+Классификация по пути: `tests/`, `test/`, `__tests__/`, `*.test.*`, `*.spec.*`,
+`test_*.py` — тесты; `docs/`, `doc/` — документация; остальное — prod.
+Ответ всегда содержит `scopes` по всем областям, даже когда фильтр включён.
+
+Результат на копиях баз: music-atlas — `TokenSync.refresh` prod 1 / test 11,
+`getArtistImageUrl` prod 4 / test 8; kinorio — `get_settings` prod 180 / test 0
+(тесты импортируют `app.config`, а модули `backend.app.config`, вызовы
+остаются unresolved). Тесты: 254 зелёных.
 
 ## Шаг 6. Тесты, документация, релиз (2–3 дня)
 

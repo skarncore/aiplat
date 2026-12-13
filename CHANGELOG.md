@@ -27,6 +27,8 @@
   `code_symbol_context` как `relations_out`/`relations_in`.
 - Python: связь `route` от handler к объявленному пути для
   `FastAPI`/`APIRouter`/`Flask`/`Blueprint`; динамические пути пропускаются.
+- `code_callers`/`code_callees`: opt-in `scope` (`all`/`prod`/`test`/`docs`)
+  и счётчики `scopes` по всем областям; по умолчанию `all`.
 
 ### Changed
 

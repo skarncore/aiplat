@@ -101,8 +101,8 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
 | `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
-| `code_callers` | `symbol_id?`, `symbol?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра и `unresolved_references` |
-| `code_callees` | `symbol_id?`, `symbol?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external` |
+| `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра, `unresolved_references` и счётчики `scopes` |
+| `code_callees` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external`, `scopes` |
 | `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
 | `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `route`, `extends`, `implements`) |
@@ -185,6 +185,12 @@ exact / (calls − external)`: он показывает точность по �
 модуле через `FastAPI`, `APIRouter`, `Flask` или `Blueprint`; динамические
 пути и чужие декораторы пропускаются. Префикс роутера не подставляется —
 хранится объявленный путь, поэтому `@router.get("")` даёт пустой путь.
+
+`scope` у `code_callers`/`code_callees` — opt-in фильтр: `all` (по умолчанию),
+`prod`, `test`, `docs`. Область определяется по пути: `tests/`, `__tests__/`,
+`*.test.*`, `*.spec.*` — тесты; `docs/` — документация; остальное — prod.
+Ответ всегда содержит `scopes` — счётчики по всем областям, даже когда включён
+фильтр. Так фильтр не может скрыть вызовы: видно «prod: 1, test: 11».
 
 
 `language` у `code_reindex`: `auto` (по умолчанию) пересматривает язык, а не

@@ -381,11 +381,12 @@ def code_callers(
     project: str = "",
     limit: int = 20,
     symbol: str = "",
+    scope: str = "",
 ) -> dict[str, Any]:
-    """Кто вызывает: symbol_id, имя или file:line; unresolved_references — ссылки по имени."""
+    """Кто вызывает: symbol_id/имя/file:line; scope; unresolved_references."""
     return _call(
         project,
-        lambda service: _callers(service, symbol_id, limit, symbol),
+        lambda service: _callers(service, symbol_id, limit, symbol, scope),
     )
 
 
@@ -395,11 +396,12 @@ def code_callees(
     project: str = "",
     limit: int = 20,
     symbol: str = "",
+    scope: str = "",
 ) -> dict[str, Any]:
-    """Кого вызывает: symbol_id, имя или file:line; summary: exact/unresolved/external."""
+    """Кого вызывает: symbol_id/имя/file:line; scope; summary."""
     return _call(
         project,
-        lambda service: _callees(service, symbol_id, limit, symbol),
+        lambda service: _callees(service, symbol_id, limit, symbol, scope),
     )
 
 
@@ -764,9 +766,23 @@ def _resolve_ref(service: Service, symbol_id: str, symbol: str) -> dict[str, Any
     return resolved
 
 
+def _scope_value(scope: str) -> str | None:
+    value = (scope or "").strip().lower()
+    if value in ("", "all"):
+        return None
+    if value not in ("prod", "test", "docs"):
+        raise ValueError("scope должен быть all, prod, test или docs")
+    return value
+
+
 def _callers(
-    service: Service, symbol_id: str, limit: int, symbol: str = ""
+    service: Service,
+    symbol_id: str,
+    limit: int,
+    symbol: str = "",
+    scope: str = "",
 ) -> dict[str, Any]:
+    scope_value = _scope_value(scope)
     resolved = _resolve_ref(service, symbol_id, symbol)
     if "symbol" not in resolved:
         return {
@@ -779,13 +795,20 @@ def _callers(
             "candidates": resolved.get("candidates", []),
             "unresolved_references": 0,
             "unresolved_samples": [],
+            "scope": scope_value or "all",
+            "scopes": {"prod": 0, "test": 0, "docs": 0},
         }
     target = resolved["symbol"]["id"]
     callers = service.intel.callers(
-        service.project.id, target, limit=min(max(limit, 1), MAX_LIMIT)
+        service.project.id,
+        target,
+        limit=min(max(limit, 1), MAX_LIMIT),
+        scope=scope_value,
     )
     references = service.intel.unresolved_references(service.project.id, target)
-    total = service.intel.incoming_count(service.project.id, target)
+    total = service.intel.incoming_count(
+        service.project.id, target, scope=scope_value
+    )
     return {
         "symbol": target,
         "match": resolved["match"],
@@ -795,12 +818,19 @@ def _callers(
         "callers": callers,
         "unresolved_references": references["count"],
         "unresolved_samples": references["samples"],
+        "scope": scope_value or "all",
+        "scopes": service.intel.scope_counts(service.project.id, target, "in"),
     }
 
 
 def _callees(
-    service: Service, symbol_id: str, limit: int, symbol: str = ""
+    service: Service,
+    symbol_id: str,
+    limit: int,
+    symbol: str = "",
+    scope: str = "",
 ) -> dict[str, Any]:
+    scope_value = _scope_value(scope)
     resolved = _resolve_ref(service, symbol_id, symbol)
     if "symbol" not in resolved:
         return {
@@ -812,12 +842,19 @@ def _callees(
             "callees": [],
             "candidates": resolved.get("candidates", []),
             "summary": {"exact": 0, "unresolved": 0, "external": 0},
+            "scope": scope_value or "all",
+            "scopes": {"prod": 0, "test": 0, "docs": 0},
         }
     target = resolved["symbol"]["id"]
     callees = service.intel.callees(
-        service.project.id, target, limit=min(max(limit, 1), MAX_LIMIT)
+        service.project.id,
+        target,
+        limit=min(max(limit, 1), MAX_LIMIT),
+        scope=scope_value,
     )
-    total = service.intel.outgoing_count(service.project.id, target)
+    total = service.intel.outgoing_count(
+        service.project.id, target, scope=scope_value
+    )
     return {
         "symbol": target,
         "match": resolved["match"],
@@ -825,7 +862,11 @@ def _callees(
         "total": total,
         "truncated": total > len(callees),
         "callees": callees,
-        "summary": service.intel.outgoing_summary(service.project.id, target),
+        "summary": service.intel.outgoing_summary(
+            service.project.id, target, scope=scope_value
+        ),
+        "scope": scope_value or "all",
+        "scopes": service.intel.scope_counts(service.project.id, target, "out"),
     }
 
 
