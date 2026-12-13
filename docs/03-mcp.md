@@ -101,9 +101,9 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
 | `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
-| `code_callers` | `symbol_id`, `project?`, `limit?` | кто вызывает; только `exact`-рёбра и `unresolved_references` по имени |
-| `code_callees` | `symbol_id`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external` |
-| `code_trace` | `symbol_id`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
+| `code_callers` | `symbol_id?`, `symbol?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра и `unresolved_references` |
+| `code_callees` | `symbol_id?`, `symbol?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external` |
+| `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
 | `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы и знания |
 | `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, `resolution_rate` и `internal_resolution_rate`; по умолчанию classpath и списки изменений краткие |
@@ -164,6 +164,13 @@ exact / (calls − external)`: он показывает точность по �
 `summary` с числом `exact`/`unresolved`/`external`. Для TypeScript внешность
 определяется по объявлениям в `node_modules` и lib-файлах, поэтому требует
 установленных зависимостей; без них вызовы остаются `unresolved`.
+
+`symbol` в `code_callers`/`code_callees`/`code_trace` принимает `symbol_id`,
+имя (`TrackCard`, `track card`, `track_card`) или `file:line`. При нескольких
+совпадениях возвращаются `candidates` (до 5), рёбер нет: выбор остаётся за
+агентом. `code_find_symbol` при отсутствии точного совпадения разбивает запрос
+на токены (camelCase, snake_case) и ищет по имени, `qualified_name` и
+сигнатуре.
 
 
 `language` у `code_reindex`: `auto` (по умолчанию) пересматривает язык, а не

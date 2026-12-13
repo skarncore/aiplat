@@ -50,10 +50,11 @@ server = MCPServer(
     name="aiplat",
     version="0.1.0",
     instructions=(
-        "Локальный анализ кода и память проекта. Сначала найди символ "
-        "(code_find_symbol), затем раскрывай связи (code_callers, code_callees, "
-        "code_trace) или бери готовый срез (code_symbol_context): символ, вызовы "
-        "и привязанные знания. Ответы ограничены по размеру. Связи с "
+        "Локальный анализ кода и память проекта. Символ можно передать в "
+        "code_callers/code_callees/code_trace по id, имени или file:line. "
+        "Поиск — code_find_symbol (camelCase и snake_case), срез — "
+        "code_symbol_context: символ, вызовы и знания. Ответы ограничены по "
+        "размеру. Связи с "
         "resolution=external/unresolved или dispatch=interface не доказывают рантайм-вызов: "
         "не выдавай их за факт. Перед запросами проверяй code_index_status; при "
         "stale=true вызови code_reindex."
@@ -375,40 +376,47 @@ def code_definition(file: str, line: int, project: str = "") -> dict[str, Any]:
 
 
 @server.tool()
-def code_callers(symbol_id: str, project: str = "", limit: int = 50) -> dict[str, Any]:
-    """Кто вызывает символ. Только разрешённые рёбра; unresolved_references — ссылки по имени."""
+def code_callers(
+    symbol_id: str = "",
+    project: str = "",
+    limit: int = 20,
+    symbol: str = "",
+) -> dict[str, Any]:
+    """Кто вызывает: symbol_id, имя или file:line; unresolved_references — ссылки по имени."""
     return _call(
         project,
-        lambda service: _callers(service, symbol_id, limit),
+        lambda service: _callers(service, symbol_id, limit, symbol),
     )
 
 
 @server.tool()
-def code_callees(symbol_id: str, project: str = "", limit: int = 50) -> dict[str, Any]:
-    """Кого вызывает символ. summary: exact/unresolved/external (внешний код)."""
+def code_callees(
+    symbol_id: str = "",
+    project: str = "",
+    limit: int = 20,
+    symbol: str = "",
+) -> dict[str, Any]:
+    """Кого вызывает: symbol_id, имя или file:line; summary: exact/unresolved/external."""
     return _call(
         project,
-        lambda service: _callees(service, symbol_id, limit),
+        lambda service: _callees(service, symbol_id, limit, symbol),
     )
 
 
 @server.tool()
 def code_trace(
-    symbol_id: str,
+    symbol_id: str = "",
     project: str = "",
     direction: str = "callees",
     depth: int = 3,
     limit: int = 100,
+    symbol: str = "",
 ) -> dict[str, Any]:
-    """Цепочка вызовов от символа. direction: callees|callers, depth ≤ 10."""
+    """Цепочка вызовов: direction, depth; symbol_id или имя/file:line."""
     return _call(
         project,
-        lambda service: service.intel.trace(
-            service.project.id,
-            symbol_id,
-            direction=direction,
-            depth=min(max(int(depth), 1), MAX_DEPTH),
-            limit=min(max(limit, 1), MAX_LIMIT),
+        lambda service: _trace(
+            service, symbol_id, direction, depth, limit, symbol
         ),
     )
 
@@ -747,30 +755,109 @@ def _definition(service: Service, file: str, line: int) -> dict[str, Any]:
     return {"found": True, "symbol": symbol}
 
 
-def _callers(service: Service, symbol_id: str, limit: int) -> dict[str, Any]:
+def _resolve_ref(service: Service, symbol_id: str, symbol: str) -> dict[str, Any]:
+    reference = (symbol or symbol_id or "").strip()
+    if not reference:
+        raise ValueError("нужен symbol_id или symbol")
+    resolved = service.intel.resolve_reference(service.project.id, reference)
+    resolved["reference"] = reference
+    return resolved
+
+
+def _callers(
+    service: Service, symbol_id: str, limit: int, symbol: str = ""
+) -> dict[str, Any]:
+    resolved = _resolve_ref(service, symbol_id, symbol)
+    if "symbol" not in resolved:
+        return {
+            "symbol": resolved["reference"],
+            "match": resolved["match"],
+            "count": 0,
+            "total": 0,
+            "truncated": False,
+            "callers": [],
+            "candidates": resolved.get("candidates", []),
+            "unresolved_references": 0,
+            "unresolved_samples": [],
+        }
+    target = resolved["symbol"]["id"]
     callers = service.intel.callers(
-        service.project.id, symbol_id, limit=min(max(limit, 1), MAX_LIMIT)
+        service.project.id, target, limit=min(max(limit, 1), MAX_LIMIT)
     )
-    references = service.intel.unresolved_references(service.project.id, symbol_id)
+    references = service.intel.unresolved_references(service.project.id, target)
+    total = service.intel.incoming_count(service.project.id, target)
     return {
-        "symbol": symbol_id,
+        "symbol": target,
+        "match": resolved["match"],
         "count": len(callers),
+        "total": total,
+        "truncated": total > len(callers),
         "callers": callers,
         "unresolved_references": references["count"],
         "unresolved_samples": references["samples"],
     }
 
 
-def _callees(service: Service, symbol_id: str, limit: int) -> dict[str, Any]:
+def _callees(
+    service: Service, symbol_id: str, limit: int, symbol: str = ""
+) -> dict[str, Any]:
+    resolved = _resolve_ref(service, symbol_id, symbol)
+    if "symbol" not in resolved:
+        return {
+            "symbol": resolved["reference"],
+            "match": resolved["match"],
+            "count": 0,
+            "total": 0,
+            "truncated": False,
+            "callees": [],
+            "candidates": resolved.get("candidates", []),
+            "summary": {"exact": 0, "unresolved": 0, "external": 0},
+        }
+    target = resolved["symbol"]["id"]
     callees = service.intel.callees(
-        service.project.id, symbol_id, limit=min(max(limit, 1), MAX_LIMIT)
+        service.project.id, target, limit=min(max(limit, 1), MAX_LIMIT)
     )
+    total = service.intel.outgoing_count(service.project.id, target)
     return {
-        "symbol": symbol_id,
+        "symbol": target,
+        "match": resolved["match"],
         "count": len(callees),
+        "total": total,
+        "truncated": total > len(callees),
         "callees": callees,
-        "summary": service.intel.outgoing_summary(service.project.id, symbol_id),
+        "summary": service.intel.outgoing_summary(service.project.id, target),
     }
+
+
+def _trace(
+    service: Service,
+    symbol_id: str,
+    direction: str,
+    depth: int,
+    limit: int,
+    symbol: str = "",
+) -> dict[str, Any]:
+    resolved = _resolve_ref(service, symbol_id, symbol)
+    if "symbol" not in resolved:
+        return {
+            "symbol": resolved["reference"],
+            "match": resolved["match"],
+            "root": None,
+            "nodes": [],
+            "edges": [],
+            "truncated": False,
+            "candidates": resolved.get("candidates", []),
+        }
+    target = resolved["symbol"]["id"]
+    result = service.intel.trace(
+        service.project.id,
+        target,
+        direction=direction,
+        depth=min(max(int(depth), 1), MAX_DEPTH),
+        limit=min(max(limit, 1), MAX_LIMIT),
+    )
+    result["match"] = resolved["match"]
+    return result
 
 
 def _compact_index(index: dict[str, Any], *, full: bool) -> dict[str, Any]:

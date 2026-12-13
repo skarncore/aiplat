@@ -61,7 +61,80 @@ class CodeIntel:
             + " ORDER BY CASE WHEN name = ? THEN 0 ELSE 1 END, length(qualified_name) LIMIT ?",
             [*params[:-1], name, params[-1]],
         ).fetchall()
+        if rows:
+            return [_row_symbol(row) for row in rows]
+
+        return self._find_symbol_tokens(project_id, name, kind=kind, limit=limit)
+
+    def _find_symbol_tokens(
+        self,
+        project_id: str,
+        query: str,
+        *,
+        kind: str | None,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        """Fallback: «track card» и «track_card» находят ``TrackCard``."""
+        tokens = _search_tokens(query)
+        if not tokens:
+            return []
+        clauses = ["project_id = ?"]
+        params: list[Any] = [project_id]
+        for token in tokens:
+            pattern = f"%{token}%"
+            clauses.append(
+                "(name LIKE ? OR qualified_name LIKE ? OR COALESCE(signature, '') LIKE ?)"
+            )
+            params.extend([pattern, pattern, pattern])
+        if kind:
+            clauses.append("kind = ?")
+            params.append(kind)
+        params.append(limit)
+        rows = self.db.conn.execute(
+            "SELECT * FROM code_symbols WHERE " + " AND ".join(clauses)
+            + " ORDER BY length(qualified_name) LIMIT ?",
+            params,
+        ).fetchall()
         return [_row_symbol(row) for row in rows]
+
+    def resolve_reference(
+        self, project_id: str, reference: str, *, candidate_limit: int = 5
+    ) -> dict[str, Any]:
+        """Найти символ по id, имени или ``file:line``.
+
+        Неоднозначность не разрешается угадыванием: возвращаются кандидаты,
+        чтобы агент выбрал сам.
+        """
+        ref = (reference or "").strip()
+        if not ref:
+            return {"match": "empty", "candidates": []}
+        position = _parse_position(ref)
+        if position is not None:
+            file_path, line = position
+            symbol = self.definition(project_id, file_path, line)
+            if symbol is not None:
+                return {"match": "position", "symbol": symbol}
+            return {"match": "not_found", "candidates": []}
+
+        symbol = self.get_symbol(project_id, ref)
+        if symbol is not None:
+            return {"match": "id", "symbol": symbol}
+
+        found = self.find_symbol(project_id, ref, limit=MAX_LIMIT)
+        qualified = [item for item in found if item["qualified_name"] == ref]
+        if qualified:
+            return {"match": "qualified", "symbol": qualified[0]}
+        exact = [item for item in found if item["name"] == ref]
+        if len(exact) == 1:
+            return {"match": "name", "symbol": exact[0]}
+        if len(exact) > 1:
+            return {"match": "ambiguous", "candidates": exact[:candidate_limit]}
+        if len(found) == 1:
+            return {"match": "partial", "symbol": found[0]}
+        if found:
+            return {"match": "ambiguous", "candidates": found[:candidate_limit]}
+        return {"match": "not_found", "candidates": []}
+
 
     def get_symbol(self, project_id: str, symbol_id: str) -> dict[str, Any] | None:
         row = self.db.conn.execute(
@@ -133,6 +206,22 @@ class CodeIntel:
         for row in rows:
             summary[row["resolution"]] = int(row["count"])
         return summary
+
+    def incoming_count(self, project_id: str, symbol_id: str) -> int:
+        row = self.db.conn.execute(
+            "SELECT COUNT(*) AS count FROM code_calls "
+            "WHERE project_id = ? AND callee_id = ?",
+            (project_id, symbol_id),
+        ).fetchone()
+        return int(row["count"])
+
+    def outgoing_count(self, project_id: str, symbol_id: str) -> int:
+        row = self.db.conn.execute(
+            "SELECT COUNT(*) AS count FROM code_calls "
+            "WHERE project_id = ? AND caller_id = ?",
+            (project_id, symbol_id),
+        ).fetchone()
+        return int(row["count"])
 
     def unresolved_references(
         self, project_id: str, symbol_id: str, *, sample_limit: int = 3
@@ -290,6 +379,29 @@ class CodeIntel:
             "stale": any(changes.values()),
             **changes,
         }
+
+
+def _search_tokens(value: str) -> list[str]:
+    """Разбить запрос на токены: camelCase, snake_case, пробелы и пунктуация."""
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", value)
+    tokens = re.findall(r"[A-Za-z0-9]+", text)
+    result: list[str] = []
+    for token in tokens:
+        token = token.lower()
+        if len(token) < 2 or token in result:
+            continue
+        result.append(token)
+        if len(result) >= 6:
+            break
+    return result
+
+
+def _parse_position(reference: str) -> tuple[str, int] | None:
+    value = reference[5:] if reference.startswith("file:") else reference
+    file_part, separator, line_part = value.rpartition(":")
+    if not separator or not file_part or not line_part.isdigit():
+        return None
+    return file_part, int(line_part)
 
 
 def _row_caller(row: Any) -> dict[str, Any]:

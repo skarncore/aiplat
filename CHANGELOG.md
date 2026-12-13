@@ -16,6 +16,12 @@
   source roots (`backend/app` против `from app.config import ...`).
 - TypeScript/JavaScript: объявления в `node_modules` и lib-файлах
   помечаются `external`; это требует установленных зависимостей.
+- `code_callers`, `code_callees`, `code_trace` принимают `symbol` — id,
+  имя или `file:line`; при неоднозначности возвращаются кандидаты, а не
+  угаданный символ.
+- `code_find_symbol` при отсутствии точного совпадения ищет по токенам:
+  `track card` и `track_card` находят `TrackCard`. Лимит `callers`/`callees`
+  по умолчанию снижен с 50 до 20.
 
 ### Changed
 

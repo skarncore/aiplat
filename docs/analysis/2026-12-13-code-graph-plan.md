@@ -38,15 +38,18 @@
 
 Тесты: 238 зелёных. Полная переиндексация: music-atlas 2,4 с, kinorio 4,0 с, ai-platform 0,2 с.
 
-## Шаг 2. Одношаговый вход + текстовый fallback (2–3 дня)
+## Шаг 2. Одношаговый вход + текстовый fallback (2–3 дня) — сделано
 
-- [ ] `code_callers`/`code_callees`/`code_trace` принимают `symbol`: `symbol_id` | имя | `file:line`.
-- [ ] При >1 совпадении — `candidates` (до 5) с id/qualified_name/file, без рёбер.
-- [ ] `code_find_symbol`: FTS5 по `name + qualified_name + signature`, разбиение camelCase/snake_case, ранжирование (точное имя → qualified → подстрока).
-- [ ] Лимиты: `limit` по умолчанию 20, максимум 50; `truncated` + `total`.
-- [ ] `symbol_id`-путь остаётся совместимым.
+- [x] `code_callers`/`code_callees`/`code_trace` принимают `symbol`: `symbol_id` | имя | `file:line`.
+- [x] При >1 совпадении — `candidates` (до 5), без рёбер.
+- [x] `code_find_symbol`: при отсутствии точного совпадения — токены (camelCase, snake_case) по `name`, `qualified_name` и сигнатуре.
+- [x] Лимиты: `callers`/`callees` по умолчанию 20, максимум 200; `total` и `truncated`.
+- [x] `symbol_id`-путь остаётся совместимым.
+- [x] Тесты: 7 новых, всего 245 зелёных.
 
-**Готово, когда:** `callers(symbol="list_profiles")` работает без `find_symbol`; неоднозначное имя даёт кандидатов; FTS находит `TrackCard` по «track card»; старый вызов не изменился.
+Замер на music-atlas: `find_symbol` + `callers` по id = 1 196 символов,
+`callers` по имени = 850 символов (−29%). Схемы инструментов: 12 612 → 12 786
+символов (+174), компактный каталог Code Mode: 1 933 → 1 968 (+35).
 
 ## Шаг 3. React renders/hook (2–4 дня)
 

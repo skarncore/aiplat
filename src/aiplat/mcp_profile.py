@@ -71,10 +71,11 @@ DEFAULT_PROFILE = "auto"
 # которых нет в списке. Это и меньше путаницы, и меньше токенов.
 PROFILE_INSTRUCTIONS: dict[str, str] = {
     "all": (
-        "Локальный анализ кода и память проекта. Сначала найди символ "
-        "(code_find_symbol), затем раскрывай связи (code_callers, code_callees, "
-        "code_trace) или бери готовый срез (code_symbol_context): символ, вызовы "
-        "и привязанные знания. Ответы ограничены по размеру. Связи с "
+        "Локальный анализ кода и память проекта. Символ можно передать в "
+        "code_callers/code_callees/code_trace по id, имени или file:line. "
+        "Поиск — code_find_symbol (camelCase и snake_case), срез — "
+        "code_symbol_context: символ, вызовы и знания. Ответы ограничены по "
+        "размеру. Связи с "
         "resolution=external/unresolved или dispatch=interface не доказывают рантайм-вызов: "
         "не выдавай их за факт. Перед запросами проверяй code_index_status; при "
         "stale=true вызови code_reindex."
