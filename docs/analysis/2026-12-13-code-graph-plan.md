@@ -1,7 +1,7 @@
 # План: доработка графа кода (уровни 1–2)
 
 Дата: 2026-12-13
-Статус: план, код не начат
+Статус: шаги 1–6 сделаны, релиз 1.3.0 готов к подтверждению
 Связанный документ: `docs/analysis/2026-12-13-code-graph-pilot.md`
 Цель: убрать ложные «нет вызовов», добавить навигацию по React/FastAPI и не ухудшить текущую разработку.
 
@@ -83,6 +83,7 @@ ai-platform — 0 (FastAPI нет). Тесты: 250 зелёных.
 - [x] `scope` как opt-in параметр; по умолчанию `all`.
 - [x] Счётчики `prod`/`test`/`docs` в ответах `callers`/`callees`.
 - [x] Фильтр применяется до `LIMIT`, а не после.
+- [x] `unresolved_references` учитывает `scope`, `unresolved_scopes` — всегда по областям.
 
 Классификация по пути: `tests/`, `test/`, `__tests__/`, `*.test.*`, `*.spec.*`,
 `test_*.py` — тесты; `docs/`, `doc/` — документация; остальное — prod.
@@ -91,15 +92,34 @@ ai-platform — 0 (FastAPI нет). Тесты: 250 зелёных.
 Результат на копиях баз: music-atlas — `TokenSync.refresh` prod 1 / test 11,
 `getArtistImageUrl` prod 4 / test 8; kinorio — `get_settings` prod 180 / test 0
 (тесты импортируют `app.config`, а модули `backend.app.config`, вызовы
-остаются unresolved). Тесты: 254 зелёных.
+остаются unresolved) и `unresolved_scopes` test 31. Тесты: 255 зелёных.
 
-## Шаг 6. Тесты, документация, релиз (2–3 дня)
+## Шаг 6. Тесты, документация, релиз (2–3 дня) — сделано
 
-- [ ] Тесты: 236 существующих + новые на каждый шаг.
-- [ ] Офлайн-проверка: 10 известных вопросов к 4 проектам, сверка с `grep`/`read`.
-- [ ] `docs/03-mcp.md`: когда граф, когда grep; семантика `external`, scopes, лимитов.
-- [ ] `CHANGELOG.md`, версия 1.3.0 — по подтверждению.
+- [x] Тесты: 236 существующих + новые на каждый шаг; всего 255.
+- [x] Офлайн-проверка: 10 вопросов к 4 проектам, сверка с `grep`/`read`.
+- [x] `docs/03-mcp.md`: когда граф, когда grep; семантика `external`, scopes, лимитов.
+- [x] `CHANGELOG.md`, версия 1.3.0; публикация — по подтверждению.
 - [ ] После обновления — `code_reindex` на kinorio, music-atlas, ai-platform, guard.
+
+### Офлайн-проверка 10/10
+
+| # | Проект | Вопрос | Ответ графа | Проверка |
+|---:|---|---|---|---|
+| 1 | music-atlas | кто вызывает `TokenSync.refresh` | 12 exact: prod 1, test 11 | `grep` — 1 вызов в `client.ts`, 11 в `token-sync.test.ts` |
+| 2 | music-atlas | где рендерится `Sidebar` | `renders` из `App`, `App.tsx:127` | `read` — `<Sidebar ... />` там же |
+| 3 | music-atlas | маршрут `create_request` | `POST /acquisition/requests` | `read` — декоратор, `router.py:79` |
+| 4 | kinorio | кто вызывает `get_settings` | 180 exact (prod 180, test 0), test unresolved 31 | `grep` — 179 строк prod (одна с двумя вызовами), 31 вызов в тестах через `app.config` |
+| 5 | kinorio | где рендерится `HomePage` | `renders` из `App`, `App.tsx:78` | `read` — `<HomePage />` |
+| 6 | kinorio | маршрут `list_downloads` | `GET ` (объявлен пустым) | `read` — `@router.get("")`, `downloads.py:21` |
+| 7 | ai-platform | кто вызывает `build_pack` | 1 exact: `cli.cmd_context_pack` | `read` — `cli.py:493` |
+| 8 | ai-platform | найти «reindex project» | `reindex_project` по токенам | `grep` — определение в `reindex.py` |
+| 9 | guard | маршрут `poll_commands` | `GET /v1/devices/{device_id}/commands` | `read` — `main.py:340` |
+| 10 | kinorio | что вызывает `catalog` | 3: `HTTPException` external, `CatalogPage` и `service.page` exact | `read` — строки 23–24 |
+
+Итог: 9 подтвердились полностью, 1 — частично (п. 4): `scope` считает только
+разрешённые рёбра, но `unresolved_scopes` показывает 31 неразрешённый вызов в
+тестах, поэтому ложного «тесты не вызывают» нет. Ложных пустых ответов — 0.
 
 ## Риски и защита
 
@@ -118,8 +138,8 @@ LSP/type inference, полные стабы, интерпроцедурный а
 
 ## Чек-лист релиза
 
-- [ ] Все шаги закрыты, тесты зелёные.
-- [ ] Офлайн-проверка 10/10 без ложных «нет вызовов».
-- [ ] Документация и CHANGELOG обновлены.
+- [x] Все шаги закрыты, тесты зелёные (255).
+- [x] Офлайн-проверка 10/10 без ложных «нет вызовов».
+- [x] Документация и CHANGELOG обновлены.
 - [ ] Реиндекс 4 проектов выполнен.
 - [ ] Push/тег/Release/PyPI — только после подтверждения.

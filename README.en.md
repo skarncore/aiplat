@@ -28,6 +28,8 @@ from disk by `file:line`; `aiplat` provides structure and history.
 - **React relations** — `renders` (component → component) and `hook`
   (component → project `use*`) in the graph.
 - **FastAPI/Flask** — `route` from a handler to its declared path.
+- **Call scopes** — `scope=prod|test|docs` on `callers`/`callees`; counters
+  for every scope and unresolved references stay in the response.
 - **Durable memory** — decisions with provenance, confidence, and staleness.
 - **Tasks** — goals, plans, steps, acceptance, append-only results.
 - **Context pack** — a bounded, deterministic working set for handoff.

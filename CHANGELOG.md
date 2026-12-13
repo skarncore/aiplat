@@ -3,7 +3,7 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-13
 
 ### Added
 
@@ -29,6 +29,9 @@
   `FastAPI`/`APIRouter`/`Flask`/`Blueprint`; динамические пути пропускаются.
 - `code_callers`/`code_callees`: opt-in `scope` (`all`/`prod`/`test`/`docs`)
   и счётчики `scopes` по всем областям; по умолчанию `all`.
+  `unresolved_references` учитывает `scope`, `unresolved_scopes` показывает
+  неразрешённые ссылки по областям — `scope=test` не даёт ложного
+  «тесты не вызывают».
 
 ### Changed
 
