@@ -291,6 +291,24 @@ function targetId(expression) {
   return null
 }
 
+function isProjectFile(fileName) {
+  const filePath = path.resolve(fileName)
+  if (filePath !== root && !filePath.startsWith(root + path.sep)) return false
+  const parts = path.relative(root, filePath).split(path.sep)
+  return !parts.includes("node_modules")
+}
+
+function isExternalSymbol(symbol) {
+  if (!symbol) return false
+  const declarations = symbol.declarations || []
+  if (declarations.length === 0) return false
+  return declarations.every((declaration) => {
+    const file = declaration.getSourceFile ? declaration.getSourceFile() : null
+    if (!file) return false
+    return !isProjectFile(file.fileName)
+  })
+}
+
 function addImportRelation(sourceFile, specifier, line, emit = true) {
   if (!specifier || !emit) return
   const resolved = ts.resolveModuleName(
@@ -445,11 +463,16 @@ function walk(sourceFile, node, context) {
     }
     const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile))
     if (current.emit !== false) {
+      const resolution = callee
+        ? "exact"
+        : isExternalSymbol(symbol)
+          ? "external"
+          : "unresolved"
       payload.calls.push({
         caller_id: current.callerId,
         callee_id: callee,
         callee_hint: callee ? null : hint,
-        resolution: callee ? "exact" : "unresolved",
+        resolution,
         dispatch,
         file_path: relative(sourceFile.fileName),
         line: position.line + 1,

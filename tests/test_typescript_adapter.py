@@ -49,6 +49,33 @@ def test_typescript_adapter_indexes_symbols_and_calls(tmp_path):
     assert ("file:src/app.ts", "file:src/service.ts", "import") in relations
 
 
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_typescript_external_calls_are_classified(tmp_path):
+    root = tmp_path / "ts-ext"
+    (root / "src").mkdir(parents=True)
+    (root / "tsconfig.json").write_text(
+        '{"compilerOptions": {"strict": true}}', encoding="utf-8"
+    )
+    (root / "src" / "app.ts").write_text(
+        "function local(): number { return 1 }\n"
+        "export function run(): string {\n"
+        "  local()\n"
+        "  return JSON.stringify({ a: 1 })\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    payload = TypeScriptAdapter().index(root)
+
+    by_hint = {
+        call.callee_hint: call.resolution
+        for call in payload.calls
+        if call.callee_hint is not None
+    }
+    assert by_hint.get("JSON.stringify") == "external"
+    assert any(call.resolution == "exact" for call in payload.calls)
+
+
 def test_detects_polyglot_project(tmp_path):
     root = tmp_path / "mixed"
     shutil.copytree(PY_MINI, root / "backend")

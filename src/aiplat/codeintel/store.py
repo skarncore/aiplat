@@ -285,11 +285,10 @@ class CodeIndexRepository:
             "SELECT COUNT(*) AS symbols FROM code_symbols WHERE project_id = ?", (project_id,)
         ).fetchone()
         calls = cur.execute(
-            "SELECT COUNT(*) AS calls FROM code_calls WHERE project_id = ?", (project_id,)
-        ).fetchone()
-        unresolved = cur.execute(
-            "SELECT COUNT(*) AS unresolved FROM code_calls "
-            "WHERE project_id = ? AND resolution != 'exact'",
+            "SELECT COUNT(*) AS calls, "
+            "COALESCE(SUM(CASE WHEN resolution = 'exact' THEN 1 ELSE 0 END), 0) AS exact, "
+            "COALESCE(SUM(CASE WHEN resolution = 'external' THEN 1 ELSE 0 END), 0) AS external "
+            "FROM code_calls WHERE project_id = ?",
             (project_id,),
         ).fetchone()
 
@@ -311,6 +310,7 @@ class CodeIndexRepository:
         extra = {
             "diagnostics": len(payload.diagnostics),
             "diagnostics_detail": _diagnostics_detail(payload.diagnostics),
+            "external_calls": int(calls["external"]),
             "note": payload.note if payload.note is not None else previous_extra.get("note"),
             "mode": mode,
             "applicable": mode != "docs",
@@ -350,7 +350,7 @@ class CodeIndexRepository:
                 counts["files"],
                 symbols["symbols"],
                 calls["calls"],
-                unresolved["unresolved"],
+                calls["calls"] - calls["exact"],
                 _json(extra),
             ),
         )

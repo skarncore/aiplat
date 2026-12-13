@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import deque
 from typing import Any
 
@@ -120,6 +121,50 @@ class CodeIntel:
             (project_id, symbol_id, _clip(limit)),
         ).fetchall()
         return [_row_callee(row) for row in rows]
+
+    def outgoing_summary(self, project_id: str, symbol_id: str) -> dict[str, int]:
+        """Сколько исходящих вызовов символа разрешено, не разрешено и внешнее."""
+        rows = self.db.conn.execute(
+            "SELECT resolution, COUNT(*) AS count FROM code_calls "
+            "WHERE project_id = ? AND caller_id = ? GROUP BY resolution",
+            (project_id, symbol_id),
+        ).fetchall()
+        summary = {"exact": 0, "unresolved": 0, "external": 0}
+        for row in rows:
+            summary[row["resolution"]] = int(row["count"])
+        return summary
+
+    def unresolved_references(
+        self, project_id: str, symbol_id: str, *, sample_limit: int = 3
+    ) -> dict[str, Any]:
+        """Ссылки на имя символа, которые не удалось разрешить.
+
+        Верхняя оценка: сравниваем последний сегмент подсказки с именем
+        символа. Это не доказательство вызова, но защита от вывода
+        «вызовов нет», когда на самом деле они есть, но не разрешены.
+        """
+        symbol = self.get_symbol(project_id, symbol_id)
+        if symbol is None or not symbol.get("name"):
+            return {"count": 0, "samples": []}
+        name = symbol["name"]
+        rows = self.db.conn.execute(
+            "SELECT callee_hint, file_path, line FROM code_calls "
+            "WHERE project_id = ? AND callee_id IS NULL AND callee_hint LIKE ?",
+            (project_id, f"%{name}%"),
+        ).fetchall()
+        count = 0
+        samples: list[dict[str, Any]] = []
+        for row in rows:
+            hint = (row["callee_hint"] or "").strip()
+            last = re.split(r"[.(]", hint)[-1].strip()
+            if last != name:
+                continue
+            count += 1
+            if len(samples) < sample_limit:
+                samples.append(
+                    {"hint": hint[:120], "file": row["file_path"], "line": row["line"]}
+                )
+        return {"count": count, "samples": samples}
 
     def trace(
         self,

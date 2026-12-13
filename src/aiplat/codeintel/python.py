@@ -16,6 +16,7 @@ monkey-patching, ``super()``) помечается ``unresolved`` — без д�
 from __future__ import annotations
 
 import ast
+import builtins
 import hashlib
 import os
 import sys
@@ -39,6 +40,31 @@ SKIP_DIRS = {
     "htmlcov",
 }
 
+# Builtins, которые не являются «внешним кодом»: они работают с объектами
+# проекта (super, getattr) или динамически создают код. Для них честнее
+# оставить unresolved, чем помечать external.
+_DYNAMIC_BUILTINS = {
+    "super",
+    "getattr",
+    "setattr",
+    "hasattr",
+    "isinstance",
+    "issubclass",
+    "type",
+    "vars",
+    "globals",
+    "locals",
+    "eval",
+    "exec",
+    "compile",
+    "__import__",
+}
+_EXTERNAL_BUILTINS = frozenset(
+    name
+    for name in dir(builtins)
+    if not name.startswith("_") and name not in _DYNAMIC_BUILTINS
+)
+
 
 @dataclass
 class _Sym:
@@ -53,6 +79,28 @@ class _Sym:
     signature: str | None
     modifiers: str | None
     file_path: str
+
+
+@dataclass(frozen=True)
+class _ProjectNamespace:
+    """Имена пакетов проекта для отличения своих импортов от внешних.
+
+    ``top`` — модули верхнего уровня, ``suffixes`` — все суффиксы модулей.
+    Суффиксы нужны, когда источник лежит в ``backend/``, а импорт идёт как
+    ``from app.config import ...``.
+    """
+
+    top: frozenset[str]
+    suffixes: frozenset[str]
+
+    def contains(self, target: str) -> bool:
+        parts = target.split(".")
+        if parts[0] in self.top:
+            return True
+        for index in range(2, len(parts) + 1):
+            if ".".join(parts[:index]) in self.suffixes:
+                return True
+        return False
 
 
 class PythonAdapter:
@@ -176,6 +224,19 @@ class PythonAdapter:
         for symbol in symbols:
             symbols_by_file.setdefault(symbol.file_path, []).append(symbol)
 
+        module_ids = {
+            symbol.id for symbol in all_symbols if symbol.kind == "module"
+        }
+        suffixes: set[str] = set()
+        for module_id in module_ids:
+            parts = module_id.split(".")
+            for index in range(len(parts)):
+                suffixes.add(".".join(parts[index:]))
+        namespace = _ProjectNamespace(
+            top=frozenset(module_id for module_id in module_ids if "." not in module_id),
+            suffixes=frozenset(suffixes),
+        )
+
         for relative, module, _group, tree in parsed:
             aliases, file_relations = _imports(tree, module, relative)
             aliases_by_file[relative] = aliases
@@ -197,6 +258,7 @@ class PythonAdapter:
                         by_id=by_id,
                         module_members=module_members,
                         class_methods=class_methods,
+                        namespace=namespace,
                         file_path=relative,
                         calls=calls,
                     )
@@ -216,6 +278,7 @@ class PythonAdapter:
                         by_id=by_id,
                         module_members=module_members,
                         class_methods=class_methods,
+                        namespace=namespace,
                         file_path=relative,
                         calls=calls,
                     )
@@ -735,6 +798,7 @@ def _record(
     by_id: dict[str, _Sym],
     module_members: dict[str, dict[str, _Sym]],
     class_methods: dict[str, dict[str, _Sym]],
+    namespace: _ProjectNamespace,
     file_path: str,
     calls: list[CallEdge],
 ) -> None:
@@ -752,12 +816,18 @@ def _record(
     column = getattr(node, "col_offset", 0) + 1
 
     if resolved is None:
+        external = _is_external_call(
+            node.func,
+            aliases=aliases,
+            local_names=local_names,
+            namespace=namespace,
+        )
         calls.append(
             CallEdge(
                 caller_id=caller.id,
                 callee_id=None,
                 callee_hint=_hint(node.func),
-                resolution="unresolved",
+                resolution="external" if external else "unresolved",
                 dispatch=None,
                 file_path=file_path,
                 line=line,
@@ -779,6 +849,39 @@ def _record(
             column=column,
         )
     )
+
+
+def _leftmost_name(node: ast.expr) -> str | None:
+    """Корень выражения: ``a.b.c()`` → ``a``, ``select(...).where()`` → ``select``."""
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Call):
+        return _leftmost_name(node.func)
+    return None
+
+
+def _is_external_call(
+    func: ast.expr,
+    *,
+    aliases: dict[str, str],
+    local_names: set[str],
+    namespace: _ProjectNamespace,
+) -> bool:
+    """Вызов заведомо внешнего кода.
+
+    Внешним считается вызов, чей корень импортирован из пакета вне проекта
+    или является builtin. Локальные имена и ``self`` остаются unresolved:
+    по ним нельзя доказать, что цель вне проекта.
+    """
+    root = _leftmost_name(func)
+    if root is None or root == "self" or root in local_names:
+        return False
+    target = aliases.get(root)
+    if target:
+        return not namespace.contains(target)
+    return root in _EXTERNAL_BUILTINS
 
 
 def _resolve(

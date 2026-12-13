@@ -3,6 +3,27 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Added
+
+- Вызовы классифицируются как `exact`, `external` и `unresolved`:
+  внешние импорты и builtins больше не выглядят дефектами индексации.
+  `code_index_status` и `code_project_info` показывают
+  `internal_resolution_rate`, `code_callees` — `summary` по видам,
+  `code_callers` — `unresolved_references` (верхняя оценка ссылок по имени).
+- Python: внешность определяется по импортам с учётом пакетов внутри
+  source roots (`backend/app` против `from app.config import ...`).
+- TypeScript/JavaScript: объявления в `node_modules` и lib-файлах
+  помечаются `external`; это требует установленных зависимостей.
+
+### Changed
+
+- `resolution_rate` сохранён; `internal_resolution_rate` считается как
+  `exact / (calls − external)`.
+- После обновления нужен `code_reindex`: старые индексы не содержат
+  `external`-рёбер, но продолжают работать.
+
 ## [1.2.0] — 2026-12-12
 
 Релиз экономии токенов и надёжности MCP/плагина. Обратная совместимость

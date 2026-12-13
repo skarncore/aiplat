@@ -106,6 +106,7 @@ class IndexMeta:
             "symbols": self.symbols,
             "calls": self.calls,
             "unresolved_calls": self.unresolved_calls,
+            "external_calls": self.extra.get("external_calls", 0),
             "stale": self.stale,
             "mode": self.extra.get("mode", "code"),
             "applicable": self.extra.get(

@@ -75,7 +75,7 @@ PROFILE_INSTRUCTIONS: dict[str, str] = {
         "(code_find_symbol), затем раскрывай связи (code_callers, code_callees, "
         "code_trace) или бери готовый срез (code_symbol_context): символ, вызовы "
         "и привязанные знания. Ответы ограничены по размеру. Связи с "
-        "resolution=unresolved или dispatch=interface не доказывают рантайм-вызов: "
+        "resolution=external/unresolved или dispatch=interface не доказывают рантайм-вызов: "
         "не выдавай их за факт. Перед запросами проверяй code_index_status; при "
         "stale=true вызови code_reindex."
     ),

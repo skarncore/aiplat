@@ -166,7 +166,8 @@ opencode mcp list
 A relation is marked `resolution=exact` only when the adapter has proven the
 target: Java through the compiler and classpath, Python statically through the
 AST (local and imported names). Otherwise it is `unresolved` with the expression
-text. For methods, `dispatch` is also reported:
+text; calls into imported external code and builtins are marked `external` and
+are not counted as defects. For methods, `dispatch` is also reported:
 
 - `direct` — static/private/final;
 - `interface` — the target is declared in an interface, and the runtime

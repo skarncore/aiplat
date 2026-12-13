@@ -98,15 +98,15 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 
 | Инструмент | Аргументы | Назначение |
 | --- | --- | --- |
-| `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, resolution_rate и число недостающих файлов; по умолчанию classpath кратко |
+| `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
 | `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
-| `code_callers` | `symbol_id`, `project?`, `limit?` | кто вызывает |
-| `code_callees` | `symbol_id`, `project?`, `limit?` | кого вызывает |
+| `code_callers` | `symbol_id`, `project?`, `limit?` | кто вызывает; только `exact`-рёбра и `unresolved_references` по имени |
+| `code_callees` | `symbol_id`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external` |
 | `code_trace` | `symbol_id`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
 | `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы и знания |
-| `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, resolution_rate; по умолчанию classpath и списки изменений краткие |
+| `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, `resolution_rate` и `internal_resolution_rate`; по умолчанию classpath и списки изменений краткие |
 | `code_reindex` | `project?`, `classpath?`, `language?`, `incremental?`, `source_roots?` | no-op / частичное обновление / полная переиндексация; создаёт state, если его нет |
 | `task_create` | `goal`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план |
 | `task_status` | `task_id?`, `project?` | шаги, `ready`, счётчики, результат, `result_missing`, `acceptance_pending`, события |
@@ -146,6 +146,25 @@ Maven/Gradle-кэшах (см. `AIPLAT_MAVEN_REPO`/`AIPLAT_GRADLE_CACHE`); от�
 jar. Набор запоминается в состоянии индекса и переиспользуется полной
 индексацией, пока не изменились build-файлы; исчезнувший jar отбрасывается,
 а пустое значение очищает сохранённый набор.
+
+`resolution` у вызова бывает трёх видов:
+
+- `exact` — цель найдена в индексе и это символ проекта;
+- `external` — корень импортирован из пакета вне проекта или является
+  builtin (`select`, `uuid4`, `print`, `useState`, `JSON.stringify`);
+- `unresolved` — всё остальное: локальные объекты, DI, `self.session.*`,
+  динамические вызовы.
+
+`external` — не дефект, а граница проекта. Поэтому рядом с общим
+`resolution_rate = exact / calls` есть `internal_resolution_rate =
+exact / (calls − external)`: он показывает точность по своему коду.
+`code_callers` по-прежнему отдаёт только `exact`-рёбра, но добавляет
+`unresolved_references` — число неразрешённых ссылок с тем же именем
+(верхняя оценка, не доказательство вызова). `code_callees` добавляет
+`summary` с числом `exact`/`unresolved`/`external`. Для TypeScript внешность
+определяется по объявлениям в `node_modules` и lib-файлах, поэтому требует
+установленных зависимостей; без них вызовы остаются `unresolved`.
+
 
 `language` у `code_reindex`: `auto` (по умолчанию) пересматривает язык, а не
 держит первый выбор навсегда. Если текущий адаптер пуст или новый набор заметно

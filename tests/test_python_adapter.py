@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from aiplat.codeintel import CodeIndexRepository, CodeIntel, PythonAdapter, detect_language
+from aiplat.mcp_server import _internal_resolution_rate
 from aiplat.storage import Database
 from aiplat.tasks import TaskRepository
 
@@ -113,14 +114,61 @@ def test_unresolved_calls_stay_honest(tmp_path, repo):
     _, project, payload = _prepare(tmp_path, repo)
 
     # os/json/Path и прочие внешние вызовы не выдумываются
-    assert any(call.resolution == "unresolved" for call in payload.calls)
-    unresolved = [call for call in payload.calls if call.resolution == "unresolved"]
+    assert any(call.resolution in ("unresolved", "external") for call in payload.calls)
+    unresolved = [
+        call for call in payload.calls if call.resolution in ("unresolved", "external")
+    ]
     assert all(call.callee_id is None for call in unresolved)
     assert all(call.callee_hint for call in unresolved)
 
     intel = CodeIntel(repo.db)
     # builtin print не существует как символ проекта
     assert intel.callers(project.id, "print") == []
+
+
+def test_external_calls_are_classified(tmp_path, repo):
+    root = tmp_path / "pkg-ext"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "pkg" / "local.py").write_text(
+        "def helper():\n    return 1\n", encoding="utf-8"
+    )
+    (root / "pkg" / "app.py").write_text(
+        "import os\n"
+        "from uuid import uuid4\n"
+        "from pkg.local import helper\n\n\n"
+        "def run(obj):\n"
+        "    helper()\n"
+        "    obj.helper()\n"
+        "    uuid4()\n"
+        "    os.getenv('X')\n"
+        "    print('x')\n"
+        "    return 1\n",
+        encoding="utf-8",
+    )
+    project = repo.create_project("pkg-ext", str(root))
+    payload = PythonAdapter().index(root)
+    CodeIndexRepository(repo.db).replace(project.id, payload)
+
+    by_hint = {
+        call.callee_hint: call.resolution
+        for call in payload.calls
+        if call.callee_hint is not None
+    }
+    assert by_hint["uuid4"] == "external"
+    assert by_hint["os.getenv"] == "external"
+    assert by_hint["print"] == "external"
+    assert by_hint["obj.helper"] == "unresolved"
+    assert any(call.resolution == "exact" for call in payload.calls)
+
+    intel = CodeIntel(repo.db)
+    references = intel.unresolved_references(project.id, "pkg.local.helper")
+    assert references["count"] >= 1
+    assert any(item["hint"] == "obj.helper" for item in references["samples"])
+
+    status = intel.status(project.id)
+    assert status["external_calls"] == 3
+    assert _internal_resolution_rate(status) == 0.5
 
 
 def test_broken_file_does_not_break_index(tmp_path, repo):

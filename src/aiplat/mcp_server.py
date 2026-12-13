@@ -54,7 +54,7 @@ server = MCPServer(
         "(code_find_symbol), затем раскрывай связи (code_callers, code_callees, "
         "code_trace) или бери готовый срез (code_symbol_context): символ, вызовы "
         "и привязанные знания. Ответы ограничены по размеру. Связи с "
-        "resolution=unresolved или dispatch=interface не доказывают рантайм-вызов: "
+        "resolution=external/unresolved или dispatch=interface не доказывают рантайм-вызов: "
         "не выдавай их за факт. Перед запросами проверяй code_index_status; при "
         "stale=true вызови code_reindex."
     ),
@@ -376,7 +376,7 @@ def code_definition(file: str, line: int, project: str = "") -> dict[str, Any]:
 
 @server.tool()
 def code_callers(symbol_id: str, project: str = "", limit: int = 50) -> dict[str, Any]:
-    """Кто вызывает символ. Возвращает только статически разрешённые рёбра."""
+    """Кто вызывает символ. Только разрешённые рёбра; unresolved_references — ссылки по имени."""
     return _call(
         project,
         lambda service: _callers(service, symbol_id, limit),
@@ -385,7 +385,7 @@ def code_callers(symbol_id: str, project: str = "", limit: int = 50) -> dict[str
 
 @server.tool()
 def code_callees(symbol_id: str, project: str = "", limit: int = 50) -> dict[str, Any]:
-    """Кого вызывает символ. unresolved-рёбра помечены явно."""
+    """Кого вызывает символ. summary: exact/unresolved/external (внешний код)."""
     return _call(
         project,
         lambda service: _callees(service, symbol_id, limit),
@@ -751,14 +751,26 @@ def _callers(service: Service, symbol_id: str, limit: int) -> dict[str, Any]:
     callers = service.intel.callers(
         service.project.id, symbol_id, limit=min(max(limit, 1), MAX_LIMIT)
     )
-    return {"symbol": symbol_id, "count": len(callers), "callers": callers}
+    references = service.intel.unresolved_references(service.project.id, symbol_id)
+    return {
+        "symbol": symbol_id,
+        "count": len(callers),
+        "callers": callers,
+        "unresolved_references": references["count"],
+        "unresolved_samples": references["samples"],
+    }
 
 
 def _callees(service: Service, symbol_id: str, limit: int) -> dict[str, Any]:
     callees = service.intel.callees(
         service.project.id, symbol_id, limit=min(max(limit, 1), MAX_LIMIT)
     )
-    return {"symbol": symbol_id, "count": len(callees), "callees": callees}
+    return {
+        "symbol": symbol_id,
+        "count": len(callees),
+        "callees": callees,
+        "summary": service.intel.outgoing_summary(service.project.id, symbol_id),
+    }
 
 
 def _compact_index(index: dict[str, Any], *, full: bool) -> dict[str, Any]:
@@ -809,6 +821,7 @@ def _index_status(service: Service, *, full: bool = False) -> dict[str, Any]:
         "changes": _compact_changes(changes, full=full),
         "coverage": _coverage(index, changes),
         "resolution_rate": _resolution_rate(index),
+        "internal_resolution_rate": _internal_resolution_rate(index),
         "missing_files": _outstanding(changes),
     }
 
@@ -831,6 +844,18 @@ def _resolution_rate(index: dict[str, Any]) -> float | None:
     return round(1 - unresolved / calls, 3)
 
 
+def _internal_resolution_rate(index: dict[str, Any]) -> float | None:
+    """Точность по коду проекта: внешние вызовы не портят знаменатель."""
+    calls = int(index.get("calls") or 0)
+    external = int(index.get("external_calls") or 0)
+    unresolved = int(index.get("unresolved_calls") or 0)
+    internal_calls = calls - external
+    if internal_calls <= 0:
+        return None
+    exact = calls - unresolved
+    return round(exact / internal_calls, 3)
+
+
 def _project_info(service: Service, *, full: bool = False) -> dict[str, Any]:
     changes = service.intel.check_stale(service.project.id)
     index = service.intel.status(service.project.id)
@@ -841,6 +866,7 @@ def _project_info(service: Service, *, full: bool = False) -> dict[str, Any]:
         "index": _compact_index(index, full=full),
         "coverage": _coverage(index, changes),
         "resolution_rate": _resolution_rate(index),
+        "internal_resolution_rate": _internal_resolution_rate(index),
         "missing_files": _outstanding(changes),
         "changes": {
             "changed": len(changes.get("changed", [])),
@@ -1107,6 +1133,12 @@ def _symbol_context(
         )
         payload["callees"] = service.intel.callees(
             service.project.id, symbol_id, limit=edge_limit
+        )
+        payload["unresolved_references"] = service.intel.unresolved_references(
+            service.project.id, symbol_id, sample_limit=0
+        )["count"]
+        payload["callee_summary"] = service.intel.outgoing_summary(
+            service.project.id, symbol_id
         )
     return payload
 
