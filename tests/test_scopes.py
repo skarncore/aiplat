@@ -22,6 +22,10 @@ from app import helper
 
 def test_run():
     return helper()
+
+
+def test_via_service():
+    return svc.helper()
 """
 
 DOCS = """\
@@ -79,6 +83,18 @@ def test_invalid_scope_is_rejected(tmp_path, repo):
         intel.callers(project.id, "app.helper", scope="unknown")
 
 
+def test_unresolved_references_respect_scope(tmp_path, repo):
+    project, intel = _prepare(tmp_path, repo)
+
+    test_refs = intel.unresolved_references(project.id, "app.helper", scope="test")
+    prod_refs = intel.unresolved_references(project.id, "app.helper", scope="prod")
+
+    assert test_refs["count"] == 1
+    assert test_refs["scopes"] == {"prod": 0, "test": 1, "docs": 0}
+    assert prod_refs["count"] == 0
+    assert prod_refs["scopes"] == {"prod": 0, "test": 1, "docs": 0}
+
+
 def test_mcp_response_keeps_scope_counts(tmp_path, repo):
     project, intel = _prepare(tmp_path, repo)
     service = SimpleNamespace(intel=intel, project=SimpleNamespace(id=project.id))
@@ -89,3 +105,5 @@ def test_mcp_response_keeps_scope_counts(tmp_path, repo):
     assert result["count"] == 1
     assert result["total"] == 1
     assert result["scopes"] == {"prod": 1, "test": 1, "docs": 1}
+    assert result["unresolved_references"] == 1
+    assert result["unresolved_scopes"] == {"prod": 0, "test": 1, "docs": 0}

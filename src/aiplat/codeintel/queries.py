@@ -324,36 +324,50 @@ class CodeIntel:
         return int(row["count"])
 
     def unresolved_references(
-        self, project_id: str, symbol_id: str, *, sample_limit: int = 3
+        self,
+        project_id: str,
+        symbol_id: str,
+        *,
+        sample_limit: int = 3,
+        scope: str | None = None,
     ) -> dict[str, Any]:
         """Ссылки на имя символа, которые не удалось разрешить.
 
         Верхняя оценка: сравниваем последний сегмент подсказки с именем
         символа. Это не доказательство вызова, но защита от вывода
         «вызовов нет», когда на самом деле они есть, но не разрешены.
+        ``scope`` сужает ``count`` и примеры, ``scopes`` остаётся полным.
         """
+        scope = _check_scope(scope)
         symbol = self.get_symbol(project_id, symbol_id)
         if symbol is None or not symbol.get("name"):
-            return {"count": 0, "samples": []}
+            return {"count": 0, "samples": [], "scopes": {"prod": 0, "test": 0, "docs": 0}}
         name = symbol["name"]
         rows = self.db.conn.execute(
-            "SELECT callee_hint, file_path, line FROM code_calls "
+            "SELECT callee_hint, file_path, line, "
+            + _scope_sql("file_path")
+            + " AS scope FROM code_calls "
             "WHERE project_id = ? AND callee_id IS NULL AND callee_hint LIKE ?",
             (project_id, f"%{name}%"),
         ).fetchall()
         count = 0
+        scopes = {"prod": 0, "test": 0, "docs": 0}
         samples: list[dict[str, Any]] = []
         for row in rows:
             hint = (row["callee_hint"] or "").strip()
             last = re.split(r"[.(]", hint)[-1].strip()
             if last != name:
                 continue
+            bucket = str(row["scope"])
+            scopes[bucket] = scopes.get(bucket, 0) + 1
+            if scope is not None and scope != bucket:
+                continue
             count += 1
             if len(samples) < sample_limit:
                 samples.append(
                     {"hint": hint[:120], "file": row["file_path"], "line": row["line"]}
                 )
-        return {"count": count, "samples": samples}
+        return {"count": count, "samples": samples, "scopes": scopes}
 
     def trace(
         self,

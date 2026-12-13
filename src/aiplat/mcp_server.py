@@ -795,6 +795,7 @@ def _callers(
             "candidates": resolved.get("candidates", []),
             "unresolved_references": 0,
             "unresolved_samples": [],
+            "unresolved_scopes": {"prod": 0, "test": 0, "docs": 0},
             "scope": scope_value or "all",
             "scopes": {"prod": 0, "test": 0, "docs": 0},
         }
@@ -805,7 +806,9 @@ def _callers(
         limit=min(max(limit, 1), MAX_LIMIT),
         scope=scope_value,
     )
-    references = service.intel.unresolved_references(service.project.id, target)
+    references = service.intel.unresolved_references(
+        service.project.id, target, scope=scope_value
+    )
     total = service.intel.incoming_count(
         service.project.id, target, scope=scope_value
     )
@@ -818,6 +821,7 @@ def _callers(
         "callers": callers,
         "unresolved_references": references["count"],
         "unresolved_samples": references["samples"],
+        "unresolved_scopes": references["scopes"],
         "scope": scope_value or "all",
         "scopes": service.intel.scope_counts(service.project.id, target, "in"),
     }

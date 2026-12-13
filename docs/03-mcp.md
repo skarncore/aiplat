@@ -101,7 +101,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
 | `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
-| `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра, `unresolved_references` и счётчики `scopes` |
+| `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра, `unresolved_references` (с учётом `scope`) и счётчики `scopes`/`unresolved_scopes` |
 | `code_callees` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external`, `scopes` |
 | `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
@@ -191,6 +191,12 @@ exact / (calls − external)`: он показывает точность по �
 `*.test.*`, `*.spec.*` — тесты; `docs/` — документация; остальное — prod.
 Ответ всегда содержит `scopes` — счётчики по всем областям, даже когда включён
 фильтр. Так фильтр не может скрыть вызовы: видно «prod: 1, test: 11».
+
+`callers` с `scope` фильтрует и `unresolved_references`, а `unresolved_scopes`
+показывает неразрешённые ссылки по областям всегда. Поэтому `scope=test` может
+вернуть `callers: []`, но при этом `unresolved_references: 31` — это не «тесты
+не вызывают», а «вызовы есть, но не разрешены». Счётчики `scopes` считают
+только разрешённые рёбра; неразрешённые — отдельно.
 
 
 `language` у `code_reindex`: `auto` (по умолчанию) пересматривает язык, а не
