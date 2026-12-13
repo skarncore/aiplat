@@ -99,7 +99,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | Инструмент | Аргументы | Назначение |
 | --- | --- | --- |
 | `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
-| `code_find_symbol` | `name`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени |
+| `code_find_symbol` | `name`, `query?`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени; `query` — совместимый алиас `name` |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
 | `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра, `unresolved_references` (с учётом `scope`) и счётчики `scopes`/`unresolved_scopes` |
 | `code_callees` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external`, `scopes` |

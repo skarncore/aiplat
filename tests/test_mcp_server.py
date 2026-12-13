@@ -106,18 +106,25 @@ def test_find_symbol_and_callers_over_stdio(tmp_path):
 
     async def scenario(session):
         found = await session.call_tool("code_find_symbol", {"name": "createUser"})
+        found_by_query = await session.call_tool(
+            "code_find_symbol", {"query": "createUser"}
+        )
         callers = await session.call_tool(
             "code_callers",
             {"symbol_id": "com.example.Repository#save(java.lang.Object)"},
         )
         status = await session.call_tool("code_index_status", {})
-        return found, callers, status
+        return found, found_by_query, callers, status
 
-    found_result, callers_result, status_result = _call(root, scenario)
+    found_result, query_result, callers_result, status_result = _call(root, scenario)
 
     found = _data(found_result)
     assert found["ok"] is True
     assert [item["id"] for item in found["data"]["symbols"]] == [CREATE_USER]
+
+    by_query = _data(query_result)
+    assert by_query["ok"] is True
+    assert [item["id"] for item in by_query["data"]["symbols"]] == [CREATE_USER]
 
     callers = _data(callers_result)
     assert callers["ok"] is True

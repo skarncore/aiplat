@@ -350,12 +350,16 @@ def code_project_info(project: str = "", full: bool = False) -> dict[str, Any]:
 
 @server.tool()
 def code_find_symbol(
-    name: str,
+    name: str = "",
     project: str = "",
     kind: str | None = None,
     limit: int = 20,
+    query: str = "",
 ) -> dict[str, Any]:
-    """Найти символ по имени или полному имени. kind: class|interface|method|constructor|field."""
+    """Найти символ по имени (name или query) или полному имени. kind: class|interface|method|constructor|field."""
+    name = (name or query).strip()
+    if not name:
+        raise ValueError("нужен name или query")
     return _call(
         project,
         lambda service: _found(

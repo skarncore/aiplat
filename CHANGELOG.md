@@ -3,6 +3,14 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Fixed
+
+- `code_find_symbol` принимает `query` как алиас `name`. В реальной сессии
+  агент дважды передал `query` и получил `name: Missing key` — попытка
+  поиска по графу терялась.
+
 ## [1.3.0] — 2026-12-13
 
 ### Added
