@@ -1227,6 +1227,12 @@ def _symbol_context(
         payload["callee_summary"] = service.intel.outgoing_summary(
             service.project.id, symbol_id
         )
+        payload["relations_out"] = service.intel.relations(
+            service.project.id, symbol_id, "out", limit=edge_limit
+        )
+        payload["relations_in"] = service.intel.relations(
+            service.project.id, symbol_id, "in", limit=edge_limit
+        )
     return payload
 
 

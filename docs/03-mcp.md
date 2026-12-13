@@ -105,7 +105,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_callees` | `symbol_id?`, `symbol?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external` |
 | `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
-| `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы и знания |
+| `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `extends`, `implements`) |
 | `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, `resolution_rate` и `internal_resolution_rate`; по умолчанию classpath и списки изменений краткие |
 | `code_reindex` | `project?`, `classpath?`, `language?`, `incremental?`, `source_roots?` | no-op / частичное обновление / полная переиндексация; создаёт state, если его нет |
 | `task_create` | `goal`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план |
@@ -171,6 +171,14 @@ exact / (calls − external)`: он показывает точность по �
 агентом. `code_find_symbol` при отсутствии точного совпадения разбивает запрос
 на токены (camelCase, snake_case) и ищет по имени, `qualified_name` и
 сигнатуре.
+
+Для React/TSX индексатор добавляет символьные связи: `renders` (компонент
+рендерит компонент по JSX) и `hook` (компонент вызывает проектный `use*`).
+Они дедуплицируются по паре «откуда → куда» и видны в
+`code_symbol_context` как `relations_out`/`relations_in`. Внешние хуки
+(`useState`, `useEffect`) остаются вызовами и в связи не попадают. Связи
+строятся по AST, поэтому generic-синтаксис `<T>` в `.ts` не даёт ложных
+`renders`.
 
 
 `language` у `code_reindex`: `auto` (по умолчанию) пересматривает язык, а не

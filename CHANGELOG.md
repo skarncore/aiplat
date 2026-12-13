@@ -22,6 +22,9 @@
 - `code_find_symbol` при отсутствии точного совпадения ищет по токенам:
   `track card` и `track_card` находят `TrackCard`. Лимит `callers`/`callees`
   по умолчанию снижен с 50 до 20.
+- TypeScript/React: связи `renders` (JSX-компонент → компонент) и `hook`
+  (компонент → проектный `use*`), дедуплицированные по паре. Видны в
+  `code_symbol_context` как `relations_out`/`relations_in`.
 
 ### Changed
 

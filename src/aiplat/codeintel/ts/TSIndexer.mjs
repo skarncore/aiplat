@@ -192,6 +192,7 @@ const payload = {
 const usedIds = new Map()
 const declarationId = new Map()
 const symbolId = new Map()
+const emittedRelations = new Set()
 const sourceFiles = program
   .getSourceFiles()
   .filter(
@@ -309,8 +310,21 @@ function isExternalSymbol(symbol) {
   })
 }
 
-function addImportRelation(sourceFile, specifier, line, emit = true) {
-  if (!specifier || !emit) return
+function addUniqueRelation(sourceFile, from, to, kind, line, emit) {
+  if (!emit || !from || !to || from === to) return
+  const key = `${from}|${to}|${kind}`
+  if (emittedRelations.has(key)) return
+  emittedRelations.add(key)
+  payload.relations.push({
+    from_id: from,
+    to_id: to,
+    kind,
+    file_path: relative(sourceFile.fileName),
+    line,
+  })
+}
+
+function addImportRelation(sourceFile, specifier, line, emit = true) {  if (!specifier || !emit) return
   const resolved = ts.resolveModuleName(
     specifier,
     sourceFile.fileName,
@@ -382,7 +396,12 @@ function walk(sourceFile, node, context) {
         callable = true
       } else if (ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)) {
         kind = "field"
-        callable = Boolean(node.type && ts.isFunctionLike(node.type))
+        callable = Boolean(
+          (node.type && ts.isFunctionLike(node.type)) ||
+            (node.initializer &&
+              (ts.isArrowFunction(node.initializer) ||
+                ts.isFunctionExpression(node.initializer)))
+        )
       } else if (isVariable) {
         const initializer = node.initializer
         const isFunction =
@@ -418,6 +437,8 @@ function walk(sourceFile, node, context) {
             ? `${context.container}.${name}`
             : name,
         }
+      } else if ((isVariable || isProperty) && callable) {
+        current = { ...context, callerId: symbol.id, ownerId: symbol.id }
       } else {
         current = { ...context, ownerId: context.ownerId, callerId: context.callerId }
       }
@@ -490,6 +511,43 @@ function walk(sourceFile, node, context) {
         sourceFile,
         node.arguments[0].text,
         position.line + 1,
+        current.emit !== false
+      )
+    }
+  }
+
+  if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+    const tagName = node.tagName
+    const target = ts.isIdentifier(tagName)
+      ? targetId(tagName)
+      : ts.isPropertyAccessExpression(tagName)
+        ? targetId(tagName)
+        : null
+    if (target) {
+      addUniqueRelation(
+        sourceFile,
+        current.callerId,
+        target,
+        "renders",
+        lineOf(sourceFile, node),
+        current.emit !== false
+      )
+    }
+  }
+
+  if (
+    ts.isCallExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    /^use[A-Z0-9]/.test(node.expression.text)
+  ) {
+    const target = targetId(node.expression)
+    if (target) {
+      addUniqueRelation(
+        sourceFile,
+        current.callerId,
+        target,
+        "hook",
+        lineOf(sourceFile, node),
         current.emit !== false
       )
     }

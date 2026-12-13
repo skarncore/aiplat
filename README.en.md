@@ -25,6 +25,8 @@ from disk by `file:line`; `aiplat` provides structure and history.
 ## What you get
 
 - **Code graph** — symbols, callers, callees, traces, dependencies.
+- **React relations** — `renders` (component → component) and `hook`
+  (component → project `use*`) in the graph.
 - **Durable memory** — decisions with provenance, confidence, and staleness.
 - **Tasks** — goals, plans, steps, acceptance, append-only results.
 - **Context pack** — a bounded, deterministic working set for handoff.

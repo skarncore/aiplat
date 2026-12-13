@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from aiplat.codeintel import (
+    CodeIndexRepository,
     CodeIntel,
     TypeScriptAdapter,
     detect_language,
@@ -16,6 +17,7 @@ from aiplat.codeintel.typescript import find_typescript
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TS_MINI = FIXTURES / "ts-mini"
+REACT_MINI = FIXTURES / "ts-react"
 PY_MINI = FIXTURES / "python-mini"
 
 
@@ -74,6 +76,48 @@ def test_typescript_external_calls_are_classified(tmp_path):
     }
     assert by_hint.get("JSON.stringify") == "external"
     assert any(call.resolution == "exact" for call in payload.calls)
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_react_renders_and_hooks(tmp_path):
+    root = tmp_path / "ts-react"
+    shutil.copytree(REACT_MINI, root)
+
+    payload = TypeScriptAdapter().index(root)
+
+    names = {symbol.id: symbol.name for symbol in payload.symbols}
+    renders = {
+        (names.get(item.from_id), names.get(item.to_id))
+        for item in payload.relations
+        if item.kind == "renders"
+    }
+    assert renders == {("Card", "Button"), ("Panel", "Card")}
+
+    hooks = {
+        (names.get(item.from_id), names.get(item.to_id))
+        for item in payload.relations
+        if item.kind == "hook"
+    }
+    assert hooks == {("Card", "useThing")}
+
+
+@pytest.mark.skipif(not _ts_available(), reason="node/typescript недоступны")
+def test_react_relations_are_queryable(tmp_path, repo):
+    root = tmp_path / "ts-react"
+    shutil.copytree(REACT_MINI, root)
+    project = repo.create_project("ts-react", str(root))
+    CodeIndexRepository(repo.db).replace(project.id, TypeScriptAdapter().index(root))
+
+    intel = CodeIntel(repo.db)
+    card = intel.find_symbol(project.id, "Card", kind="function")[0]["id"]
+    button = intel.find_symbol(project.id, "Button", kind="function")[0]["id"]
+
+    outgoing = intel.relations(project.id, card, "out")
+    assert {item["kind"] for item in outgoing} == {"renders", "hook"}
+    assert {item["id"] for item in outgoing} >= {button}
+
+    incoming = intel.relations(project.id, button, "in")
+    assert card in {item["id"] for item in incoming}
 
 
 def test_detects_polyglot_project(tmp_path):

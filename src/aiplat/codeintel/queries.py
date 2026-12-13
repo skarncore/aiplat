@@ -311,6 +311,45 @@ class CodeIntel:
         }
 
     # ── зависимости ─────────────────────────────────────────────────────
+    def relations(
+        self,
+        project_id: str,
+        symbol_id: str,
+        direction: str = "out",
+        *,
+        limit: int = 20,
+    ) -> list[dict[str, Any]]:
+        """Символьные связи: renders, hook, extends, implements."""
+        if direction not in {"out", "in"}:
+            raise ValueError("direction должен быть 'out' или 'in'")
+        column, other = (
+            ("from_id", "to_id") if direction == "out" else ("to_id", "from_id")
+        )
+        rows = self.db.conn.execute(
+            "SELECT r.kind, r.file_path, r.line, r.from_id, r.to_id, "
+            "s.qualified_name AS other_qualified, s.name AS other_name, "
+            "s.kind AS other_kind "
+            "FROM code_relations r "
+            f"LEFT JOIN code_symbols s ON s.project_id = r.project_id "
+            f"AND s.symbol_id = r.{other} "
+            f"WHERE r.project_id = ? AND r.{column} = ? "
+            "AND r.kind IN ('renders', 'hook', 'extends', 'implements') "
+            "ORDER BY r.kind, r.line LIMIT ?",
+            (project_id, symbol_id, _clip(limit)),
+        ).fetchall()
+        return [
+            {
+                "kind": row["kind"],
+                "id": row[other],
+                "name": row["other_name"],
+                "qualified_name": row["other_qualified"],
+                "file": row["file_path"],
+                "line": row["line"],
+            }
+            for row in rows
+            if row["other_name"] is not None
+        ]
+
     def dependencies(
         self,
         project_id: str,
