@@ -64,8 +64,8 @@ def test_unknown_env_value_falls_back_to_auto(
 
 
 def test_profile_tool_sets_are_consistent() -> None:
-    assert len(BASE_TOOLS) == 15
-    assert len(ALL_TOOLS) == 23
+    assert len(BASE_TOOLS) == 17
+    assert len(ALL_TOOLS) == 25
     assert len(MEMORY_TOOLS) == 6
     assert not BASE_TOOLS & CODE_GRAPH_TOOLS
     assert ALL_TOOLS == BASE_TOOLS | CODE_GRAPH_TOOLS

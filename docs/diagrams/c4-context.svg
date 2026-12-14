@@ -35,7 +35,7 @@
 <text x="615.0" y="484" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">memory · task · context</text>
 <rect x="760" y="410" width="250" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="885.0" y="440" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1f2937" text-anchor="middle">MCP-сервер</text>
-<text x="885.0" y="464" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 23 инструмента</text>
+<text x="885.0" y="464" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 25 инструментов</text>
 <text x="885.0" y="484" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b" text-anchor="middle">JSON: ok / error</text>
 <path d="M 560 636 A 180.0 16 0 0 1 920 636 L 920 744 A 180.0 16 0 0 1 560 744 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
 <ellipse cx="740.0" cy="636" rx="180.0" ry="16" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>

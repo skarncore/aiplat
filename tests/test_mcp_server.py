@@ -87,6 +87,8 @@ def test_server_exposes_code_tools(tmp_path):
         "code_reindex",
         "task_create",
         "task_status",
+        "task_get",
+        "task_list",
         "task_step",
         "task_recover",
         "task_cancel",

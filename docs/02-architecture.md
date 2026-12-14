@@ -68,7 +68,7 @@
 | D. Long-Term Memory | `memory.SqliteMemory` за `MemoryStore`; таблица `knowledge_symbols` | реализовано на SQLite; Graphiti/Neo4j установлены, интеграция позже |
 | E. Code Intelligence | `codeintel.models/queries/store`; `code_symbol_context` | реализовано |
 | F. Языковые адаптеры | `src/aiplat/java/JavaIndexer.java` + `codeintel.java`; `codeintel.kotlin`; `codeintel.python`; `codeintel.typescript` + `codeintel/ts/TSIndexer.mjs`; `codeintel.multi`; `codeintel.registry` | реализовано: Java, Kotlin, Python, TypeScript/JS, polyglot |
-| G. MCP Interface | `mcp_server` | реализовано: 23 инструмента, stdio, лимиты |
+| G. MCP Interface | `mcp_server` | реализовано: 25 инструментов, stdio, лимиты |
 | H. Project Isolation | схемы + проверки в репозиториях | реализовано |
 | I. Runtime-инструменты | `build` в OpenCode: правка файлов, shell, webfetch; `aiplat` даёт граф, память и задачи | разделено: MCP не имеет прав на запись, shell и сеть |
 | J. Context Handoff | `context.py`, `context_checkpoints`, `context_items`, CLI `context` | реализовано: must-have, решения, файлы/символы, бюджет, gaps |
@@ -449,7 +449,7 @@ Python: источник — `<root>/src`, если в нём есть `.py`, и
 
 ## 11. Тестирование
 
-Реализовано (236 тестов):
+Реализовано (258 тестов):
 
 * план: порядок, циклы, дубликаты, самозависимость;
 * движок: порядок выполнения, лимит повторов, восстановление после падения,
@@ -492,7 +492,7 @@ Python: источник — `<root>/src`, если в нём есть `.py`, и
   polyglot-слияние Python + TypeScript, `node_modules` вне графа;
 * SQLite: восемь потоков с отдельными соединениями пишут одновременно без
   `database is locked` и без потери строк;
-* MCP: список 23 инструментов, вызовы через настоящий stdio-клиент, изоляция
+* MCP: список 25 инструментов, вызовы через настоящий stdio-клиент, изоляция
   закреплённого сервера, инициализация состояния через `code_reindex` на пустом
   проекте, многомодульный `full → noop → stale → full`, сохранение знаний
   агентом как гипотезы,

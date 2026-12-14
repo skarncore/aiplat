@@ -17,7 +17,7 @@
 3. **Что уже сделано?** Задачи, шаги, чекпоинты и результаты.
 4. **Можно ли верить индексу?** Язык, покрытие, устаревание, docs-режим.
 
-Снаружи это MCP-сервер на 23 инструмента и CLI. Внутри — Python-ядро, SQLite,
+Снаружи это MCP-сервер на 25 инструментов и CLI. Внутри — Python-ядро, SQLite,
 четыре языковых адаптера (Java, Kotlin, Python, TypeScript/JS) и polyglot-слияние. Всё
 работает локально: без облака, без embeddings и без выполнения кода
 анализируемого проекта.
@@ -32,9 +32,9 @@
 | Показатель | Значение |
 |---|---:|
 | Версия | 1.3.1 |
-| MCP-инструментов | 23 |
+| MCP-инструментов | 25 |
 | Языки | Java, Kotlin, Python, TypeScript/JS, polyglot |
-| Тестов | 255 |
+| Тестов | 258 |
 | Схема SQLite | v6 |
 | Пакет | `aiplat-core` (PyPI) |
 | Лицензия | Apache-2.0 |
@@ -98,7 +98,7 @@ SQLite <проект>/.aiplat/state.db
 | Индекс | `codeintel/store.py`, `reindex.py` | no-op / incremental / full, stale, история |
 | Память | `memory.py` | `hypothesis`/`confirmed`/`stale`, провенанс, `decision_id`, supersede |
 | Задачи | `tasks.py`, `orchestrator.py` | План, зависимости, попытки, чекпоинты, результаты |
-| MCP | `mcp_server.py` | 23 инструмента, изоляция проекта, лимиты |
+| MCP | `mcp_server.py` | 25 инструментов, изоляция проекта, лимиты |
 | CLI | `cli.py` | Индекс, граф, память, задачи, `brief` |
 | Профиль | `mcp_profile.py` | `base`/`all`/`memory` по содержимому проекта |
 
@@ -254,7 +254,7 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 - Автоопределение языка и пересмотр выбора; исключение fixtures.
 - `coverage`, `missing_files`, stale и авто-обновление до 200 файлов.
 - Инкрементальная индексация Python/Java/TS; polyglot делегирует языкам.
-- 23 MCP-инструмента: граф, память, задачи, сведения о проекте.
+- 25 MCP-инструментов: граф, память, задачи, сведения о проекте.
 - Память с `meta`, `decision_id`, `supersede`, `mark_stale`, защитой от дублей.
 - Задачи с результатами, приёмкой и историей ревизий.
 - CLI: индекс, граф, память, задачи, `brief`, `context pack`.
@@ -281,7 +281,7 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 
 ```sh
 cd ~/aiplat
-.venv/bin/python -m pytest -q          # 236 тестов
+.venv/bin/python -m pytest -q          # 258 тестов
 .venv/bin/aiplat --root <project> status   # язык, файлы, покрытие
 .venv/bin/aiplat --root <project> brief    # карточка проекта
 .venv/bin/aiplat --root <project> task result   # последний результат
@@ -306,7 +306,7 @@ cd ~/aiplat
 ## 10. Ссылки
 
 - `docs/02-architecture.md` — границы, контракты, ADR.
-- `docs/03-mcp.md` — 23 инструмента и их ограничения.
+- `docs/03-mcp.md` — 25 инструментов и их ограничения.
 - `docs/04-architecture-overview.md` — обзор с диаграммами.
 - `docs/05-practice.md` — практика и дисциплина.
 - `integrations/opencode/aiplat-rules.md` — правила для агента.

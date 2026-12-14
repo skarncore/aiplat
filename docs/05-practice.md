@@ -142,8 +142,8 @@ memory.supersede(project_id, old_id, "новое утверждение",
 
 * `memory_add`, `memory_search`, `memory_get`, `memory_list`,
   `memory_supersede`, `memory_mark_stale`;
-* `task_create`, `task_step`, `task_status`, `task_recover`, `task_cancel`,
-  `task_complete`, `task_result`;
+* `task_create`, `task_step`, `task_status`, `task_get`, `task_list`,
+  `task_recover`, `task_cancel`, `task_complete`, `task_result`;
 * `code_project_info`, `code_index_status` — сведения о проекте и индексе;
 * изоляция проектов и провенанс знаний.
 

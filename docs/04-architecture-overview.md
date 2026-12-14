@@ -20,7 +20,7 @@
 3. **Что уже сделано?** Состояние многошаговых задач, попытки, чекпоинты и
    восстановление после сбоя.
 
-Снаружи платформа выглядит как MCP-сервер с 23 инструментами и как CLI. Внутри —
+Снаружи платформа выглядит как MCP-сервер с 25 инструментами и как CLI. Внутри —
 Python-ядро, SQLite и адаптеры Java, Kotlin, Python, TypeScript/JS плюс
 polyglot-слияние. Всё работает локально: без сети, без облака, без выполнения
 кода анализируемого проекта.
@@ -97,7 +97,7 @@ polyglot-слияние. Всё работает локально: без сет
 | Элемент | Роль | Как связан с aiplat |
 | --- | --- | --- |
 | Разработчик | Ставит цель, формулирует вопрос, принимает решение | Через OpenCode или CLI |
-| OpenCode | Агент, модель, права, runtime сессии | MCP по stdio, 23 инструмента |
+| OpenCode | Агент, модель, права, runtime сессии | MCP по stdio, 25 инструментов |
 | CLI `aiplat` | Ручные команды и отладка | Прямой вызов Python-кода |
 | Анализируемый проект | Исходники Java/Kotlin/Python/TypeScript, build-файлы, classpath | Читается адаптерами, не изменяется |
 | JDK / javac | Compiler API и type attribution | Запускается как subprocess |
@@ -350,12 +350,12 @@ MCP-сервер работает по stdio и отдаёт единый фор
 { "ok": false, "error": "текст", "type": "FileNotFoundError" }
 ```
 
-23 инструмента делятся на три группы:
+25 инструментов делятся на три группы:
 
 | Группа | Инструменты |
 | --- | --- |
 | Код | `code_project_info`, `code_find_symbol`, `code_definition`, `code_callers`, `code_callees`, `code_trace`, `code_dependencies`, `code_symbol_context`, `code_index_status`, `code_reindex` |
-| Задачи | `task_create`, `task_status`, `task_step`, `task_recover`, `task_cancel`, `task_complete`, `task_result` |
+| Задачи | `task_create`, `task_status`, `task_get`, `task_list`, `task_step`, `task_recover`, `task_cancel`, `task_complete`, `task_result` |
 | Память | `memory_search`, `memory_add`, `memory_get`, `memory_list`, `memory_supersede`, `memory_mark_stale` |
 
 **Изоляция.** Без `project` сервер обслуживает рабочий каталог процесса. С

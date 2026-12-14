@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `task_get` — чтение задачи по id (алиас `task_status`); `task_list` —
+  список задач проекта с фильтром по статусу. Агенты систематически вызывали
+  эти имена, получали `Unknown tool` (17 ошибок из 20) и теряли проверку
+  состояния задачи.
+- Алиасы аргументов по фактическим ошибкам агентов: `code_symbol_context`
+  принимает `symbol`/`name` вместо `symbol_id`; `memory_add` —
+  `text`/`title` вместо `statement`; `memory_supersede` и
+  `memory_mark_stale` — `id` вместо `knowledge_id`, `memory_supersede` —
+  `text`/`title`; `task_create` — `title` вместо `goal`.
+
 ### Fixed
 
 - Шаблон интеграции OpenCode: `instructions` указывает

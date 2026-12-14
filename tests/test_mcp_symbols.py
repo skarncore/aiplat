@@ -87,12 +87,20 @@ def test_symbol_context_combines_calls_and_knowledge(tmp_path):
             "code_symbol_context",
             {"symbol_id": symbol_id, "knowledge_limit": 1},
         )
+        alias = await session.call_tool(
+            "code_symbol_context", {"symbol": "save"}
+        )
+        by_name = await session.call_tool(
+            "code_symbol_context", {"name": "save"}
+        )
         search = await session.call_tool(
             "memory_search", {"symbol_id": symbol_id}
         )
-        return names, confirmed, hypothesis, context, limited, search
+        return names, confirmed, hypothesis, context, limited, alias, by_name, search
 
-    names, confirmed, hypothesis, context, limited, search = _call(root, scenario)
+    names, confirmed, hypothesis, context, limited, alias, by_name, search = _call(
+        root, scenario
+    )
 
     assert "code_symbol_context" in names
     assert _data(confirmed)["data"]["symbol_ids"] == [symbol_id]
@@ -112,6 +120,12 @@ def test_symbol_context_combines_calls_and_knowledge(tmp_path):
     limited_payload = _data(limited)["data"]
     assert limited_payload["knowledge_count"] == 2
     assert limited_payload["knowledge_returned"] == 1
+
+    for alias_result in (alias, by_name):
+        alias_payload = _data(alias_result)["data"]
+        assert alias_payload["symbol_found"] is True
+        assert alias_payload["symbol"]["id"] == symbol_id
+        assert alias_payload["knowledge_count"] == 2
 
     search_payload = _data(search)["data"]
     assert search_payload["count"] == 2
@@ -228,3 +242,25 @@ def test_code_reindex_initializes_missing_state(tmp_path):
     assert payload["data"]["symbols"] == 3
     assert _data(found)["data"]["count"] == 1
     assert (root / ".aiplat" / "state.db").is_file()
+
+
+def test_symbol_context_requires_reference(tmp_path):
+    root, _, _ = _prepare(tmp_path)
+
+    async def scenario(session):
+        empty = await session.call_tool("code_symbol_context", {})
+        missing = await session.call_tool(
+            "code_symbol_context", {"symbol": "no_such_symbol"}
+        )
+        return empty, missing
+
+    empty, missing = _call(root, scenario)
+
+    payload = _data(empty)
+    assert payload["ok"] is False
+    assert payload["type"] == "ValueError"
+
+    unknown = _data(missing)["data"]
+    assert unknown["symbol_found"] is False
+    assert unknown["match"] == "not_found"
+    assert unknown["candidates"] == []

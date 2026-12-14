@@ -43,8 +43,8 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 
 | Профиль | Когда выбирается | Инструменты |
 | --- | --- | --- |
-| `base` | исходников нет (документационный проект) | память (6), задачи (7), сведения о проекте (2) — всего 15 |
-| `all` | есть `.java`, `.py` или `.ts/.tsx/.js/.jsx` | все 23 |
+| `base` | исходников нет (документационный проект) | память (6), задачи (9), сведения о проекте (2) — всего 17 |
+| `all` | есть `.java`, `.py` или `.ts/.tsx/.js/.jsx` | все 25 |
 
 `AIPLAT_TOOLS=auto` (по умолчанию) выбирает между `base` и `all`; `memory`
 оставляет только инструменты памяти (6), `base` и `all` задают профиль явно.
@@ -56,7 +56,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 появился код или изменился `AIPLAT_TOOLS`, переподключите MCP-сервер (или
 запустите новую сессию): список инструментов открытой сессии не меняется.
 
-Зачем это нужно: описания 23 инструментов — около 12 тыс. символов в полных
+Зачем это нужно: описания 25 инструментов — около 12 тыс. символов в полных
 схемах и около 6 тыс. в компактном каталоге Code Mode. Профиль `base`
 сокращает эту статью примерно вдвое, `memory` — примерно на 85%.
 
@@ -105,22 +105,24 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `code_callees` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external`, `scopes` |
 | `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
-| `code_symbol_context` | `symbol_id`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `route`, `extends`, `implements`) |
+| `code_symbol_context` | `symbol_id?`, `symbol?`, `name?`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `route`, `extends`, `implements`); `symbol`/`name` — id, имя или `file:line` |
 | `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, `resolution_rate` и `internal_resolution_rate`; по умолчанию classpath и списки изменений краткие |
 | `code_reindex` | `project?`, `classpath?`, `language?`, `incremental?`, `source_roots?` | no-op / частичное обновление / полная переиндексация; создаёт state, если его нет |
-| `task_create` | `goal`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план |
+| `task_create` | `goal?`, `title?`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план; `title` — алиас `goal` |
 | `task_status` | `task_id?`, `project?` | шаги, `ready`, счётчики, результат, `result_missing`, `acceptance_pending`, события |
+| `task_get` | `task_id?`, `project?` | прочитать задачу по id; алиас `task_status`, без id — последняя |
+| `task_list` | `status?`, `limit?`, `project?` | список задач с фильтром `pending`/`running`/`done`/`failed`/`cancelled` |
 | `task_step` | `task_id`, `step_id`, `action`, `project?`, `output?`, `error?`, `reason?` | переход шага |
 | `task_recover` | `task_id`, `project?` | вернуть прерванные шаги |
 | `task_cancel` | `task_id`, `project?`, `reason?` | отменить задачу; пишет результат `outcome=cancelled` |
 | `task_complete` | `task_id?`, `summary`, `result?`, `acceptance_met?`, `acceptance_note?`, `project?` | записать результат и закрыть задачу, если все шаги терминальны |
 | `task_result` | `task_id?`, `history?`, `limit?`, `project?` | последний результат или история ревизий |
 | `memory_search` | `query?`, `symbol_id?`, `project?`, `limit?`, `include_stale?` | знания проекта или символа |
-| `memory_add` | `statement`, `symbol_id?`, `project?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `decision_id?` | сохранить знание; `meta` и `decision_id` фиксируют происхождение |
+| `memory_add` | `statement?`, `text?`, `title?`, `symbol_id?`, `project?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `decision_id?` | сохранить знание; `text`/`title` — алиасы `statement`; `meta` и `decision_id` фиксируют происхождение |
 | `memory_get` | `knowledge_id`, `project?` | одно знание по id |
 | `memory_list` | `kind?`, `status?`, `decision_id?`, `source_ref?`, `limit?`, `include_stale?`, `project?` | список знаний с фильтрами |
-| `memory_supersede` | `knowledge_id`, `statement`, `reason?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `project?` | заменить знание; старое станет `stale` |
-| `memory_mark_stale` | `knowledge_id`, `reason?`, `superseded_by?`, `project?` | пометить устаревшим без замены |
+| `memory_supersede` | `knowledge_id?`, `id?`, `statement?`, `text?`, `title?`, `reason?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `project?` | заменить знание; старое станет `stale`; `id` — алиас `knowledge_id`, `text`/`title` — `statement` |
+| `memory_mark_stale` | `knowledge_id?`, `id?`, `reason?`, `superseded_by?`, `project?` | пометить устаревшим без замены; `id` — алиас `knowledge_id` |
 
 Резолвинг `project`: абсолютный путь, относительный путь (`../project-a`),
 basename текущего проекта (`project-a` при `cwd=.../project-a`) или проекта-соседа

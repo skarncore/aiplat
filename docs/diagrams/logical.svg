@@ -23,7 +23,7 @@
 <text x="485.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">callers · trace · memory</text>
 <rect x="720" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="935.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">MCP-сервер</text>
-<text x="935.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 23 инструмента</text>
+<text x="935.0" y="214.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">stdio · 25 инструментов</text>
 <text x="935.0" y="233.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#64748b" text-anchor="middle">JSON: ok / error</text>
 <rect x="1170" y="160.0" width="430" height="110" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="1385.0" y="190.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2937" text-anchor="middle">Автоиндексация</text>

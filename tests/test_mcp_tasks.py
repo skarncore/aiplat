@@ -308,3 +308,43 @@ def test_unknown_task_id_hints_project(tmp_path):
     assert data["ok"] is False
     assert data["type"] == "KeyError"
     assert "project" in data["error"]
+
+
+def test_task_get_and_list_with_title_alias(tmp_path):
+    root = _prepare(tmp_path)
+
+    async def scenario(session):
+        created = _data(
+            await session.call_tool(
+                "task_create",
+                {
+                    "title": "Проверить алиасы",
+                    "steps": [{"id": "one", "title": "Шаг"}],
+                },
+            )
+        )
+        task_id = created["data"]["task"]["id"]
+        fetched = _data(
+            await session.call_tool("task_get", {"task_id": task_id})
+        )
+        listed = _data(await session.call_tool("task_list", {}))
+        pending = _data(
+            await session.call_tool("task_list", {"status": "pending"})
+        )
+        done = _data(await session.call_tool("task_list", {"status": "done"}))
+        return created, fetched, listed, pending, done
+
+    created, fetched, listed, pending, done = _call(root, scenario)
+
+    assert created["ok"] is True
+    assert created["data"]["task"]["goal"] == "Проверить алиасы"
+    task_id = created["data"]["task"]["id"]
+
+    assert fetched["ok"] is True
+    assert fetched["data"]["task"]["id"] == task_id
+
+    assert listed["ok"] is True
+    assert listed["data"]["total"] == 1
+    assert listed["data"]["tasks"][0]["id"] == task_id
+    assert pending["data"]["total"] == 1
+    assert done["data"]["total"] == 0

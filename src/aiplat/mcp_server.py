@@ -448,16 +448,29 @@ def code_dependencies(
 
 @server.tool()
 def code_symbol_context(
-    symbol_id: str,
+    symbol_id: str = "",
     project: str = "",
     knowledge_limit: int = 5,
     edge_limit: int = 20,
+    symbol: str = "",
+    name: str = "",
 ) -> dict[str, Any]:
     """Символ, вызовы, знания и связи: renders, hook, route.
 
+    Принимает symbol_id или symbol/name (id, имя или file:line).
     symbol_found=false означает, что индекс изменился, а знания о символе
     сохранились; это не доказательство существования символа сейчас.
     """
+    reference = (symbol or name).strip()
+    if not symbol_id:
+        def action(service: Service) -> dict[str, Any]:
+            if not reference:
+                raise ValueError("нужен symbol_id, symbol или name")
+            return _symbol_context_ref(
+                service, reference, knowledge_limit, edge_limit
+            )
+
+        return _call(project, action)
     return _call(
         project,
         lambda service: _symbol_context(
@@ -510,24 +523,31 @@ def code_reindex(
 
 @server.tool()
 def task_create(
-    goal: str,
-    steps: list[dict[str, Any]],
+    goal: str = "",
+    steps: list[dict[str, Any]] | None = None,
     project: str = "",
     acceptance: str | None = None,
     max_attempts: int = 3,
     max_total_steps: int = 200,
+    title: str = "",
 ) -> dict[str, Any]:
     """Создать задачу с планом. steps: [{id,title,kind,depends_on,input,max_attempts}].
 
-    Задача создаётся в статусе pending; шаги выполняет агент через task_step.
+    goal можно передать как title. Задача создаётся в статусе pending; шаги
+    выполняет агент через task_step.
     """
-    return _call(
-        project,
-        lambda service: _task_create(
+    goal = (goal or title or "").strip()
+
+    def action(service: Service) -> dict[str, Any]:
+        if not goal:
+            raise ValueError("нужен goal или title")
+        if not steps:
+            raise ValueError("нужен steps: список шагов плана")
+        return _task_create(
             service, goal, steps, acceptance, max_attempts, max_total_steps
-        ),
-        create=True,
-    )
+        )
+
+    return _call(project, action, create=True)
 
 
 @server.tool()
@@ -540,6 +560,22 @@ def task_status(task_id: str = "", project: str = "") -> dict[str, Any]:
         project,
         lambda service: _task_view(service, _resolve_task_id(service, task_id)),
     )
+
+
+@server.tool()
+def task_get(task_id: str = "", project: str = "") -> dict[str, Any]:
+    """Прочитать задачу по id; алиас task_status (без id — последняя)."""
+    return task_status(task_id, project)
+
+
+@server.tool()
+def task_list(
+    project: str = "",
+    status: str = "",
+    limit: int = 20,
+) -> dict[str, Any]:
+    """Список задач проекта; status: pending|running|done|failed|cancelled."""
+    return _call(project, lambda service: _task_list(service, status, limit))
 
 
 @server.tool()
@@ -673,16 +709,24 @@ def memory_list(
 
 @server.tool()
 def memory_supersede(
-    knowledge_id: str,
-    statement: str,
+    knowledge_id: str = "",
+    statement: str = "",
     reason: str = "",
     kind: str = "",
     confirmed: bool | None = None,
     source_ref: str | None = None,
     meta: dict[str, Any] | None = None,
     project: str = "",
+    id: str = "",
+    text: str = "",
+    title: str = "",
 ) -> dict[str, Any]:
-    """Заменить знание новой формулировкой; старое станет stale."""
+    """Заменить знание новой формулировкой; старое станет stale.
+
+    id — алиас knowledge_id; text/title — алиасы statement.
+    """
+    knowledge_id = knowledge_id or id
+    statement = statement or text or title
     return _call(
         project,
         lambda service: _memory_supersede(
@@ -700,12 +744,14 @@ def memory_supersede(
 
 @server.tool()
 def memory_mark_stale(
-    knowledge_id: str,
+    knowledge_id: str = "",
     reason: str = "",
     superseded_by: str = "",
     project: str = "",
+    id: str = "",
 ) -> dict[str, Any]:
-    """Пометить знание устаревшим, не создавая замену."""
+    """Пометить знание устаревшим, не создавая замену. id — алиас knowledge_id."""
+    knowledge_id = knowledge_id or id
     return _call(
         project,
         lambda service: _memory_mark_stale(
@@ -716,7 +762,7 @@ def memory_mark_stale(
 
 @server.tool()
 def memory_add(
-    statement: str,
+    statement: str = "",
     project: str = "",
     kind: str = "fact",
     confirmed: bool = False,
@@ -724,14 +770,17 @@ def memory_add(
     symbol_id: str | None = None,
     meta: dict[str, Any] | None = None,
     decision_id: str = "",
+    title: str = "",
+    text: str = "",
 ) -> dict[str, Any]:
     """Сохранить знание. По умолчанию — гипотеза; confirmed=true только для проверенного.
 
-    `meta` сохраняется как есть; `decision_id` дублируется в `meta.decision_id`.
-    Если подтверждённое решение с тем же `decision_id` уже есть, новая
-    формулировка заменяет его через supersede, а точный дубль возвращается
-    без новой записи.
+    statement можно передать как text или title. `meta` сохраняется как есть;
+    `decision_id` дублируется в `meta.decision_id`. Если подтверждённое решение
+    с тем же `decision_id` уже есть, новая формулировка заменяет его через
+    supersede, а точный дубль возвращается без новой записи.
     """
+    statement = statement or text or title
     return _call(
         project,
         lambda service: _memory_add(
@@ -1214,6 +1263,33 @@ def _memory_mark_stale(
     return payload
 
 
+def _symbol_context_ref(
+    service: Service,
+    reference: str,
+    knowledge_limit: int,
+    edge_limit: int,
+) -> dict[str, Any]:
+    resolved = service.intel.resolve_reference(service.project.id, reference)
+    if "symbol" in resolved:
+        return _symbol_context(
+            service, resolved["symbol"]["id"], knowledge_limit, edge_limit
+        )
+    return {
+        "symbol_id": reference,
+        "match": resolved.get("match", "not_found"),
+        "candidates": resolved.get("candidates", []),
+        "symbol_found": False,
+        "symbol": None,
+        "callers": [],
+        "callees": [],
+        "knowledge": [],
+        "knowledge_count": 0,
+        "knowledge_returned": 0,
+        "stale_knowledge_count": 0,
+        "knowledge_limit": knowledge_limit,
+    }
+
+
 def _symbol_context(
     service: Service,
     symbol_id: str,
@@ -1339,6 +1415,38 @@ def _resolve_step_id(service: Service, task_id: str, step_id: str) -> str:
             )
         return step.id
     raise KeyError(f"шаг не найден: {step_id}")
+
+
+def _task_list(service: Service, status: str, limit: int) -> dict[str, Any]:
+    wanted = (status or "").strip().lower()
+    valid = {item.value for item in TaskStatus}
+    if wanted and wanted not in valid:
+        raise ValueError(
+            "status должен быть pending, running, done, failed или cancelled"
+        )
+    tasks = service.repo.list_tasks(service.project.id)
+    if wanted:
+        tasks = [task for task in tasks if task.status.value == wanted]
+    tasks.sort(key=lambda task: (task.created_at, task.id), reverse=True)
+    limit = min(max(limit, 1), MAX_LIMIT)
+    shown = tasks[:limit]
+    return {
+        "count": len(shown),
+        "total": len(tasks),
+        "truncated": len(tasks) > len(shown),
+        "tasks": [
+            {
+                "id": task.id,
+                "goal": task.goal,
+                "status": task.status.value,
+                "acceptance": task.acceptance,
+                "error": task.error,
+                "created_at": task.created_at,
+                "updated_at": task.updated_at,
+            }
+            for task in shown
+        ],
+    }
 
 
 def _task_view(service: Service, task_id: str) -> dict[str, Any]:

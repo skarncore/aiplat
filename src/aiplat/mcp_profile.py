@@ -34,6 +34,8 @@ TASK_TOOLS = frozenset(
     {
         "task_create",
         "task_status",
+        "task_get",
+        "task_list",
         "task_step",
         "task_recover",
         "task_cancel",
@@ -72,7 +74,8 @@ DEFAULT_PROFILE = "auto"
 PROFILE_INSTRUCTIONS: dict[str, str] = {
     "all": (
         "Локальный анализ кода и память проекта. Символ можно передать в "
-        "code_callers/code_callees/code_trace по id, имени или file:line. "
+        "code_callers/code_callees/code_trace/code_symbol_context по id, имени "
+        "или file:line. "
         "Поиск — code_find_symbol (camelCase и snake_case), срез — "
         "code_symbol_context: символ, вызовы и знания. Ответы ограничены по "
         "размеру. Связи с "
@@ -84,7 +87,8 @@ PROFILE_INSTRUCTIONS: dict[str, str] = {
         "Память и задачи проекта. Инструменты графа кода в этом проекте "
         "недоступны: нет поддерживаемых исходников. Состояние смотри через "
         "code_project_info и code_index_status, решения сохраняй через memory_add, "
-        "поиск — memory_search, задачи — task_create/task_status/task_step."
+        "поиск — memory_search, задачи — task_create/task_status/task_step, "
+        "список задач — task_list."
     ),
     "memory": (
         "Долговременная память проекта. Инструменты графа кода и задач "

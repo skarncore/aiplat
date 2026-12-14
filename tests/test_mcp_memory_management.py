@@ -215,3 +215,37 @@ def test_memory_search_morphology_and_synonym(tmp_path):
         assert "Каталоги репозитория описаны в docs" in statements
 
     _call(root, scenario)
+
+
+def test_memory_argument_aliases(tmp_path):
+    root = _prepare(tmp_path)
+
+    async def scenario(session):
+        added = _data(
+            await session.call_tool(
+                "memory_add", {"title": "Факт из title", "confirmed": False}
+            )
+        )
+        replaced = _data(
+            await session.call_tool(
+                "memory_supersede",
+                {"id": added["data"]["id"], "text": "Факт заменён"},
+            )
+        )
+        staled = _data(
+            await session.call_tool(
+                "memory_mark_stale",
+                {"id": replaced["data"]["id"], "reason": "тест"},
+            )
+        )
+        return added, replaced, staled
+
+    added, replaced, staled = _call(root, scenario)
+
+    assert added["ok"] is True
+    assert added["data"]["statement"] == "Факт из title"
+    assert replaced["ok"] is True
+    assert replaced["data"]["statement"] == "Факт заменён"
+    assert replaced["data"]["superseded"] == added["data"]["id"]
+    assert staled["ok"] is True
+    assert staled["data"]["marked_stale"] is True

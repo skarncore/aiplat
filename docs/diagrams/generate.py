@@ -304,7 +304,7 @@ def logical() -> str:
             BLUE_FILL,
             [
                 ("CLI", ("index · status · find", "callers · trace · memory")),
-                ("MCP-сервер", ("stdio · 23 инструмента", "JSON: ok / error")),
+                ("MCP-сервер", ("stdio · 25 инструментов", "JSON: ok / error")),
                 ("Автоиндексация", ("AIPLAT_AUTO_INDEX=1", "блокировка state.db.lock")),
             ],
             110,
@@ -637,7 +637,7 @@ def c4_context() -> str:
     b.append(rect(460, 270, 580, 280, fill=BLUE_FILL, stroke=BLUE, rx=18, width=1.6))
     b.append(box(490, 300, 520, 90, "aiplat", ("CLI · MCP · локальное ядро", "граф · память · задачи · context pack"), stroke=BLUE, title_color=BLUE, title_size=24))
     b.append(box(490, 410, 250, 110, "CLI", ("index · status · find", "memory · task · context"), stroke=BLUE))
-    b.append(box(760, 410, 250, 110, "MCP-сервер", ("stdio · 23 инструмента", "JSON: ok / error"), stroke=BLUE))
+    b.append(box(760, 410, 250, 110, "MCP-сервер", ("stdio · 25 инструментов", "JSON: ok / error"), stroke=BLUE))
     b.append(cylinder(560, 620, 360, 140, "SQLite · state.db", ("projects · tasks · steps", "knowledge · code graph", "WAL · .lock")))
 
     # Внешние системы справа.
