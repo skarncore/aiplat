@@ -3,6 +3,15 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Fixed
+
+- Шаблон интеграции OpenCode: `instructions` указывает
+  `~/.config/opencode/aiplat-rules.md`, а не относительный `aiplat-rules.md`.
+  Относительный путь искался от каталога проекта и молча пропускался,
+  поэтому глобальные правила не загружались и граф не вызывался.
+
 ## [1.3.1] — 2026-12-13
 
 ### Fixed

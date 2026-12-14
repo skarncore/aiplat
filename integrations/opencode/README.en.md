@@ -58,6 +58,10 @@ validates JSONC and installs:
 
 Existing files are saved as `*.bak.<date>` before replacement.
 
+The `instructions` path must use `~/` or be absolute: a relative path is
+resolved from the project directory, not from `~/.config/opencode`, and is
+silently skipped.
+
 ## Permission logic
 
 `permissions` rules are read top to bottom; **the last match wins**:
