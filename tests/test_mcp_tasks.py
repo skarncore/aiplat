@@ -348,3 +348,36 @@ def test_task_get_and_list_with_title_alias(tmp_path):
     assert listed["data"]["tasks"][0]["id"] == task_id
     assert pending["data"]["total"] == 1
     assert done["data"]["total"] == 0
+
+
+def test_task_complete_accepts_string_result(tmp_path):
+    root = _prepare(tmp_path)
+
+    async def scenario(session):
+        created = _data(
+            await session.call_tool(
+                "task_create",
+                {"goal": "Строковый результат", "steps": [{"id": "one"}]},
+            )
+        )
+        task_id = created["data"]["task"]["id"]
+        await session.call_tool(
+            "task_step",
+            {"task_id": task_id, "step_id": "one", "action": "start"},
+        )
+        await session.call_tool(
+            "task_step",
+            {"task_id": task_id, "step_id": "one", "action": "complete"},
+        )
+        return _data(
+            await session.call_tool(
+                "task_complete",
+                {"task_id": task_id, "summary": "Готово", "result": "строкой"},
+            )
+        )
+
+    completed = _call(root, scenario)
+
+    assert completed["ok"] is True
+    assert completed["data"]["task"]["status"] == "done"
+    assert completed["data"]["result"]["result"] == {"value": "строкой"}

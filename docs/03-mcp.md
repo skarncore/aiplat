@@ -99,13 +99,13 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | Инструмент | Аргументы | Назначение |
 | --- | --- | --- |
 | `code_project_info` | `project?`, `full?` | корень, язык, метаданные индекса, покрытие, `resolution_rate` и `internal_resolution_rate`, число недостающих файлов; по умолчанию classpath кратко |
-| `code_find_symbol` | `name`, `query?`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени; `query` — совместимый алиас `name` |
+| `code_find_symbol` | `name`, `query?`, `project?`, `kind?`, `limit?` | поиск символа по имени/полному имени; `query` — совместимый алиас `name`; результат `{count, symbols, items}` (`items` — алиас `symbols`) |
 | `code_definition` | `file`, `line`, `project?` | определение по позиции |
-| `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя или `file:line`; только `exact`-рёбра, `unresolved_references` (с учётом `scope`) и счётчики `scopes`/`unresolved_scopes` |
+| `code_callers` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кто вызывает; `symbol` — id, имя, `file:line` или путь к файлу (кандидаты); только `exact`-рёбра, `unresolved_references` (с учётом `scope`) и счётчики `scopes`/`unresolved_scopes` |
 | `code_callees` | `symbol_id?`, `symbol?`, `scope?`, `project?`, `limit?` | кого вызывает; `summary` по `exact`/`unresolved`/`external`, `scopes` |
 | `code_trace` | `symbol_id?`, `symbol?`, `project?`, `direction?`, `depth?`, `limit?` | цепочка вызовов |
 | `code_dependencies` | `project?`, `file?`, `module?`, `limit?` | импорты и связи |
-| `code_symbol_context` | `symbol_id?`, `symbol?`, `name?`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `route`, `extends`, `implements`); `symbol`/`name` — id, имя или `file:line` |
+| `code_symbol_context` | `symbol_id?`, `symbol?`, `name?`, `project?`, `knowledge_limit?`, `edge_limit?` | символ, вызовы, знания и связи `relations_out`/`relations_in` (`renders`, `hook`, `route`, `extends`, `implements`); `symbol`/`name` — id, имя, `file:line` или путь к файлу (возвращает кандидатов файла с `hint`) |
 | `code_index_status` | `project?`, `full?` | метаданные, обнаружение изменений, покрытие, `resolution_rate` и `internal_resolution_rate`; по умолчанию classpath и списки изменений краткие |
 | `code_reindex` | `project?`, `classpath?`, `language?`, `incremental?`, `source_roots?` | no-op / частичное обновление / полная переиндексация; создаёт state, если его нет |
 | `task_create` | `goal?`, `title?`, `steps`, `project?`, `acceptance?`, `max_attempts?`, `max_total_steps?` | создать задачу и план; `title` — алиас `goal` |
@@ -115,7 +115,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `task_step` | `task_id`, `step_id`, `action`, `project?`, `output?`, `error?`, `reason?` | переход шага |
 | `task_recover` | `task_id`, `project?` | вернуть прерванные шаги |
 | `task_cancel` | `task_id`, `project?`, `reason?` | отменить задачу; пишет результат `outcome=cancelled` |
-| `task_complete` | `task_id?`, `summary`, `result?`, `acceptance_met?`, `acceptance_note?`, `project?` | записать результат и закрыть задачу, если все шаги терминальны |
+| `task_complete` | `task_id?`, `summary`, `result?`, `acceptance_met?`, `acceptance_note?`, `project?` | записать результат и закрыть задачу, если все шаги терминальны; не-объект `result` оборачивается в `{"value": ...}` |
 | `task_result` | `task_id?`, `history?`, `limit?`, `project?` | последний результат или история ревизий |
 | `memory_search` | `query?`, `symbol_id?`, `project?`, `limit?`, `include_stale?` | знания проекта или символа |
 | `memory_add` | `statement?`, `text?`, `title?`, `symbol_id?`, `project?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `decision_id?` | сохранить знание; `text`/`title` — алиасы `statement`; `meta` и `decision_id` фиксируют происхождение |
@@ -349,6 +349,7 @@ task_result({"task_id": "task_...", "history": true})
   терминальны; иначе ошибка со списком `open_steps`;
 - для уже `done` добавляется новая ревизия, статус не меняется;
 - `summary` обязателен (≤2000 символов), `result` — JSON-объект (≤64 КиБ);
+  строка/список/число в `result` оборачиваются в `{"value": ...}`;
 - `acceptance_met` — `true`, `false` или `null` («не проверялось»);
 - `task_cancel`, `task_fail` и тупик плана пишут результат автоматически:
   `outcome=cancelled|failed`, `source=engine`;

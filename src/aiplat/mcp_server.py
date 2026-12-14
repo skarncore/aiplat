@@ -457,7 +457,8 @@ def code_symbol_context(
 ) -> dict[str, Any]:
     """Символ, вызовы, знания и связи: renders, hook, route.
 
-    Принимает symbol_id или symbol/name (id, имя или file:line).
+    Принимает symbol_id или symbol/name: id, имя, file:line или путь к файлу.
+    Для пути к файлу без строки возвращаются кандидаты-символы этого файла.
     symbol_found=false означает, что индекс изменился, а знания о символе
     сохранились; это не доказательство существования символа сейчас.
     """
@@ -617,16 +618,19 @@ def task_cancel(task_id: str, project: str = "", reason: str = "") -> dict[str, 
 def task_complete(
     task_id: str = "",
     summary: str = "",
-    result: dict[str, Any] | None = None,
+    result: Any = None,
     acceptance_met: bool | None = None,
     acceptance_note: str = "",
     project: str = "",
 ) -> dict[str, Any]:
     """Зафиксировать результат задачи.
 
+    result — JSON-объект; строка, список или число оборачиваются в {"value": ...}.
     Для незавершённой задачи требует, чтобы все шаги были терминальны. Для
     done добавляет ревизию результата, не меняя статус.
     """
+    if result is not None and not isinstance(result, dict):
+        result = {"value": result}
     return _call(
         project,
         lambda service: _task_complete(
@@ -800,7 +804,8 @@ def memory_add(
 
 
 def _found(symbols: list[dict[str, Any]]) -> dict[str, Any]:
-    return {"count": len(symbols), "symbols": symbols}
+    # items — совместимый алиас symbols: агенты в Code Mode часто читают items.
+    return {"count": len(symbols), "symbols": symbols, "items": symbols}
 
 
 def _definition(service: Service, file: str, line: int) -> dict[str, Any]:
@@ -1274,10 +1279,11 @@ def _symbol_context_ref(
         return _symbol_context(
             service, resolved["symbol"]["id"], knowledge_limit, edge_limit
         )
-    return {
+    candidates = resolved.get("candidates", [])
+    payload: dict[str, Any] = {
         "symbol_id": reference,
         "match": resolved.get("match", "not_found"),
-        "candidates": resolved.get("candidates", []),
+        "candidates": candidates,
         "symbol_found": False,
         "symbol": None,
         "callers": [],
@@ -1288,6 +1294,14 @@ def _symbol_context_ref(
         "stale_knowledge_count": 0,
         "knowledge_limit": knowledge_limit,
     }
+    if resolved.get("file"):
+        payload["file"] = resolved["file"]
+        payload["candidates_total"] = resolved.get("total", len(candidates))
+    if candidates:
+        payload["hint"] = (
+            "выберите symbol из candidates и передайте его id или file:line"
+        )
+    return payload
 
 
 def _symbol_context(

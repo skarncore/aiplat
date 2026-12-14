@@ -264,3 +264,22 @@ def test_symbol_context_requires_reference(tmp_path):
     assert unknown["symbol_found"] is False
     assert unknown["match"] == "not_found"
     assert unknown["candidates"] == []
+
+
+def test_symbol_context_accepts_file_path(tmp_path):
+    root, _, _ = _prepare(tmp_path)
+
+    async def scenario(session):
+        result = await session.call_tool(
+            "code_symbol_context", {"symbol": "src/demo.py"}
+        )
+        return result
+
+    payload = _data(_call(root, scenario))["data"]
+
+    assert payload["match"] == "file"
+    assert payload["file"] == "src/demo.py"
+    assert payload["symbol_found"] is False
+    assert payload["candidates_total"] >= 2
+    assert "save" in {item["name"] for item in payload["candidates"]}
+    assert "hint" in payload

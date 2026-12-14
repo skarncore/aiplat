@@ -3,6 +3,24 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Added
+
+- `code_find_symbol` дублирует список результатов под ключом `items` (алиас
+  `symbols`). В живых сессиях агент в Code Mode читал `data.items`, получал
+  `undefined` и молча терял результат 9 вызовов из 10 graph-вызовов.
+- `code_symbol_context`, `code_callers`, `code_callees`, `code_trace` принимают
+  путь к файлу без строки: возвращаются `candidates`-символы этого файла
+  (`match="file"`), символ с именем файла (`TitlePage.tsx` → `TitlePage`) идёт
+  первым, в ответе есть `file`, `candidates_total` и `hint`.
+
+### Fixed
+
+- `task_complete` принимает не только JSON-объект в `result`: строка, список
+  или число оборачиваются в `{"value": ...}`. В живой сессии `result`-строка
+  давала `Invalid arguments: Expected object | null`.
+
 ## [1.4.0] — 2026-12-15
 
 ### Added

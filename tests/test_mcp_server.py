@@ -123,6 +123,7 @@ def test_find_symbol_and_callers_over_stdio(tmp_path):
     found = _data(found_result)
     assert found["ok"] is True
     assert [item["id"] for item in found["data"]["symbols"]] == [CREATE_USER]
+    assert found["data"]["items"] == found["data"]["symbols"]
 
     by_query = _data(query_result)
     assert by_query["ok"] is True

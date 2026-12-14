@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import deque
+from pathlib import PurePosixPath
 from typing import Any
 
 from ..storage import Database
@@ -125,10 +126,11 @@ class CodeIntel:
     def resolve_reference(
         self, project_id: str, reference: str, *, candidate_limit: int = 5
     ) -> dict[str, Any]:
-        """Найти символ по id, имени или ``file:line``.
+        """Найти символ по id, имени, ``file:line`` или пути к файлу.
 
         Неоднозначность не разрешается угадыванием: возвращаются кандидаты,
-        чтобы агент выбрал сам.
+        чтобы агент выбрал сам. Путь к файлу даёт кандидатов-символов этого
+        файла; совпадение с именем файла (TitlePage.tsx → TitlePage) идёт первым.
         """
         ref = (reference or "").strip()
         if not ref:
@@ -140,6 +142,29 @@ class CodeIntel:
             if symbol is not None:
                 return {"match": "position", "symbol": symbol}
             return {"match": "not_found", "candidates": []}
+
+        if "/" in ref or "\\" in ref or "." in ref:
+            rows = self.file_symbols(project_id, ref, limit=MAX_LIMIT)
+            if rows:
+                stem = PurePosixPath(ref.replace("\\", "/")).stem.lower()
+
+                def rank(item: dict[str, Any]) -> int:
+                    exact = item["name"].lower() == stem
+                    if exact and item["kind"] not in ("module", "field"):
+                        return 0
+                    if exact:
+                        return 1
+                    return 2 if item["kind"] != "field" else 3
+
+                ordered = sorted(
+                    rows, key=lambda item: (rank(item), item["lines"][0])
+                )
+                return {
+                    "match": "file",
+                    "file": ref,
+                    "candidates": ordered[: max(candidate_limit, 1)],
+                    "total": len(ordered),
+                }
 
         symbol = self.get_symbol(project_id, ref)
         if symbol is not None:

@@ -117,3 +117,33 @@ def test_callees_reports_summary(tmp_path, repo):
     assert result["match"] == "name"
     assert result["summary"]["exact"] == 1
     assert result["summary"]["external"] == 0
+
+
+def test_callers_returns_file_candidates_for_bare_path(tmp_path, repo):
+    _, _, _, service = _prepare(tmp_path, repo)
+
+    result = _callers(service, "", 20, "src/demo.py")
+
+    assert result["match"] == "file"
+    assert result["count"] == 0
+    names = {item["name"] for item in result["candidates"]}
+    assert {"TrackCard", "demo"} <= names
+
+
+def test_file_reference_prefers_symbol_matching_file_name(tmp_path, repo):
+    root = tmp_path / "file-ref"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "widget.py").write_text(
+        "def helper():\n    return 1\n\n\nclass Widget:\n    pass\n",
+        encoding="utf-8",
+    )
+    project = repo.create_project("file-ref", str(root))
+    CodeIndexRepository(repo.db).replace(project.id, PythonAdapter().index(root))
+    intel = CodeIntel(repo.db)
+
+    resolved = intel.resolve_reference(project.id, "src/widget.py")
+
+    assert resolved["match"] == "file"
+    assert resolved["file"] == "src/widget.py"
+    assert resolved["candidates"][0]["name"] == "Widget"
+    assert "helper" in {item["name"] for item in resolved["candidates"]}
