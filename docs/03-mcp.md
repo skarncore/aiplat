@@ -112,14 +112,14 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `task_status` | `task_id?`, `project?` | шаги, `ready`, счётчики, результат, `result_missing`, `acceptance_pending`, события |
 | `task_get` | `task_id?`, `project?` | прочитать задачу по id; алиас `task_status`, без id — последняя |
 | `task_list` | `status?`, `limit?`, `project?` | список задач с фильтром `pending`/`running`/`done`/`failed`/`cancelled` |
-| `task_step` | `task_id`, `step_id`, `action`, `project?`, `output?`, `error?`, `reason?` | переход шага |
+| `task_step` | `task_id`, `step_id`, `action`, `project?`, `output?`, `error?`, `reason?` | переход шага; не-объект `output` оборачивается в `{"value": ...}` |
 | `task_recover` | `task_id`, `project?` | вернуть прерванные шаги |
 | `task_cancel` | `task_id`, `project?`, `reason?` | отменить задачу; пишет результат `outcome=cancelled` |
 | `task_complete` | `task_id?`, `summary`, `result?`, `acceptance_met?`, `acceptance_note?`, `project?` | записать результат и закрыть задачу, если все шаги терминальны; не-объект `result` оборачивается в `{"value": ...}` |
 | `task_result` | `task_id?`, `history?`, `limit?`, `project?` | последний результат или история ревизий |
 | `memory_search` | `query?`, `symbol_id?`, `project?`, `limit?`, `include_stale?` | знания проекта или символа |
 | `memory_add` | `statement?`, `text?`, `title?`, `symbol_id?`, `project?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `decision_id?` | сохранить знание; `text`/`title` — алиасы `statement`; `meta` и `decision_id` фиксируют происхождение |
-| `memory_get` | `knowledge_id`, `project?` | одно знание по id |
+| `memory_get` | `knowledge_id?`, `id?`, `project?` | одно знание по id; `id` — алиас `knowledge_id` |
 | `memory_list` | `kind?`, `status?`, `decision_id?`, `source_ref?`, `limit?`, `include_stale?`, `project?` | список знаний с фильтрами |
 | `memory_supersede` | `knowledge_id?`, `id?`, `statement?`, `text?`, `title?`, `reason?`, `kind?`, `confirmed?`, `source_ref?`, `meta?`, `project?` | заменить знание; старое станет `stale`; `id` — алиас `knowledge_id`, `text`/`title` — `statement` |
 | `memory_mark_stale` | `knowledge_id?`, `id?`, `reason?`, `superseded_by?`, `project?` | пометить устаревшим без замены; `id` — алиас `knowledge_id` |

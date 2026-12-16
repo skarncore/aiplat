@@ -585,15 +585,18 @@ def task_step(
     step_id: str,
     action: str,
     project: str = "",
-    output: dict[str, Any] | None = None,
+    output: Any = None,
     error: str | None = None,
     reason: str | None = None,
 ) -> dict[str, Any]:
     """Переход шага: start|complete|fail|skip.
 
     start атомарно захватывает готовый шаг и учитывает попытку до работы.
-    complete принимает output, fail — error, skip — reason.
+    complete принимает output (объект; строка, список или число оборачиваются
+    в {"value": ...}), fail — error, skip — reason.
     """
+    if output is not None and not isinstance(output, dict):
+        output = {"value": output}
     return _call(
         project,
         lambda service: _task_step(
@@ -676,14 +679,18 @@ def memory_search(
 
 
 @server.tool()
-def memory_get(knowledge_id: str, project: str = "") -> dict[str, Any]:
-    """Прочитать одно знание по id."""
-    return _call(
-        project,
-        lambda service: service.memory.get(
-            service.project.id, knowledge_id.strip()
-        ).to_dict(),
-    )
+def memory_get(
+    knowledge_id: str = "", project: str = "", id: str = ""
+) -> dict[str, Any]:
+    """Прочитать одно знание по id; id — алиас knowledge_id."""
+
+    def action(service: Service) -> dict[str, Any]:
+        ref = (knowledge_id or id).strip()
+        if not ref:
+            raise ValueError("для memory_get нужен knowledge_id")
+        return service.memory.get(service.project.id, ref).to_dict()
+
+    return _call(project, action)
 
 
 @server.tool()

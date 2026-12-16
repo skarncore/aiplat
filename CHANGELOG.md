@@ -3,7 +3,7 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
-## [Unreleased]
+## [1.4.1] — 2026-12-16
 
 ### Added
 
@@ -14,12 +14,17 @@
   путь к файлу без строки: возвращаются `candidates`-символы этого файла
   (`match="file"`), символ с именем файла (`TitlePage.tsx` → `TitlePage`) идёт
   первым, в ответе есть `file`, `candidates_total` и `hint`.
+- `memory_get` принимает `id` как алиас `knowledge_id`. В живых сессиях
+  агент 3 раза передал `id` и получил `Missing key: knowledge_id`.
 
 ### Fixed
 
 - `task_complete` принимает не только JSON-объект в `result`: строка, список
   или число оборачиваются в `{"value": ...}`. В живой сессии `result`-строка
   давала `Invalid arguments: Expected object | null`.
+- `task_step` так же принимает не-объект в `output`: строка, список или число
+  оборачиваются в `{"value": ...}`. В живой сессии `output`-строка давала
+  `Invalid arguments: Expected object | null`.
 
 ## [1.4.0] — 2026-12-15
 

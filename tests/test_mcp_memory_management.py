@@ -226,6 +226,9 @@ def test_memory_argument_aliases(tmp_path):
                 "memory_add", {"title": "Факт из title", "confirmed": False}
             )
         )
+        fetched = _data(
+            await session.call_tool("memory_get", {"id": added["data"]["id"]})
+        )
         replaced = _data(
             await session.call_tool(
                 "memory_supersede",
@@ -238,12 +241,15 @@ def test_memory_argument_aliases(tmp_path):
                 {"id": replaced["data"]["id"], "reason": "тест"},
             )
         )
-        return added, replaced, staled
+        return added, fetched, replaced, staled
 
-    added, replaced, staled = _call(root, scenario)
+    added, fetched, replaced, staled = _call(root, scenario)
 
     assert added["ok"] is True
     assert added["data"]["statement"] == "Факт из title"
+    assert fetched["ok"] is True
+    assert fetched["data"]["id"] == added["data"]["id"]
+    assert fetched["data"]["statement"] == "Факт из title"
     assert replaced["ok"] is True
     assert replaced["data"]["statement"] == "Факт заменён"
     assert replaced["data"]["superseded"] == added["data"]["id"]

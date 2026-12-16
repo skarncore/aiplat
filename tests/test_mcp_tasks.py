@@ -381,3 +381,38 @@ def test_task_complete_accepts_string_result(tmp_path):
     assert completed["ok"] is True
     assert completed["data"]["task"]["status"] == "done"
     assert completed["data"]["result"]["result"] == {"value": "строкой"}
+
+
+def test_task_step_accepts_string_output(tmp_path):
+    root = _prepare(tmp_path)
+
+    async def scenario(session):
+        created = _data(
+            await session.call_tool(
+                "task_create",
+                {"goal": "Строковый output", "steps": [{"id": "one"}]},
+            )
+        )
+        task_id = created["data"]["task"]["id"]
+        await session.call_tool(
+            "task_step",
+            {"task_id": task_id, "step_id": "one", "action": "start"},
+        )
+        return _data(
+            await session.call_tool(
+                "task_step",
+                {
+                    "task_id": task_id,
+                    "step_id": "one",
+                    "action": "complete",
+                    "output": "готово",
+                },
+            )
+        )
+
+    completed = _call(root, scenario)
+
+    assert completed["ok"] is True
+    step = completed["data"]["steps"][0]
+    assert step["status"] == "done"
+    assert step["output"] == {"value": "готово"}
