@@ -11,6 +11,8 @@ from aiplat.mcp_profile import (
     ALL_TOOLS,
     BASE_TOOLS,
     CODE_GRAPH_TOOLS,
+    GRAPH_TOOLS,
+    INFO_TOOLS,
     MEMORY_TOOLS,
     resolve_profile,
 )
@@ -54,6 +56,18 @@ def test_env_override_wins(tmp_path: Path, profile: str) -> None:
     assert resolve_profile(tmp_path, env={"AIPLAT_TOOLS": profile}) == profile
 
 
+def test_graph_profile_for_code_project(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+    assert resolve_profile(tmp_path, env={"AIPLAT_TOOLS": "graph"}) == "graph"
+
+
+def test_graph_profile_is_empty_for_docs_project(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# Документ\n", encoding="utf-8")
+
+    assert resolve_profile(tmp_path, env={"AIPLAT_TOOLS": "graph"}) == "none"
+
+
 def test_unknown_env_value_falls_back_to_auto(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -67,8 +81,12 @@ def test_profile_tool_sets_are_consistent() -> None:
     assert len(BASE_TOOLS) == 17
     assert len(ALL_TOOLS) == 25
     assert len(MEMORY_TOOLS) == 6
+    assert len(GRAPH_TOOLS) == 10
     assert not BASE_TOOLS & CODE_GRAPH_TOOLS
     assert ALL_TOOLS == BASE_TOOLS | CODE_GRAPH_TOOLS
+    assert GRAPH_TOOLS == CODE_GRAPH_TOOLS | INFO_TOOLS
+    assert not GRAPH_TOOLS & MEMORY_TOOLS
+    assert not CODE_GRAPH_TOOLS & BASE_TOOLS
 
 
 def _tool_names(root: Path, extra_env: dict[str, str] | None = None) -> set[str]:
@@ -163,3 +181,27 @@ def test_instructions_follow_memory_profile(tmp_path: Path) -> None:
     assert "memory_search" in text
     assert "task_create" not in text
     assert "code_find_symbol" not in text
+
+
+def test_server_exposes_only_graph_tools_for_graph_profile(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+    assert _tool_names(tmp_path, {"AIPLAT_TOOLS": "graph"}) == GRAPH_TOOLS
+
+
+def test_graph_profile_exposes_no_tools_for_docs_project(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# Документ\n", encoding="utf-8")
+
+    assert _tool_names(tmp_path, {"AIPLAT_TOOLS": "graph"}) == set()
+    text = _instructions(tmp_path, {"AIPLAT_TOOLS": "graph"})
+    assert "code_find_symbol" not in text
+
+
+def test_instructions_follow_graph_profile(tmp_path: Path) -> None:
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+
+    text = _instructions(tmp_path, {"AIPLAT_TOOLS": "graph"})
+
+    assert "code_find_symbol" in text
+    assert "ПОДКЛЮЧЕНЫ НАПРЯМУЮ" in text
+    assert "memory_add" not in text

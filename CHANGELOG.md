@@ -3,6 +3,22 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Added
+
+- Профиль MCP `AIPLAT_TOOLS=graph`: только 10 инструментов графа кода и
+  сведений о проекте (`code_find_symbol`, `code_definition`, `code_callers`,
+  `code_callees`, `code_trace`, `code_dependencies`, `code_symbol_context`,
+  `code_reindex`, `code_project_info`, `code_index_status`). В проекте без
+  исходников он превращается в пустой профиль `none`, чтобы отдельный сервер
+  `aiplat-graph` не занимал контекст модели. Инструкции профиля прямо
+  предписывают начинать исследование кода с графа.
+- В OpenCode граф можно подключить вторым сервером `aiplat-graph` с
+  `codemode: false`: его инструменты видны модели напрямую (≈1,5 тыс. токенов
+  схем на запрос), а память и задачи остаются в основном `aiplat` через Code
+  Mode.
+
 ## [1.4.1] — 2026-12-16
 
 ### Added

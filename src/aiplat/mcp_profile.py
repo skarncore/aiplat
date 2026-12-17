@@ -59,11 +59,16 @@ CODE_GRAPH_TOOLS = frozenset(
 
 BASE_TOOLS = MEMORY_TOOLS | TASK_TOOLS | INFO_TOOLS
 ALL_TOOLS = BASE_TOOLS | CODE_GRAPH_TOOLS
+GRAPH_TOOLS = CODE_GRAPH_TOOLS | INFO_TOOLS
 
 PROFILES: dict[str, frozenset[str]] = {
     "memory": MEMORY_TOOLS,
     "base": BASE_TOOLS,
     "all": ALL_TOOLS,
+    "graph": GRAPH_TOOLS,
+    # Пустой профиль: сервер aiplat-graph в документационном проекте
+    # подключается, но не занимает контекст инструментами графа.
+    "none": frozenset(),
 }
 
 ENV_VAR = "AIPLAT_TOOLS"
@@ -89,6 +94,23 @@ PROFILE_INSTRUCTIONS: dict[str, str] = {
         "code_project_info и code_index_status, решения сохраняй через memory_add, "
         "поиск — memory_search, задачи — task_create/task_status/task_step, "
         "список задач — task_list."
+    ),
+    "graph": (
+        "Граф кода проекта: только инструменты code_*. ИНСТРУМЕНТЫ ГРАФА "
+        "ПОДКЛЮЧЕНЫ НАПРЯМУЮ — вызывай их без search/execute. ПЕРЕД любым "
+        "чтением кода (read/grep/shell) найди символ через code_find_symbol "
+        "или code_symbol_context; связи и влияние изменений — code_callers, "
+        "code_callees, code_trace. read/grep — только после ответа графа "
+        "для проверки конкретной строки. Символ можно передать в "
+        "code_callers/code_callees/code_trace/code_symbol_context по id, "
+        "имени или file:line. Ответы ограничены по размеру. Связи с "
+        "resolution=external/unresolved или dispatch=interface не "
+        "доказывают рантайм-вызов: не выдавай их за факт. Перед запросами "
+        "проверяй code_index_status; при stale=true вызови code_reindex."
+    ),
+    "none": (
+        "В проекте нет поддерживаемых исходников: инструменты графа кода "
+        "недоступны. Память и задачи доступны через сервер aiplat."
     ),
     "memory": (
         "Долговременная память проекта. Инструменты графа кода и задач "
@@ -119,6 +141,8 @@ def resolve_profile(
     values = os.environ if env is None else env
     requested = (values.get(ENV_VAR) or DEFAULT_PROFILE).strip().lower()
 
+    if requested == "graph":
+        return "graph" if has_code_sources(root) else "none"
     if requested in PROFILES:
         return requested
     if requested != DEFAULT_PROFILE:

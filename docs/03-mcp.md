@@ -29,7 +29,7 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | `AIPLAT_AUTO_REINDEX` | `1`/`true`: при обращении обновлять устаревший индекс, если расхождений не больше 200 файлов; по умолчанию выключено |
 | `AIPLAT_INCLUDE_FIXTURES` | `1`/`true`: индексировать каталоги `fixtures`; по умолчанию они исключены |
 | `AIPLAT_TYPESCRIPT` | путь к пакету `typescript`; иначе поиск в проекте, `aiplat/ts` и глобальном npm |
-| `AIPLAT_TOOLS` | профиль инструментов: `auto` (по умолчанию), `memory`, `base`, `all`; см. «Профиль инструментов» |
+| `AIPLAT_TOOLS` | профиль инструментов: `auto` (по умолчанию), `memory`, `base`, `all`, `graph`; см. «Профиль инструментов» |
 | `AIPLAT_MAVEN_REPO` | локальный Maven-репозиторий; иначе `~/.m2/repository` или `localRepository` из `settings.xml` |
 | `AIPLAT_GRADLE_CACHE` | Gradle module cache; иначе `~/.gradle/caches/modules-2/files-2.1` |
 
@@ -45,12 +45,17 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 | --- | --- | --- |
 | `base` | исходников нет (документационный проект) | память (6), задачи (9), сведения о проекте (2) — всего 17 |
 | `all` | есть `.java`, `.py` или `.ts/.tsx/.js/.jsx` | все 25 |
+| `memory` | явно `AIPLAT_TOOLS=memory` | память (6) |
+| `graph` | явно `AIPLAT_TOOLS=graph` и есть исходники | граф кода и сведения о проекте (10): `code_find_symbol`, `code_definition`, `code_callers`, `code_callees`, `code_trace`, `code_dependencies`, `code_symbol_context`, `code_reindex`, `code_project_info`, `code_index_status` |
+| `none` | `AIPLAT_TOOLS=graph` в проекте без исходников | пусто (0 инструментов) |
 
-`AIPLAT_TOOLS=auto` (по умолчанию) выбирает между `base` и `all`; `memory`
-оставляет только инструменты памяти (6), `base` и `all` задают профиль явно.
-Неизвестное значение даёт предупреждение в stderr и откат к `auto`.
-Инструкции сервера тоже зависят от профиля: в `base` и `memory` они не
-предлагают скрытые инструменты графа.
+`AIPLAT_TOOLS=auto` (по умолчанию) выбирает между `base` и `all`; `memory`,
+`base`, `graph` задают профиль явно. `AIPLAT_TOOLS=graph` в документационном
+проекте даёт пустой профиль `none`: отдельный сервер графа подключается, но
+не занимает контекст модели. Неизвестное значение даёт предупреждение в stderr
+и откат к `auto`. Инструкции сервера тоже зависят от профиля: в `base` и
+`memory` они не предлагают скрытые инструменты графа, а `graph` прямо
+предлагает начать исследование кода с `code_find_symbol`/`code_symbol_context`.
 
 Профиль фиксируется при запуске процесса. Если в документационном проекте
 появился код или изменился `AIPLAT_TOOLS`, переподключите MCP-сервер (или
@@ -90,6 +95,48 @@ python -m aiplat.mcp_server --root <path> --db <path>/state.db
 и индексирует этот каталог, поэтому OpenCode можно запускать в любом проекте
 без ручного `aiplat index`. С учётом профиля инструменты появляются у агента
 как `aiplat_<tool>` (в Code Mode — `tools.aiplat.<tool>`).
+
+### Приоритет графа: отдельный сервер без Code Mode
+
+Чтобы графовые инструменты были видны модели напрямую (и раньше `read`/`grep`),
+добавьте второй сервер с профилем `graph` и `codemode: false`:
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "aiplat": {
+        "type": "local",
+        "command": ["/абсолютный/путь/aiplat/.venv/bin/python", "-m", "aiplat.mcp_server"],
+        "cwd": ".",
+        "environment": {
+          "PYTHONPATH": "/абсолютный/путь/aiplat/src",
+          "AIPLAT_AUTO_INDEX": "1"
+        },
+        "timeout": { "execution": 600000 }
+      },
+      "aiplat-graph": {
+        "type": "local",
+        "codemode": false,
+        "command": ["/абсолютный/путь/aiplat/.venv/bin/python", "-m", "aiplat.mcp_server"],
+        "cwd": ".",
+        "environment": {
+          "PYTHONPATH": "/абсолютный/путь/aiplat/src",
+          "AIPLAT_AUTO_INDEX": "1",
+          "AIPLAT_AUTO_REINDEX": "1",
+          "AIPLAT_TOOLS": "graph"
+        },
+        "timeout": { "execution": 600000 }
+      }
+    }
+  }
+}
+```
+
+Первый сервер отвечает за память, задачи и полный набор в Code Mode; второй
+отдаёт только 10 инструментов графа и сведений о проекте (≈1,5 тыс. токенов
+в схемах на запрос) и не подключает их в документационных проектах. Это
+дешевле, чем `codemode: false` для всех 25 инструментов (≈3,9 тыс. токенов).
 
 После обновления кода сервера нужно переподключить MCP-сервер: долгоживущий
 процесс держит старую версию модуля в памяти.
