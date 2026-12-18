@@ -20,7 +20,7 @@ export function resolveProjectRoot(options, baseDirectory) {
   if (!options || !options.root) return ""
   return path.resolve(baseDirectory, String(options.root))
 }
-const CODE_FILE = /\.(py|java|ts|tsx|js|jsx|go|rs|rb|php|cs|cpp|c|h)$/
+const CODE_FILE = /\.(py|java|kt|kts|ts|tsx|js|jsx|go|rs|rb|php|cs|cpp|c|h)$/
 const REINDEX_DELAY_MS = 3000
 const BRIEF_TTL_MS = 60_000
 const PACK_TTL_MS = 30 * 60_000
@@ -33,17 +33,28 @@ function renderBrief(data) {
 
   if (index.mode === "docs") {
     lines.push("aiplat: docs-only, граф кода не нужен")
+    lines.push(
+      "правило: граф не нужен; решение → memory_add; 3+ шага → task_create"
+    )
   } else {
     const coverage =
       typeof index.coverage === "number" ? index.coverage.toFixed(2) : "?"
+    const resolutionValue =
+      typeof index.internal_resolution_rate === "number"
+        ? index.internal_resolution_rate
+        : index.resolution_rate
     const resolution =
-      typeof index.resolution_rate === "number"
-        ? index.resolution_rate.toFixed(2)
-        : "?"
+      typeof resolutionValue === "number" ? resolutionValue.toFixed(2) : "?"
     lines.push(
       `aiplat: ${index.language || "?"}, файлов ${index.files || 0}, ` +
         `покрытие ${coverage}, resolution ${resolution}, ` +
         `stale ${index.stale ? "да" : "нет"}`
+    )
+    lines.push(
+      "правило: ПЕРЕД read/grep/shell по коду — граф (code_find_symbol / " +
+        "code_symbol_context / code_callers сервера aiplat-graph, напрямую); " +
+        "read/grep только после ответа графа; решение → memory_add; " +
+        "3+ шага → task_create"
     )
   }
 
@@ -65,9 +76,6 @@ function renderBrief(data) {
     lines.push(`решение ${decision.id || ""}: ${compact(decision.statement, 140)}`)
   }
 
-  lines.push(
-    "правило: структурный вопрос → граф; решение → memory_add; 3+ шага → task_create"
-  )
   return lines.join("\n").slice(0, 1200)
 }
 

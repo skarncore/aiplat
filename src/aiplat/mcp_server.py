@@ -203,14 +203,17 @@ def _needs_reindex(
         return True
     if status.get("mode") == "docs":
         counts = count_sources(root)
-        return counts["py"] + counts["java"] + counts["ts"] > 0
+        return counts["py"] + counts["java"] + counts["ts"] + counts["kt"] > 0
     if status.get("files", 0) == 0:
         return True
 
     # Язык мог быть выбран до появления кода (или до появления адаптера).
     detected = detect_language(root)
     current = status.get("language")
-    if current in ("java", "python", "typescript", "polyglot") and detected != current:
+    if (
+        current in ("java", "kotlin", "python", "typescript", "polyglot")
+        and detected != current
+    ):
         if detected == "polyglot" or current == "polyglot":
             return True
         counts = count_sources(root)

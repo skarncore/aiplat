@@ -115,6 +115,24 @@ test("hybrid adds tail, deterministic does not", () => {
   assert.match(hybrid, /понял/)
 })
 
+test("renderPack prefers internal resolution rate", () => {
+  const pack = {
+    ...strongPack,
+    must: {
+      ...strongPack.must,
+      project: {
+        language: "python",
+        coverage: 1,
+        resolution_rate: 0.2,
+        internal_resolution_rate: 0.85,
+        stale: false,
+      },
+    },
+  }
+  const text = renderPack(pack)
+  assert.match(text, /resolution 0\.85/)
+})
+
 test("renderPack includes task, files and tests", () => {
   const text = renderPack(strongPack)
   assert.match(text, /задача: task_1/)

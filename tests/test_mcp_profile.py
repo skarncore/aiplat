@@ -41,6 +41,19 @@ def test_java_source_gets_all_profile(tmp_path: Path) -> None:
     assert resolve_profile(tmp_path, env={}) == "all"
 
 
+def test_kotlin_source_gets_all_profile(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "Main.kt").write_text("fun main() {}\n", encoding="utf-8")
+
+    assert resolve_profile(tmp_path, env={}) == "all"
+
+
+def test_graph_profile_for_kotlin_project(tmp_path: Path) -> None:
+    (tmp_path / "Main.kt").write_text("fun main() {}\n", encoding="utf-8")
+
+    assert resolve_profile(tmp_path, env={"AIPLAT_TOOLS": "graph"}) == "graph"
+
+
 def test_hidden_directories_do_not_count_as_sources(tmp_path: Path) -> None:
     (tmp_path / ".venv" / "lib").mkdir(parents=True)
     (tmp_path / ".venv" / "lib" / "helper.py").write_text("x = 1\n", encoding="utf-8")

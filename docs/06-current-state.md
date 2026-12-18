@@ -34,7 +34,7 @@
 | Версия | 1.5.0 |
 | MCP-инструментов | 25 |
 | Языки | Java, Kotlin, Python, TypeScript/JS, polyglot |
-| Тестов | 268 |
+| Тестов | 289 |
 | Схема SQLite | v6 |
 | Пакет | `aiplat-core` (PyPI) |
 | Лицензия | Apache-2.0 |
@@ -281,7 +281,7 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 
 ```sh
 cd ~/aiplat
-.venv/bin/python -m pytest -q          # 268 тестов
+.venv/bin/python -m pytest -q          # 289 тестов
 .venv/bin/aiplat --root <project> status   # язык, файлы, покрытие
 .venv/bin/aiplat --root <project> brief    # карточка проекта
 .venv/bin/aiplat --root <project> task result   # последний результат

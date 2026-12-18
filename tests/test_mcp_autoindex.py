@@ -181,6 +181,26 @@ def test_docs_project_reports_docs_mode(tmp_path):
     assert data["data"]["coverage"] is None
 
 
+def test_auto_index_kotlin_project(tmp_path):
+    root = tmp_path / "kotlin"
+    root.mkdir()
+    (root / "Main.kt").write_text(
+        "package demo\n\nclass Greeter {\n    fun greet(): String = \"hi\"\n}\n",
+        encoding="utf-8",
+    )
+
+    async def scenario(session):
+        return await session.call_tool("code_index_status", {})
+
+    data = _payload(_call(root, scenario))
+
+    assert data["ok"] is True
+    index = data["data"]["index"]
+    assert index["language"] == "kotlin"
+    assert index["files"] == 1
+    assert index["mode"] == "code"
+
+
 def test_auto_reindex_updates_stale_index(tmp_path, monkeypatch):
     root = tmp_path / "project"
     _write_project(root)

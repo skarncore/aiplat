@@ -195,9 +195,11 @@ export function renderPack(pack) {
   const lines = ["aiplat context pack"]
   const project = (pack.must || {}).project || {}
   if (project.language) {
+    const resolution =
+      project.internal_resolution_rate ?? project.resolution_rate ?? "?"
     lines.push(
       `проект: ${project.language}, coverage ${project.coverage ?? "?"}, ` +
-        `resolution ${project.resolution_rate ?? "?"}, stale ${project.stale ? "да" : "нет"}`
+        `resolution ${resolution}, stale ${project.stale ? "да" : "нет"}`
     )
   }
   const task = (pack.must || {}).task

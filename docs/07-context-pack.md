@@ -77,7 +77,7 @@ aiplat context pack --session <id> --task <task_id> --query "App" --budget 4000
 ```json
 {
   "must": {
-    "project": {"language": "...", "coverage": 1.0, "resolution_rate": 0.22, "stale": false},
+    "project": {"language": "...", "coverage": 1.0, "resolution_rate": 0.22, "internal_resolution_rate": 0.85, "stale": false},
     "task": {"goal": "...", "acceptance": "...", "open_steps": [...]},
     "constraints": [...],
     "open_questions": [...]
@@ -87,7 +87,7 @@ aiplat context pack --session <id> --task <task_id> --query "App" --budget 4000
   "symbols": [{"id": "...", "file": "src/app.py", "lines": [1, 40], "why": "query"}],
   "tests": ["tests/test_app.py"],
   "notes": ["..."],
-  "gaps": ["низкий resolution_rate=0.22: связи неполные"],
+  "gaps": ["низкий internal_resolution_rate=0.22: связи неполные"],
   "budget": {"limit_tokens": 4000, "estimated_tokens": 2800, "dropped": 2},
   "quality": {"degraded": false, "reasons": []}
 }

@@ -124,7 +124,12 @@ PROFILE_INSTRUCTIONS: dict[str, str] = {
 def has_code_sources(root: str | Path) -> bool:
     """Есть ли в проекте исходники, которые aiplat умеет индексировать."""
     counts = count_sources(Path(root))
-    return counts["java"] > 0 or counts["py"] > 0 or counts["ts"] > 0
+    return (
+        counts["java"] > 0
+        or counts["kt"] > 0
+        or counts["py"] > 0
+        or counts["ts"] > 0
+    )
 
 
 def resolve_profile(

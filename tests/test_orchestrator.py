@@ -226,3 +226,45 @@ def test_default_engine_executes_serially(repo, project, db):
 
     assert result.status is TaskStatus.DONE
     assert peak == 1
+
+
+def test_db_conn_waits_for_foreign_transaction(db):
+    started = threading.Event()
+    release = threading.Event()
+    reader_started = threading.Event()
+    reader_done = threading.Event()
+    observed = {}
+
+    def writer():
+        with db.transaction() as cur:
+            cur.execute(
+                "INSERT INTO schema_meta(key, value) VALUES ('lock_probe', '1') "
+                "ON CONFLICT(key) DO UPDATE SET value = '1'"
+            )
+            started.set()
+            release.wait(2)
+
+    def reader():
+        reader_started.set()
+        row = db.conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'lock_probe'"
+        ).fetchone()
+        observed["value"] = None if row is None else row["value"]
+        reader_done.set()
+
+    writer_thread = threading.Thread(target=writer)
+    writer_thread.start()
+    try:
+        assert started.wait(2)
+        reader_thread = threading.Thread(target=reader)
+        reader_thread.start()
+        assert reader_started.wait(2)
+        # Пока транзакция не завершена, прямой запрос через conn ждёт блокировку.
+        assert not reader_done.wait(0.05)
+        release.set()
+        writer_thread.join(2)
+        reader_thread.join(2)
+        assert observed["value"] == "1"
+    finally:
+        release.set()
+        writer_thread.join(2)

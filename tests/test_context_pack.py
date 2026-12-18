@@ -244,3 +244,38 @@ def test_context_pack_skips_missing_files_and_reports_gap(tmp_path):
     assert all(item["path"] != "pkg/deleted.py" for item in pack["files"])
     assert any("устаревший journal" in gap for gap in pack["gaps"])
     db.close()
+
+
+def test_context_pack_uses_internal_resolution_for_gaps(tmp_path):
+    root = tmp_path / "ext-pack"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "pkg" / "local.py").write_text(
+        "def helper():\n    return 1\n", encoding="utf-8"
+    )
+    (root / "pkg" / "app.py").write_text(
+        "import os\n"
+        "from uuid import uuid4\n"
+        "from pkg.local import helper\n\n\n"
+        "def run(obj):\n"
+        "    helper()\n"
+        "    obj.helper()\n"
+        "    uuid4()\n"
+        "    os.getenv('X')\n"
+        "    print('x')\n"
+        "    return 1\n",
+        encoding="utf-8",
+    )
+    db = Database(root / ".aiplat" / "state.db")
+    try:
+        project = TaskRepository(db).create_project("ext-pack", str(root))
+        reindex_project(db, project.id, root)
+
+        pack = build_pack(db, project.id, query="run", budget_tokens=4000)
+
+        project_view = pack["must"]["project"]
+        assert project_view["resolution_rate"] == 0.2
+        assert project_view["internal_resolution_rate"] == 0.5
+        assert not any("низкий resolution_rate" in gap for gap in pack["gaps"])
+    finally:
+        db.close()

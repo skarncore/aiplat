@@ -3,6 +3,25 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Fixed
+
+- Kotlin-проекты больше не принимаются за docs-only: `auto`-индексация,
+  `AIPLAT_TOOLS=graph` и автоиндексация MCP учитывают `.kt`/`.kts`, а плагин
+  OpenCode переиндексирует их по изменению файлов.
+- `brief`, context pack и handoff показывают `internal_resolution_rate`
+  (точность связей по своему коду), чтобы внешние вызовы не занижали оценку;
+  прежний `resolution_rate` сохранён для совместимости.
+- Документация приведена к текущему состоянию: `memory_supersede` и
+  `memory_mark_stale` доступны в MCP/CLI, `SCHEMA_VERSION = 6`.
+- Scope-фильтр `tests` больше не ловит `protest_handler.py`/`contest.py`:
+  шаблоны `LIKE` проверяют границы сегментов пути и экранируют `_`.
+- Прямые запросы через `Database.conn` сериализуются с транзакциями, поэтому
+  параллельные обработчики шагов не читают незавершённую транзакцию.
+- Fast-path проверки изменений файлов сравнивает mtime точно, без допуска
+  `1e-6`.
+
 ## [1.5.0] — 2026-12-17
 
 ### Added

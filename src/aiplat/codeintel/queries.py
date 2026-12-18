@@ -31,17 +31,25 @@ def _check_scope(scope: str | None) -> str | None:
 
 
 def _scope_sql(column: str) -> str:
-    """Классификация файла по пути: prod, test или docs."""
+    """Классификация файла по пути: prod, test или docs.
+
+    Шаблоны проверяют границы сегментов пути, а подчёркивания в ``LIKE``
+    экранированы: иначе ``protest_handler.py`` или ``inspect/a.py``
+    ошибочно попадали бы в тесты.
+    """
     return (
         "CASE "
         f"WHEN {column} LIKE 'docs/%' OR {column} LIKE '%/docs/%' "
         f"OR {column} LIKE 'doc/%' OR {column} LIKE '%/doc/%' THEN 'docs' "
         f"WHEN {column} LIKE 'tests/%' OR {column} LIKE '%/tests/%' "
         f"OR {column} LIKE 'test/%' OR {column} LIKE '%/test/%' "
-        f"OR {column} LIKE '__tests__/%' OR {column} LIKE '%/__tests__/%' "
-        f"OR {column} LIKE '%test_%' OR {column} LIKE '%_test.%' "
+        f"OR {column} LIKE '\\_\\_tests\\_\\_/%' ESCAPE '\\' "
+        f"OR {column} LIKE '%/\\_\\_tests\\_\\_/%' ESCAPE '\\' "
+        f"OR {column} LIKE 'test\\_%' ESCAPE '\\' "
+        f"OR {column} LIKE '%/test\\_%' ESCAPE '\\' "
+        f"OR {column} LIKE '%\\_test.%' ESCAPE '\\' "
         f"OR {column} LIKE '%.test.%' OR {column} LIKE '%.spec.%' "
-        f"OR {column} LIKE '%spec/%' THEN 'test' "
+        f"OR {column} LIKE 'spec/%' OR {column} LIKE '%/spec/%' THEN 'test' "
         "ELSE 'prod' END"
     )
 

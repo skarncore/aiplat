@@ -146,9 +146,13 @@ def cmd_brief(args) -> int:
         if now - updated > timedelta(days=14):
             old_pending += 1
     calls = int(index.get("calls") or 0)
-    resolution_rate = (
-        round(1 - int(index.get("unresolved_calls") or 0) / calls, 3)
-        if calls
+    external = int(index.get("external_calls") or 0)
+    unresolved = int(index.get("unresolved_calls") or 0)
+    resolution_rate = round(1 - unresolved / calls, 3) if calls else None
+    internal_calls = calls - external
+    internal_resolution_rate = (
+        round((calls - unresolved) / internal_calls, 3)
+        if internal_calls > 0
         else None
     )
 
@@ -174,6 +178,7 @@ def cmd_brief(args) -> int:
             "stale": bool(index.get("stale")),
             "coverage": _coverage(index, changes),
             "resolution_rate": resolution_rate,
+            "internal_resolution_rate": internal_resolution_rate,
         },
         "tasks": {
             "counts": counts,

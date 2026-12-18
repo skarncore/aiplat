@@ -111,7 +111,7 @@ pip install -e ".[dev,mcp]"
 # опционально: TypeScript/JavaScript-адаптер
 (cd ts && npm install)
 
-pytest -q                      # 268 тестов
+pytest -q                      # 289 тестов
 aiplat demo                    # демо-задача: план → шаги → чекпоинты → события
 ```
 
@@ -173,10 +173,10 @@ aiplat memory search --symbol demo.save
 
 `memory_add` в MCP создаёт `hypothesis` или `confirmed` (`confirmed=true`).
 CLI дополнительно принимает `--confidence`, `--source` и `--ref`. Замена
-версии — `SqliteMemory.supersede()`: новое знание добавляется, старое
-переходит в `stale` со ссылкой `superseded_by`. В MCP и CLI этот метод пока не
-выведен, поэтому через них можно добавить новую версию, но не связать её со
-старой автоматически.
+версии — `memory_supersede` в MCP или `aiplat memory supersede` в CLI: новое
+знание добавляется, старое переходит в `stale` со ссылкой `superseded_by`.
+Пометить знание устаревшим без замены можно через `memory_mark_stale` или
+`aiplat memory stale`.
 
 Дисциплина для проекта: одно `confirmed`-знание на одно принятое решение,
 `source_ref = docs/DECISIONS.md#d-xxx`, `meta.decision_id = D-xxx`. Подробнее —
@@ -403,8 +403,8 @@ docs/                  # исследование, архитектура, пр�
   вызывает `task_step`; после падения агента шаг остаётся `running`, его
   возвращает в работу `task_recover` с учётом уже потраченных попыток.
 * Память хранится в SQLite; Graphiti/Neo4j установлены, но ещё не подключены.
-  Замена версии знания есть в Python-API (`supersede`), но не в MCP/CLI: там
-  доступно только добавление и поиск. Связь знания с
+  Замена версии знания доступна через `memory_supersede` и `memory_mark_stale`
+  в MCP и `aiplat memory supersede`/`aiplat memory stale` в CLI. Связь знания с
   символом — совещательная: переиндексация может сменить идентификаторы, поэтому
   `code_symbol_context` честно возвращает `symbol_found=false`, сохраняя историю
   знаний. Жёсткого FK на `code_symbols` нет.

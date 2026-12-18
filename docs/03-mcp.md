@@ -488,8 +488,9 @@ code_symbol_context({
 
 `memory_add` создаёт гипотезу, а `confirmed=true` — подтверждённое знание.
 Других статусов инструмент не принимает: `stale` выставляется только
-устареванием. `mark_stale` и `supersede` реализованы в `SqliteMemory`, но не в
-MCP/CLI. Поэтому замена версии пока выполняется из Python:
+устареванием. Замена версии и устаревание доступны в MCP
+(`memory_supersede`, `memory_mark_stale`) и CLI (`aiplat memory supersede`,
+`aiplat memory stale`). Из Python:
 
 ```python
 from aiplat.memory import SqliteMemory
@@ -523,8 +524,8 @@ memory.supersede(project_id, old_id, "новое утверждение",
 * не отдаёт весь граф и не выполняет произвольный код;
 * не исполняет шаги задач: их выполняет агент, сервер лишь фиксирует переходы;
 * не пишет в исходники проекта — только в собственную БД;
-* не заменяет версии знаний: `memory_add` только добавляет, а `supersede` и
-  `mark_stale` доступны в Python-API, не в MCP/CLI;
+* не заменяет версии знаний сам: для этого есть явные `memory_supersede` и
+  `memory_mark_stale`;
 * не принимает `status`, `meta` и `valid_from`: статус выводится из
   `confirmed`, остальное заполняет вызывающий код;
 * не ходит в сеть и не слушает порт (stdio);

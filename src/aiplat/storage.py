@@ -11,7 +11,7 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
+from typing import Any, Iterator
 
 SCHEMA_VERSION = 6
 
@@ -283,6 +283,92 @@ END;
 """
 
 
+class _LockedCursor:
+    """Курсор, который берёт блокировку БД на каждое чтение строк."""
+
+    def __init__(self, cursor: sqlite3.Cursor, lock: threading.RLock) -> None:
+        self._cursor = cursor
+        self._lock = lock
+
+    def fetchone(self) -> Any:
+        with self._lock:
+            return self._cursor.fetchone()
+
+    def fetchall(self) -> list[Any]:
+        with self._lock:
+            return self._cursor.fetchall()
+
+    def fetchmany(self, size: int | None = None) -> list[Any]:
+        with self._lock:
+            if size is None:
+                return self._cursor.fetchmany()
+            return self._cursor.fetchmany(size)
+
+    def __iter__(self):
+        with self._lock:
+            return iter(self._cursor.fetchall())
+
+    def __getattr__(self, name: str) -> Any:
+        with self._lock:
+            return getattr(self._cursor, name)
+
+
+class _LockedConnection:
+    """Прокси соединения: прямые запросы не обходят блокировку транзакций.
+
+    Обработчики параллельных шагов получают ``db``/``repo`` и могут читать
+    через ``db.conn``, пока другой поток держит транзакцию. Без общей
+    блокировки такой запрос попадал бы внутрь чужой транзакции.
+    """
+
+    def __init__(self, db: "Database") -> None:
+        self._db = db
+
+    def execute(self, sql: str, parameters: Any = ()) -> _LockedCursor:
+        with self._db._lock:
+            cursor = self._db._conn.execute(sql, parameters)
+        return _LockedCursor(cursor, self._db._lock)
+
+    def executemany(self, sql: str, parameters: Any) -> _LockedCursor:
+        with self._db._lock:
+            cursor = self._db._conn.executemany(sql, parameters)
+        return _LockedCursor(cursor, self._db._lock)
+
+    def executescript(self, sql: str) -> _LockedCursor:
+        with self._db._lock:
+            cursor = self._db._conn.executescript(sql)
+        return _LockedCursor(cursor, self._db._lock)
+
+    def cursor(self) -> _LockedCursor:
+        with self._db._lock:
+            return _LockedCursor(self._db._conn.cursor(), self._db._lock)
+
+    def commit(self) -> None:
+        with self._db._lock:
+            self._db._conn.commit()
+
+    def rollback(self) -> None:
+        with self._db._lock:
+            self._db._conn.rollback()
+
+    def __enter__(self) -> "_LockedConnection":
+        self._db._lock.acquire()
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        try:
+            if exc_type is None:
+                self._db._conn.commit()
+            else:
+                self._db._conn.rollback()
+        finally:
+            self._db._lock.release()
+
+    def __getattr__(self, name: str) -> Any:
+        with self._db._lock:
+            return getattr(self._db._conn, name)
+
+
 class Database:
     """Тонкая обёртка над sqlite3 с явными транзакциями."""
 
@@ -294,15 +380,16 @@ class Database:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._conn.execute("PRAGMA busy_timeout=5000")
-        # Один файл — много потоков-исполнителей: транзакции сериализуются,
-        # чтобы BEGIN IMMEDIATE из разных потоков не накладывался.
+        # Один файл — много потоков-исполнителей: транзакции и прямые запросы
+        # к соединению сериализуются, чтобы не попадать в чужую транзакцию.
         self._lock = threading.RLock()
+        self._conn_proxy = _LockedConnection(self)
         self.fts_enabled = False
         self._migrate()
 
     @property
-    def conn(self) -> sqlite3.Connection:
-        return self._conn
+    def conn(self) -> _LockedConnection:
+        return self._conn_proxy
 
     def _migrate(self) -> None:
         self._conn.executescript(SCHEMA)

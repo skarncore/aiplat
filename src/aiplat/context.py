@@ -357,6 +357,17 @@ def _resolution_rate(status: dict[str, Any]) -> float | None:
     return round(1 - unresolved / calls, 3)
 
 
+def _internal_resolution_rate(status: dict[str, Any]) -> float | None:
+    """Точность по своему коду: external-вызовы не портят знаменатель."""
+    calls = int(status.get("calls") or 0)
+    external = int(status.get("external_calls") or 0)
+    unresolved = int(status.get("unresolved_calls") or 0)
+    internal_calls = calls - external
+    if internal_calls <= 0:
+        return None
+    return round((calls - unresolved) / internal_calls, 3)
+
+
 def _decision_view(item: Any) -> dict[str, Any]:
     return {
         "id": item.id,
@@ -605,12 +616,14 @@ def build_pack(
         gaps.append("session journal пуст: файлы/символы не переданы")
 
     resolution = _resolution_rate(status)
+    internal_resolution = _internal_resolution_rate(status)
     coverage = _coverage(status, changes)
     if status.get("stale"):
         gaps.append("индекс stale: перечитать код перед выводами")
-    if resolution is not None and resolution < 0.5:
+    if internal_resolution is not None and internal_resolution < 0.5:
         gaps.append(
-            f"низкий resolution_rate={resolution}: связи неполные, код читать с диска"
+            f"низкий resolution_rate={internal_resolution}: связи неполные, "
+            "код читать с диска"
         )
     if status.get("mode") == "docs":
         gaps.append("docs-режим: граф кода не применяется")
@@ -622,6 +635,7 @@ def build_pack(
             "mode": status.get("mode", "code"),
             "coverage": coverage,
             "resolution_rate": resolution,
+            "internal_resolution_rate": internal_resolution,
             "stale": bool(status.get("stale")),
         },
         "task": task_view,

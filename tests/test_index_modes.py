@@ -83,6 +83,51 @@ def test_docs_project_switches_to_code_when_sources_appear(tmp_path, repo):
     assert result["files"] == 1
 
 
+def test_kotlin_project_auto_indexes_as_code(tmp_path, repo):
+    import shutil
+
+    root = tmp_path / "kotlin-mini"
+    shutil.copytree(Path(__file__).parent / "fixtures" / "kotlin-mini", root)
+    project = repo.create_project("kotlin-mini", str(root))
+
+    result = reindex_project(repo.db, project.id, root)
+
+    assert result["language"] == "kotlin"
+    assert result["files"] == 7
+    assert result["mode"] == "full"
+    assert result["index_mode"] == "code"
+    assert result["applicable"] is True
+
+    again = reindex_project(repo.db, project.id, root)
+    assert again["language"] == "kotlin"
+    assert again["mode"] == "noop"
+
+
+def test_docs_project_switches_to_kotlin_and_needs_reindex(tmp_path, repo):
+    from aiplat.mcp_server import _needs_reindex
+
+    root = tmp_path / "grow-kotlin"
+    root.mkdir()
+    (root / "README.md").write_text("# Документ\n", encoding="utf-8")
+    project = repo.create_project("grow-kotlin", str(root))
+
+    assert reindex_project(repo.db, project.id, root)["mode"] == "docs"
+
+    (root / "Main.kt").write_text("package demo\n\nfun main() {}\n", encoding="utf-8")
+    status = {
+        "indexed": True,
+        "mode": "docs",
+        "files": 0,
+        "language": "none",
+    }
+    assert _needs_reindex(repo.db, project.id, root, status) is True
+
+    result = reindex_project(repo.db, project.id, root)
+    assert result["language"] == "kotlin"
+    assert result["files"] == 1
+    assert result["mode"] == "full"
+
+
 def test_fixtures_are_not_counted_as_sources(tmp_path):
     root = tmp_path / "project"
     (root / "src").mkdir(parents=True)
@@ -169,7 +214,38 @@ def test_cli_brief_reports_index_tasks_and_decisions(tmp_path, capsys):
     assert payload["index"]["language"] == "python"
     assert payload["index"]["coverage"] == 1.0
     assert "resolution_rate" in payload["index"]
+    assert "internal_resolution_rate" in payload["index"]
     assert payload["tasks"]["counts"] == {"pending": 1}
     assert payload["tasks"]["missing_results"] == 0
     assert payload["tasks"]["old_pending"] == 0
     assert payload["decisions"][0]["statement"].startswith("D-001")
+
+
+def test_cli_brief_uses_internal_resolution_rate(tmp_path, capsys):
+    root = tmp_path / "ext"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (root / "pkg" / "local.py").write_text(
+        "def helper():\n    return 1\n", encoding="utf-8"
+    )
+    (root / "pkg" / "app.py").write_text(
+        "import os\n"
+        "from uuid import uuid4\n"
+        "from pkg.local import helper\n\n\n"
+        "def run(obj):\n"
+        "    helper()\n"
+        "    obj.helper()\n"
+        "    uuid4()\n"
+        "    os.getenv('X')\n"
+        "    print('x')\n"
+        "    return 1\n",
+        encoding="utf-8",
+    )
+
+    assert main(["--root", str(root), "index"]) == 0
+    capsys.readouterr()
+    assert main(["--root", str(root), "brief"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+
+    assert payload["index"]["resolution_rate"] == 0.2
+    assert payload["index"]["internal_resolution_rate"] == 0.5

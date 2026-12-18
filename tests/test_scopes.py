@@ -95,6 +95,33 @@ def test_unresolved_references_respect_scope(tmp_path, repo):
     assert prod_refs["scopes"] == {"prod": 0, "test": 1, "docs": 0}
 
 
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("src/app.py", "prod"),
+        ("src/protest_handler.py", "prod"),
+        ("src/contest.py", "prod"),
+        ("src/my_test_helper.py", "prod"),
+        ("src/inspect/runner.py", "prod"),
+        ("src/test_helper.py", "test"),
+        ("src/foo_test.py", "test"),
+        ("src/foo.test.ts", "test"),
+        ("src/foo.spec.ts", "test"),
+        ("src/__tests__/helper.py", "test"),
+        ("spec/helper.py", "test"),
+        ("tests/test_app.py", "test"),
+        ("docs/demo.py", "docs"),
+    ],
+)
+def test_scope_sql_respects_segment_boundaries(db, path, expected):
+    from aiplat.codeintel.queries import _scope_sql
+
+    row = db.conn.execute(
+        f"SELECT {_scope_sql('p')} AS scope FROM (SELECT ? AS p)", (path,)
+    ).fetchone()
+    assert row["scope"] == expected
+
+
 def test_mcp_response_keeps_scope_counts(tmp_path, repo):
     project, intel = _prepare(tmp_path, repo)
     service = SimpleNamespace(intel=intel, project=SimpleNamespace(id=project.id))

@@ -412,7 +412,7 @@ class CodeIndexRepository:
                 row["mtime"] is not None
                 and row["size"] is not None
                 and stat.st_size == row["size"]
-                and abs(stat.st_mtime - row["mtime"]) < 1e-6
+                and stat.st_mtime == row["mtime"]
             )
             if same_stat:
                 continue

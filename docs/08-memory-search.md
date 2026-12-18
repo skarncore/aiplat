@@ -26,7 +26,7 @@
 
 ## Схема
 
-`SCHEMA_VERSION = 5`.
+Текущая `SCHEMA_VERSION = 6` (FTS-таблица и триггеры появились в v5).
 
 ```sql
 CREATE VIRTUAL TABLE knowledge_fts USING fts5(
