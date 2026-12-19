@@ -49,8 +49,8 @@ Verify:
 .venv/bin/aiplat --root /path/to/project brief
 ```
 
-The language is detected automatically: `python`, `typescript`, `java`, or
-`polyglot`. To force it:
+The language is detected automatically: `python`, `typescript`, `java`,
+`kotlin`, `cpp`, or `polyglot`. To force it:
 
 ```sh
 .venv/bin/aiplat --root /path/to/project index --language python

@@ -88,7 +88,7 @@ Workflow `.github/workflows/publish.yml` публикует по OIDC, без с
 | Context pack A/B, 10 задач | acceptance 20/20, cache_read −65,7%, prompt_total −64,1% |
 | Hybrid A/B, 5 задач × 2 | acceptance 10/10, total −40,5%, cache −39,8%, время −49,3% |
 | Поиск памяти | recall 1.0 против 0.0 у LIKE |
-| Тесты | 236 |
+| Тесты | 298 |
 
 Формулировка: «на наших задачах и сессиях», с указанием ограничений.
 

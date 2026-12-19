@@ -49,8 +49,8 @@ PyPI-пакет содержит CLI и MCP. Плагин и интеграци�
 .venv/bin/aiplat --root /path/to/project brief
 ```
 
-Язык определяется автоматически: `python`, `typescript`, `java`, `kotlin` или
-`polyglot`. Принудительно:
+Язык определяется автоматически: `python`, `typescript`, `java`, `kotlin`,
+`cpp` или `polyglot`. Принудительно:
 
 ```sh
 .venv/bin/aiplat --root /path/to/project index --language python

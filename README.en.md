@@ -6,8 +6,8 @@ A local-first development platform for AI agents: multi-step task orchestration,
 long-term memory, language-agnostic code intelligence, and context handoff.
 
 The core is model- and language-agnostic. Current adapters: **Python**,
-**TypeScript/JavaScript**, **Java**, **Kotlin**, and **polyglot** projects. New
-languages plug in through adapters with the same JSON contract.
+**TypeScript/JavaScript**, **Java**, **Kotlin**, **C/C++**, and **polyglot**
+projects. New languages plug in through adapters with the same JSON contract.
 
 ## Why
 
@@ -69,8 +69,9 @@ universal guarantee. Details are in `docs/analysis/`.
 | TypeScript / JavaScript | supported |
 | Java | supported |
 | Kotlin (`.kt`, `.kts`) | supported, heuristic parser |
-| Polyglot (Python + TS + Java + Kotlin) | supported |
-| Go, Rust, C#, C/C++, Swift, PHP, Ruby | not supported |
+| C/C++ (`.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`) | supported, heuristic parser |
+| Polyglot (Python + TS + Java + Kotlin + C/C++) | supported |
+| Go, Rust, C#, Swift, PHP, Ruby | not supported |
 
 Code in an unsupported language is not indexed; memory, tasks, and context
 packs still work.
@@ -82,13 +83,15 @@ packs still work.
 | Task state (SQLite, checkpoints, events) | ready |
 | Execution engine (dependencies, retries, recovery) | ready |
 | Java adapter (JDK Compiler API, type attribution) | ready |
+| Kotlin adapter (heuristic parser) | ready |
+| C/C++ adapter (heuristic parser, no compiler required) | ready |
 | Python adapter (stdlib `ast`, no code imports) | ready |
 | TypeScript/JavaScript adapter (TS Compiler API, Node optional) | ready |
-| Polyglot: Python + TypeScript + Java in one graph | ready |
+| Polyglot: Python + TypeScript + Java + Kotlin + C/C++ in one graph | ready |
 | Code index, callers/callees/trace, change detection (`mtime` fast path), safe incremental reindex, Windows lock | ready |
 | Durable memory (SQLite, provenance, freshness, symbol links) | ready |
 | Memory management (get/list/supersede/stale, `meta` and `decision_id`) | ready |
-| MCP interface for OpenCode (stdio, up to 23 tools, per-project profile, compact status) | ready |
+| MCP interface for OpenCode (stdio, up to 25 tools, per-project profile, compact status) | ready |
 | Step-by-step task execution by an agent (plan, attempts, checkpoints) | ready |
 | Task result (append-only, acceptance, revision history) | ready |
 | Graphiti + Neo4j | Neo4j 2026.10.0 and JDK 21 running; Graphiti 0.31.2 installed; waiting for an external LLM/embeddings profile |
@@ -114,7 +117,7 @@ pip install -e ".[dev,mcp]"
 # optional: TypeScript/JavaScript adapter
 (cd ts && npm install)
 
-pytest -q                      # 236 tests
+pytest -q                      # 298 tests
 aiplat demo                    # demo task: plan → steps → checkpoints → events
 ```
 
