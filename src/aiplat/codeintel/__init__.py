@@ -1,5 +1,6 @@
 """Языконезависимый анализ кода."""
 
+from .cpp import CppAdapter
 from .java import AdapterUnavailable, JavaAdapter
 from .kotlin import KotlinAdapter
 from .models import CallEdge, CodeRelation, CodeSymbol, IndexMeta, IndexPayload
@@ -24,6 +25,7 @@ __all__ = [
     "CodeIntel",
     "CodeRelation",
     "CodeSymbol",
+    "CppAdapter",
     "IndexMeta",
     "IndexPayload",
     "JavaAdapter",

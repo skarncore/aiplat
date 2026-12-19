@@ -20,7 +20,7 @@ export function resolveProjectRoot(options, baseDirectory) {
   if (!options || !options.root) return ""
   return path.resolve(baseDirectory, String(options.root))
 }
-const CODE_FILE = /\.(py|java|kt|kts|ts|tsx|js|jsx|go|rs|rb|php|cs|cpp|c|h)$/
+const CODE_FILE = /\.(py|java|kt|kts|ts|tsx|js|jsx|go|rs|rb|php|cs|c|h|cc|cxx|hpp|hh|hxx)$/
 const REINDEX_DELAY_MS = 3000
 const BRIEF_TTL_MS = 60_000
 const PACK_TTL_MS = 30 * 60_000

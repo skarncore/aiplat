@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from .cpp import CppAdapter
+from .cpp import SUFFIXES as CPP_SUFFIXES
 from .java import AdapterUnavailable, JavaAdapter
 from .kotlin import KotlinAdapter
 from .paths import FIXTURE_DIR, include_fixtures
@@ -16,6 +18,7 @@ from .python import PythonAdapter
 from .typescript import TypeScriptAdapter
 
 ADAPTERS = {
+    "cpp": CppAdapter,
     "java": JavaAdapter,
     "kotlin": KotlinAdapter,
     "python": PythonAdapter,
@@ -30,6 +33,13 @@ JAVA_MARKERS = (
     "settings.gradle.kts",
 )
 KOTLIN_MARKERS = ("build.gradle.kts", "settings.gradle.kts")
+CPP_MARKERS = (
+    "CMakeLists.txt",
+    "Makefile",
+    "makefile",
+    "meson.build",
+    "compile_commands.json",
+)
 PYTHON_MARKERS = (
     "pyproject.toml",
     "setup.py",
@@ -98,12 +108,14 @@ def detect_languages(root: str | Path) -> list[str]:
     counts = count_sources(root)
     java_marker = any((root / marker).is_file() for marker in JAVA_MARKERS)
     kotlin_marker = any((root / marker).is_file() for marker in KOTLIN_MARKERS)
+    cpp_marker = any((root / marker).is_file() for marker in CPP_MARKERS)
     python_marker = any((root / marker).is_file() for marker in PYTHON_MARKERS)
 
     has_java = counts["java"] >= 5
     has_kotlin = counts["kt"] >= 5 or (
         kotlin_marker and counts["kt"] > 0 and counts["java"] == 0
     )
+    has_cpp = counts["cpp"] >= 5 or (cpp_marker and counts["cpp"] > 0)
 
     if python_marker and not java_marker:
         languages = ["python"]
@@ -113,6 +125,8 @@ def detect_languages(root: str | Path) -> list[str]:
             languages.append("java")
         if has_kotlin:
             languages.append("kotlin")
+        if has_cpp:
+            languages.append("cpp")
         return languages
     if java_marker and not python_marker:
         if has_kotlin and not has_java:
@@ -125,6 +139,8 @@ def detect_languages(root: str | Path) -> list[str]:
             languages.append("python")
         if counts["ts"] >= 5:
             languages.append("typescript")
+        if has_cpp:
+            languages.append("cpp")
         return languages
 
     candidates = [
@@ -134,6 +150,7 @@ def detect_languages(root: str | Path) -> list[str]:
             ("kotlin", "kt"),
             ("python", "py"),
             ("typescript", "ts"),
+            ("cpp", "cpp"),
         )
         if counts[key] > 0
     ]
@@ -145,7 +162,9 @@ def detect_languages(root: str | Path) -> list[str]:
 
     total = sum(count for _, count in candidates)
     selected = [language for language, count in candidates if count >= 5]
-    if not selected or total <= 5:
+    if has_cpp and "cpp" not in selected:
+        selected.append("cpp")
+    if not selected or (total <= 5 and not cpp_marker):
         selected = [max(candidates, key=lambda item: item[1])[0]]
     return selected
 
@@ -158,8 +177,10 @@ def source_count_for(counts: dict[str, int], language: str) -> int:
             + counts.get("kt", 0)
             + counts.get("py", 0)
             + counts.get("ts", 0)
+            + counts.get("cpp", 0)
         )
     key = {
+        "cpp": "cpp",
         "java": "java",
         "kotlin": "kt",
         "python": "py",
@@ -190,13 +211,15 @@ def count_sources(
     if not any((root / marker).is_file() for marker in JAVA_MARKERS):
         skip_dirs.discard("target")
 
-    counts = {"java": 0, "kt": 0, "py": 0, "ts": 0}
+    counts = {"cpp": 0, "java": 0, "kt": 0, "py": 0, "ts": 0}
     seen = 0
     for current, directories, files in os.walk(root):
         directories[:] = [
             name
             for name in directories
-            if name not in skip_dirs and not name.startswith(".")
+            if name not in skip_dirs
+            and not name.startswith(".")
+            and not name.startswith("cmake-build-")
         ]
         if not include_fixture_dirs and not root_inside_fixtures:
             directories[:] = [
@@ -212,6 +235,8 @@ def count_sources(
                 counts["py"] += 1
             elif suffix in (".ts", ".tsx", ".js", ".jsx"):
                 counts["ts"] += 1
+            elif suffix in CPP_SUFFIXES:
+                counts["cpp"] += 1
             seen += 1
             if seen >= limit:
                 return counts

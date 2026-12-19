@@ -579,7 +579,7 @@ def build_parser() -> argparse.ArgumentParser:
     index = subparsers.add_parser("index", help="проиндексировать проект")
     index.add_argument(
         "--language",
-        choices=["auto", "java", "python", "typescript", "polyglot"],
+        choices=["auto", "cpp", "java", "kotlin", "python", "typescript", "polyglot"],
         default="auto",
         help="языковой адаптер (по умолчанию автоопределение)",
     )

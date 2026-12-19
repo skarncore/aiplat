@@ -66,8 +66,9 @@ TypeScript/JavaScript и Java (включая polyglot); новые языки �
 | TypeScript / JavaScript | поддерживается |
 | Java | поддерживается |
 | Kotlin (`.kt`, `.kts`) | поддерживается, эвристический разбор |
-| Polyglot (Python + TS + Java + Kotlin) | поддерживается |
-| Go, Rust, C#, C/C++, Swift, PHP, Ruby | не поддерживаются |
+| C/C++ (`.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`) | поддерживается, эвристический разбор |
+| Polyglot (Python + TS + Java + Kotlin + C/C++) | поддерживается |
+| Go, Rust, C#, Swift, PHP, Ruby | не поддерживаются |
 
 Код на неподдерживаемом языке не попадает в граф; память, задачи и
 context pack работают независимо от языка.
@@ -79,9 +80,11 @@ context pack работают независимо от языка.
 | Состояние задач (SQLite, чекпоинты, события) | готово |
 | Движок выполнения (зависимости, повторы, восстановление) | готово |
 | Java-адаптер (JDK Compiler API, type attribution) | готово |
+| Kotlin-адаптер (эвристический разбор) | готово |
+| C/C++-адаптер (эвристический разбор, без компилятора) | готово |
 | Python-адаптер (stdlib `ast`, без импорта кода) | готово |
 | TypeScript/JavaScript-адаптер (TS Compiler API, Node — опционально) | готово |
-| Polyglot: Python + TypeScript + Java в одном графе | готово |
+| Polyglot: Python + TypeScript + Java + Kotlin + C/C++ в одном графе | готово |
 | Индекс кода, callers/callees/trace, определение изменений (`mtime`-fast-path), безопасная инкрементальная переиндексация, Windows-lock | готово |
 | Долговременная память (SQLite, provenance, актуальность, связь с символами) | готово |
 | Управление памятью (get/list/supersede/stale, `meta` и `decision_id`) | готово |
@@ -111,7 +114,7 @@ pip install -e ".[dev,mcp]"
 # опционально: TypeScript/JavaScript-адаптер
 (cd ts && npm install)
 
-pytest -q                      # 289 тестов
+pytest -q                      # 298 тестов
 aiplat demo                    # демо-задача: план → шаги → чекпоинты → события
 ```
 

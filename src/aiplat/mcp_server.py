@@ -203,7 +203,14 @@ def _needs_reindex(
         return True
     if status.get("mode") == "docs":
         counts = count_sources(root)
-        return counts["py"] + counts["java"] + counts["ts"] + counts["kt"] > 0
+        return (
+            counts["py"]
+            + counts["java"]
+            + counts["ts"]
+            + counts["kt"]
+            + counts["cpp"]
+            > 0
+        )
     if status.get("files", 0) == 0:
         return True
 
@@ -211,7 +218,7 @@ def _needs_reindex(
     detected = detect_language(root)
     current = status.get("language")
     if (
-        current in ("java", "kotlin", "python", "typescript", "polyglot")
+        current in ("cpp", "java", "kotlin", "python", "typescript", "polyglot")
         and detected != current
     ):
         if detected == "polyglot" or current == "polyglot":
@@ -503,7 +510,7 @@ def code_reindex(
     incremental: bool = True,
     source_roots: str | None = None,
 ) -> dict[str, Any]:
-    """Переиндексировать проект. language: auto|java|python|typescript|polyglot; classpath и source_roots — через os.pathsep.
+    """Переиндексировать проект. language: auto|cpp|java|kotlin|python|typescript|polyglot; classpath и source_roots — через os.pathsep.
 
     source_roots задаёт каталоги исходников явно (например, `src:tests`).
     Явный набор сохраняется в состоянии проекта и используется следующими

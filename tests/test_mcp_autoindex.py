@@ -201,6 +201,26 @@ def test_auto_index_kotlin_project(tmp_path):
     assert index["mode"] == "code"
 
 
+def test_auto_index_cpp_project(tmp_path):
+    root = tmp_path / "cpp"
+    root.mkdir()
+    (root / "main.cpp").write_text(
+        "int helper() { return 1; }\nint main() { return helper(); }\n",
+        encoding="utf-8",
+    )
+
+    async def scenario(session):
+        return await session.call_tool("code_index_status", {})
+
+    data = _payload(_call(root, scenario))
+
+    assert data["ok"] is True
+    index = data["data"]["index"]
+    assert index["language"] == "cpp"
+    assert index["files"] == 1
+    assert index["mode"] == "code"
+
+
 def test_auto_reindex_updates_stale_index(tmp_path, monkeypatch):
     root = tmp_path / "project"
     _write_project(root)

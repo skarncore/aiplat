@@ -94,7 +94,7 @@ def reindex_project(
     if (
         requested == "auto"
         and counts is not None
-        and counts["py"] + counts["java"] + counts["ts"] + counts["kt"] == 0
+        and counts["py"] + counts["java"] + counts["ts"] + counts["kt"] + counts["cpp"] == 0
         and not source_roots
         and not classpath
     ):

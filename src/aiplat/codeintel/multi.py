@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .cpp import SUFFIXES as CPP_SUFFIXES
 from .java import AdapterUnavailable
 from .models import IndexPayload
 from .registry import build_adapter, detect_languages
@@ -22,7 +23,7 @@ class MultiAdapter:
 
     def check(self) -> dict[str, Any]:
         checks = {}
-        for language in ("java", "kotlin", "python", "typescript"):
+        for language in ("cpp", "java", "kotlin", "python", "typescript"):
             try:
                 checks[language] = build_adapter(language).check()
             except AdapterUnavailable as error:
@@ -82,6 +83,7 @@ class MultiAdapter:
         """Инкрементальный проход: каждый язык обновляет свои файлы."""
         root_path = Path(root).expanduser().resolve()
         groups: dict[str, list[str]] = {
+            "cpp": [],
             "python": [],
             "java": [],
             "kotlin": [],
@@ -89,7 +91,9 @@ class MultiAdapter:
         }
         for item in files:
             suffix = Path(str(item)).suffix
-            if suffix == ".py":
+            if suffix in CPP_SUFFIXES:
+                groups["cpp"].append(str(item))
+            elif suffix == ".py":
                 groups["python"].append(str(item))
             elif suffix == ".java":
                 groups["java"].append(str(item))

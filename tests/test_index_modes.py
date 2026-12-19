@@ -139,7 +139,7 @@ def test_fixtures_are_not_counted_as_sources(tmp_path):
     shutil.copytree(FIXTURE, fixtures / "java-mini")
 
     counts = count_sources(root)
-    assert counts == {"java": 0, "kt": 0, "py": 1, "ts": 0}
+    assert counts == {"cpp": 0, "java": 0, "kt": 0, "py": 1, "ts": 0}
     assert detect_language(root) == "python"
     assert JavaAdapter().index(root).files == []
 

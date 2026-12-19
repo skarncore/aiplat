@@ -604,7 +604,9 @@ def _walk_sources(root: Path, suffixes: set[str]):
     # доминировало по времени.
     for current, directories, names in os.walk(root):
         directories[:] = sorted(
-            name for name in directories if name not in skip
+            name
+            for name in directories
+            if name not in skip and not name.startswith("cmake-build-")
         )
         for name in sorted(names):
             path = Path(current) / name

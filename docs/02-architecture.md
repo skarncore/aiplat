@@ -46,7 +46,7 @@
 │              ┌─────────────┼──────────────────────┐          │
 │              ▼             ▼                      ▼          │
 │      java.JavaAdapter  kotlin.KotlinAdapter  python.PythonAdapter
-│      typescript.TypeScriptAdapter
+│      typescript.TypeScriptAdapter  cpp.CppAdapter
 │              │            (stdlib ast)       (TS Compiler API)
 │  memory.SqliteMemory ────────────────────────┘               │
 └──────────────────────────────────────────────┼───────────────┘
@@ -67,7 +67,7 @@
 | C. Task State | `storage` + `tasks` | реализовано |
 | D. Long-Term Memory | `memory.SqliteMemory` за `MemoryStore`; таблица `knowledge_symbols` | реализовано на SQLite; Graphiti/Neo4j установлены, интеграция позже |
 | E. Code Intelligence | `codeintel.models/queries/store`; `code_symbol_context` | реализовано |
-| F. Языковые адаптеры | `src/aiplat/java/JavaIndexer.java` + `codeintel.java`; `codeintel.kotlin`; `codeintel.python`; `codeintel.typescript` + `codeintel/ts/TSIndexer.mjs`; `codeintel.multi`; `codeintel.registry` | реализовано: Java, Kotlin, Python, TypeScript/JS, polyglot |
+| F. Языковые адаптеры | `src/aiplat/java/JavaIndexer.java` + `codeintel.java`; `codeintel.kotlin`; `codeintel.cpp`; `codeintel.python`; `codeintel.typescript` + `codeintel/ts/TSIndexer.mjs`; `codeintel.multi`; `codeintel.registry` | реализовано: Java, Kotlin, C/C++, Python, TypeScript/JS, polyglot |
 | G. MCP Interface | `mcp_server` | реализовано: 25 инструментов, stdio, лимиты |
 | H. Project Isolation | схемы + проверки в репозиториях | реализовано |
 | I. Runtime-инструменты | `build` в OpenCode: правка файлов, shell, webfetch; `aiplat` даёт граф, память и задачи | разделено: MCP не имеет прав на запись, shell и сеть |
@@ -104,7 +104,8 @@ no-op при отсутствии изменений, частичное обн�
 `CodeIntel`. Java: `JavaAdapter.index` / `index_files` → компиляция индексатора
 (кэш по хешу исходника) → `JavaIndexer` (parse + analyze + обход AST) → JSON.
 Python: `PythonAdapter.index` / `index_files` → `ast.parse` в процессе ядра, без
-импорта анализируемого кода.
+импорта анализируемого кода. Kotlin и C/C++ разбираются эвристически в процессе
+ядра; C/C++ не требует компилятора и `compile_commands.json`.
 
 **3. Запрос агента.**
 MCP-инструмент → `CodeIntel` → компактный JSON (лимит, без всего графа).
@@ -449,7 +450,7 @@ Python: источник — `<root>/src`, если в нём есть `.py`, и
 
 ## 11. Тестирование
 
-Реализовано (289 тестов):
+Реализовано (298 тестов):
 
 * план: порядок, циклы, дубликаты, самозависимость;
 * движок: порядок выполнения, лимит повторов, восстановление после падения,
@@ -490,6 +491,9 @@ Python: источник — `<root>/src`, если в нём есть `.py`, и
   исключение `fixtures`, покрытие и `missing_files`, возврат из docs в code;
 * TypeScript/JS: символы, вызовы, импорты, точное разрешение через TypeChecker,
   polyglot-слияние Python + TypeScript, `node_modules` вне графа;
+* C/C++: пространства имён, классы/структуры/объединения/перечисления, поля,
+  функции, методы и конструкторы, определения вне класса, локальные `#include`,
+  наследование, вызовы, инкрементальное обновление и polyglot;
 * SQLite: восемь потоков с отдельными соединениями пишут одновременно без
   `database is locked` и без потери строк;
 * MCP: список 25 инструментов, вызовы через настоящий stdio-клиент, изоляция

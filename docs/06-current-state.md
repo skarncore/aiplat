@@ -18,7 +18,8 @@
 4. **Можно ли верить индексу?** Язык, покрытие, устаревание, docs-режим.
 
 Снаружи это MCP-сервер на 25 инструментов и CLI. Внутри — Python-ядро, SQLite,
-четыре языковых адаптера (Java, Kotlin, Python, TypeScript/JS) и polyglot-слияние. Всё
+пять языковых адаптеров (Java, Kotlin, C/C++, Python, TypeScript/JS) и
+polyglot-слияние. Всё
 работает локально: без облака, без embeddings и без выполнения кода
 анализируемого проекта.
 
@@ -33,8 +34,8 @@
 |---|---:|
 | Версия | 1.5.1 |
 | MCP-инструментов | 25 |
-| Языки | Java, Kotlin, Python, TypeScript/JS, polyglot |
-| Тестов | 289 |
+| Языки | Java, Kotlin, C/C++, Python, TypeScript/JS, polyglot |
+| Тестов | 298 |
 | Схема SQLite | v6 |
 | Пакет | `aiplat-core` (PyPI) |
 | Лицензия | Apache-2.0 |
@@ -74,6 +75,7 @@ MCP aiplat (stdio, cwd = проект)
   │    ├─ registry: автоопределение языка / polyglot / docs
   │    ├─ JavaAdapter   → JavaIndexer (JDK Compiler API)
   │    ├─ KotlinAdapter → эвристический разбор (без компилятора)
+  │    ├─ CppAdapter    → эвристический разбор C/C++ (без компилятора)
   │    ├─ PythonAdapter → ast
   │    ├─ TypeScriptAdapter → TSIndexer (TypeScript Compiler API)
   │    └─ MultiAdapter  → слияние payload'ов
@@ -123,7 +125,7 @@ SQLite <проект>/.aiplat/state.db
 `task_step` не заменяет результат. `task_result` читает ревизии.
 
 **Правка кода.** Плагин после `write`/`edit`/`patch` планирует
-переиндексацию. Python/Java/Kotlin/TS обновляют только изменённые файлы; polyglot
+переиндексацию. Python/Java/Kotlin/TS/C/C++ обновляют только изменённые файлы; polyglot
 делегирует каждому адаптеру его файлы.
 
 ---
@@ -170,7 +172,7 @@ LSP даёт точную навигацию в редакторе, но не я
 - граф вызовов и импортов, а не дамп файлов;
 - локальная SQLite, без облака и embeddings;
 - `exact` только при статическом доказательстве, иначе `unresolved`;
-- polyglot: Python + TypeScript + Java + Kotlin в одном графе;
+- polyglot: Python + TypeScript + Java + Kotlin + C/C++ в одном графе;
 - `coverage` и docs-режим вместо «индекс вроде есть».
 
 ### 5.3. Векторные базы и RAG
@@ -250,10 +252,10 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 
 ### Реализовано
 
-- Java, Kotlin, Python, TypeScript/JS, polyglot; docs-режим.
+- Java, Kotlin, C/C++, Python, TypeScript/JS, polyglot; docs-режим.
 - Автоопределение языка и пересмотр выбора; исключение fixtures.
 - `coverage`, `missing_files`, stale и авто-обновление до 200 файлов.
-- Инкрементальная индексация Python/Java/TS; polyglot делегирует языкам.
+- Инкрементальная индексация Python/Java/Kotlin/TS/C/C++; polyglot делегирует языкам.
 - 25 MCP-инструментов: граф, память, задачи, сведения о проекте.
 - Память с `meta`, `decision_id`, `supersede`, `mark_stale`, защитой от дублей.
 - Задачи с результатами, приёмкой и историей ревизий.
@@ -270,6 +272,7 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 | TypeScript требует Node + `typescript` | Без них TS-часть пропускается с warning, Python/Java работают |
 | Java-мультимодульность индексируется полным проходом | Частичный проход не видит глобальную карту FQN |
 | TS-инкремент строит полный `Program` | В SQLite пишутся только изменённые файлы, но парсинг полный |
+| C/C++-адаптер эвристический | Перегрузки функций, макросы и сложные шаблоны не различаются; для точного анализа нужен компилятор/clangd |
 | Результат задачи пишет агент | Автоматической semantic-проверки приёмки нет |
 | Плагин использует экспериментальный `instructions.entry` | Есть резервный `context`-hook |
 | Нет удалённой синхронизации и web-UI | Локальный инструмент по замыслу |
@@ -281,7 +284,7 @@ ADR с обоснованиями — в `docs/02-architecture.md` (ADR-1…ADR-
 
 ```sh
 cd ~/aiplat
-.venv/bin/python -m pytest -q          # 289 тестов
+.venv/bin/python -m pytest -q          # 298 тестов
 .venv/bin/aiplat --root <project> status   # язык, файлы, покрытие
 .venv/bin/aiplat --root <project> brief    # карточка проекта
 .venv/bin/aiplat --root <project> task result   # последний результат
