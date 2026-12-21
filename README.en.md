@@ -22,6 +22,30 @@ Long AI coding sessions drift:
 decisions, task plans, and a deterministic context pack. The agent reads code
 from disk by `file:line`; `aiplat` provides structure and history.
 
+## In short
+
+- **Understands code structure**: finds functions, classes, and methods, and
+  shows calls, dependencies, API routes, and React component relations;
+  supports Python, JavaScript/TypeScript, Java, Kotlin, and C/C++.
+- **Helps the agent avoid guessing**: gives exact code references and shows
+  where a relation is proven and where it is not.
+- **Remembers decisions**: keeps agreements, reasons, and conditions,
+  distinguishes confirmed facts, hypotheses, and stale notes, supports semantic
+  search and superseding old records.
+- **Tracks tasks**: plan, steps, progress, result, and acceptance; recovery
+  after a failure.
+- **Assembles context deterministically**: a package for handoff or history
+  compaction is built by rules from must-have state, decisions, important files,
+  and open questions rather than re-summarized by a model; the same input
+  yields the same result.
+- **Saves tokens**: hybrid compaction keeps the must-have core and a short fresh
+  dialogue tail instead of an expensive summary of the whole history; answers
+  are compact by default and full on request.
+- **Fits into the workflow**: an AI-assistant tool, a CLI, and an OpenCode
+  plugin; everything is stored locally with no mandatory external services.
+- **Useful even without code**: in documentation projects, memory, tasks, and
+  context keep working.
+
 ## What you get
 
 **Code graph**
