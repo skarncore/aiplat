@@ -18,6 +18,8 @@ TypeScript/JavaScript, Java, Kotlin и C/C++ (включая polyglot); новы
 - **Области вызовов**: `scope=prod|test|docs` у `callers`/`callees`;
   счётчики по всем областям и неразрешённые ссылки остаются в ответе.
 - **Долговременная память** решений с provenance и устареванием.
+- **Поиск памяти** — FTS5 trigram, русская морфология, `ё→е`, синонимы.
+- **MCP-сервер** для OpenCode и опциональный плагин контекста/компакции.
 - **Задачи** с планом, шагами, acceptance и историей результатов.
 - **Context pack** — детерминированное рабочее множество для handoff.
 - **Hybrid-компакция** — must-have + хвост диалога вместо дорогой summary.
@@ -131,7 +133,7 @@ PyPI-пакет содержит CLI и MCP; плагин и интеграци�
 ```sh
 # индексация: язык определяется автоматически
 aiplat index
-aiplat index --language java               # java|python|typescript|polyglot; auto — по умолчанию
+aiplat index --language cpp                # auto|cpp|java|kotlin|python|typescript|polyglot
 aiplat index --check                       # проверить готовность адаптера
 aiplat index --full                        # принудительная полная переиндексация
 aiplat index --source src/main/java --classpath target/classes
@@ -194,6 +196,10 @@ task_step(task_id, "plan", "complete", output={"steps": [...]})
 task_step(task_id, "apply", "start")
 task_step(task_id, "apply", "complete")
 task_status(task_id)          # ready, counts, checkpoint, последние события
+task_list(status="done")      # список задач по статусу
+task_get(task_id)             # алиас task_status
+task_complete(task_id, summary="...", result={...}, acceptance_met=True)
+task_result(task_id, history=False)  # последняя ревизия или история
 task_recover(task_id)         # после падения: running → pending/failed
 task_cancel(task_id)
 ```
@@ -254,6 +260,12 @@ Python:
 Поэтому `callers` реализации интерфейсного метода пуст, пока нет доказанного
 вызова: это честная граница точности, а не ошибка индексации.
 
+TypeScript/JavaScript разрешается компилятором TypeScript (TS Compiler API
+через Node, если адаптер доступен): его связи также получают
+`resolution=exact`/`dispatch`. Kotlin и C/C++ разбираются эвристически:
+`exact` ставится только для однозначно найденной локальной цели, остальные
+вызовы остаются `unresolved`.
+
 Явный `--classpath` запоминается в состоянии индекса и переиспользуется полной
 индексацией, пока не изменились `pom.xml`/`build.gradle`. Если jar исчез или
 набор очищен пустым значением, classpath собирается заново.
@@ -268,8 +280,10 @@ Python динамический, поэтому разрешаются толь�
 
 ## Проекты без кода
 
-Если в проекте нет `.java`/`.py` и маркеров сборки (например, только
-документация), `aiplat index` завершается успешно: язык определяется как `java`
+Если в проекте нет исходников поддерживаемых языков (`.py`,
+`.ts`/`.tsx`/`.js`/`.jsx`, `.java`, `.kt`/`.kts`, файлы C/C++) и маркеров
+сборки (например, только документация), `aiplat index` завершается успешно:
+язык определяется как `java`
 (при равенстве приоритет у первого адаптера), файлов и символов — 0,
 `stale=false`. Это норма, а не ошибка: Markdown не индексируется.
 
@@ -293,22 +307,31 @@ src/aiplat/
 ├── storage.py       # SQLite: схема, транзакции
 ├── tasks.py         # репозиторий задач, шагов, событий, чекпоинтов
 ├── orchestrator.py  # движок выполнения
-├── memory.py        # долговременные знания
+├── memory.py        # долговременные знания и поиск
+├── context.py       # context pack и session journal
+├── mcp_server.py    # MCP-сервер
+├── mcp_profile.py   # профили инструментов (AIPLAT_TOOLS)
+├── cli.py           # CLI
 ├── codeintel/       # языконезависимый анализ кода
 │   ├── models.py    # общая модель: символы, вызовы, зависимости
 │   ├── store.py     # индекс кода в SQLite
 │   ├── queries.py   # поиск, callers/callees, трассировка
-│   ├── java.py      # адаптер Java
-│   ├── kotlin.py    # адаптер Kotlin (эвристический)
-│   ├── java_dependencies.py # офлайн-резолв Maven/Gradle jar
-│   ├── python.py    # адаптер Python (stdlib ast)
 │   ├── reindex.py   # no-op / частичное обновление / полный fallback
-│   └── registry.py  # выбор адаптера и автоопределение языка
-└── cli.py           # CLI
+│   ├── registry.py  # выбор адаптера и автоопределение языка
+│   ├── multi.py     # polyglot-слияние адаптеров
+│   ├── lock.py      # файловый lock индексации
+│   ├── paths.py     # общие правила обхода каталогов
+│   ├── java.py      # адаптер Java
+│   ├── java_dependencies.py # офлайн-резолв Maven/Gradle jar
+│   ├── kotlin.py    # адаптер Kotlin (эвристический)
+│   ├── python.py    # адаптер Python (stdlib ast)
+│   ├── typescript.py # адаптер TypeScript/JavaScript
+│   ├── ts/TSIndexer.mjs # анализатор TypeScript поверх TS Compiler API
+│   └── cpp.py       # адаптер C/C++ (эвристический)
+└── java/JavaIndexer.java  # анализатор Java поверх JDK Compiler API
 
-src/aiplat/java/JavaIndexer.java  # анализатор Java поверх JDK Compiler API
 scripts/bench_index.py # замер на синтетическом проекте
-tests/fixtures/        # тестовые проекты (java-*, python-*, ts-*)
+tests/fixtures/        # тестовые проекты (java-*, python-*, kotlin-*, cpp-*, ts-*)
 docs/                  # исследование, архитектура, практика
 ```
 
@@ -373,7 +396,8 @@ docs/                  # исследование, архитектура, пр�
   `<module>:`. Уникальные имена остаются в прежнем формате. Многомодульный
   проект при изменении переиндексируется целиком.
 * Автопоиск исходников ограничен 9 уровнями вложенности и пропускает `.git`,
-  `.venv`, `node_modules`, `build`, `target`, `out`; для нестандартной
+  `.hg`, `.svn`, `.venv`, `venv`, `node_modules`, `build`, `target`, `out`,
+  `dist`, `__pycache__`, `.tox` и другие служебные каталоги; для нестандартной
   раскладки каталоги задаются явно (`--source` на уровне адаптера или
   `source_roots` в MCP). Наборы корней хранятся по адаптерам (`scopes`), а не
   как один общий корень: Python `src/`, TypeScript `source_roots` и Java
@@ -388,12 +412,14 @@ docs/                  # исследование, архитектура, пр�
   Динамические вызовы, re-exports, декораторы, меняющие сигнатуру, и атрибуты
   неизвестных объектов не разрешаются — это `unresolved`, а не догадка.
 * Переиндексация безопасно инкрементальная: без изменений адаптер не
-  запускается; Python и Java при стабильном наборе символов обновляют только
-  изменённые файлы. Для Java дополнительно требуется неизменная иерархия
-  классов, модификаторы и сигнатуры символов; остальные исходники передаются
-  javac через `-sourcepath`. Добавление/удаление файла или символа, смена
-  иерархии, модификаторов или сигнатуры, синтаксическая ошибка — полная
-  переиндексация. Частичное обновление выполняется в одной транзакции.
+  запускается; при изменении существующих файлов без структурных изменений
+  обновляются только изменённые файлы (поддерживаются Python, Java,
+  TypeScript, Kotlin, C/C++ и polyglot). Для Java дополнительно требуется
+  неизменная иерархия классов, модификаторы и сигнатуры символов; остальные
+  исходники передаются javac через `-sourcepath`.
+  Добавление/удаление файла или символа, смена иерархии, модификаторов или
+  сигнатуры, синтаксическая ошибка — полная переиндексация. Частичное
+  обновление выполняется в одной транзакции.
   Суффиксы исходников хранятся в метаданных индекса, поэтому новый `.py`
   обнаруживается в Python-проекте, а `.java` — в Java-проекте. Для Java в
   `code_files` входят `pom.xml`/`build.gradle`/`settings.gradle`, а также

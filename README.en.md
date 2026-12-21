@@ -173,8 +173,10 @@ opencode mcp list
 
 A relation is marked `resolution=exact` only when the adapter has proven the
 target: Java through the compiler and classpath, Python statically through the
-AST (local and imported names). Otherwise it is `unresolved` with the expression
-text; calls into imported external code and builtins are marked `external` and
+AST (local and imported names), TypeScript/JavaScript through the TypeScript
+compiler (TS Compiler API via Node when the adapter is available). Otherwise
+it is `unresolved` with the expression text; calls into imported external code
+and builtins are marked `external` and
 are not counted as defects. For methods, `dispatch` is also reported:
 
 - `direct` — static/private/final;
@@ -184,6 +186,9 @@ are not counted as defects. For methods, `dispatch` is also reported:
 
 So `callers` of an interface implementation stays empty until a call is proven:
 that is an honest precision boundary, not an indexing failure.
+
+Kotlin and C/C++ are parsed heuristically: `exact` is used only for an
+unambiguously resolved local target, and other calls stay `unresolved`.
 
 An explicit `--classpath` is stored in the index state and reused by full
 reindexing until `pom.xml`/`build.gradle` changes. If a jar disappears or the
@@ -199,8 +204,10 @@ override the call. Inheritance of resolvable base classes is written to
 
 ## Projects without code
 
-If a project has no `.java`/`.py` and no build markers (for example, docs only),
-`aiplat index` finishes successfully: the language is reported as `java` (the
+If a project has no sources in supported languages (`.py`,
+`.ts`/`.tsx`/`.js`/`.jsx`, `.java`, `.kt`/`.kts`, C/C++ files) and no build
+markers (for example, docs only), `aiplat index` finishes successfully: the
+language is reported as `java` (the
 first adapter wins ties), with zero files and symbols and `stale=false`. This is
 normal, not an error: Markdown is not indexed.
 
@@ -264,9 +271,10 @@ For a docs project, the value comes from `memory_*`, `task_*`, and project rules
 - Identical FQNs in independent modules are not merged: their ids get a
   `<module>:` prefix. Unique names keep the previous format. A multi-module
   project is fully reindexed after such a change.
-- Source discovery is limited to 9 levels and skips `.git`, `.venv`,
-  `node_modules`, `build`, `target`, `out`; for non-standard layouts, roots are
-  set explicitly (`--source` per adapter or `source_roots` in MCP). Root sets are
+- Source discovery is limited to 9 levels and skips `.git`, `.hg`, `.svn`,
+  `.venv`, `venv`, `node_modules`, `build`, `target`, `out`, `dist`,
+  `__pycache__`, `.tox`, and other service directories; for non-standard
+  layouts, roots are set explicitly (`--source` per adapter or `source_roots` in MCP). Root sets are
   stored per adapter (`scopes`) rather than as one shared root: Python `src/`,
   TypeScript `source_roots`, and Java are checked independently, so a polyglot
   project does not widen another adapter's scope on reindex. TypeScript honors
@@ -279,7 +287,8 @@ For a docs project, the value comes from `memory_*`, `task_*`, and project rules
   re-exports, signature-changing decorators, and attributes of unknown objects
   are not resolved — they are `unresolved`, not guesses.
 - Reindexing is safely incremental: with no changes the adapter does not run;
-  Python and Java update only changed files when the symbol set is stable. For
+  when existing files change without structural changes, only changed files are
+  updated (Python, Java, TypeScript, Kotlin, C/C++, and polyglot). For
   Java, the class hierarchy, modifiers, and symbol signatures must also be
   unchanged; other sources are passed to javac via `-sourcepath`. Adding or
   removing a file or symbol, changing the hierarchy, modifiers, or signatures,
@@ -296,9 +305,10 @@ For a docs project, the value comes from `memory_*`, `task_*`, and project rules
   `running`, and `task_recover` resumes it while accounting for attempts
   already spent.
 - Memory is stored in SQLite; Graphiti/Neo4j are installed but not connected
-  yet. Superseding a knowledge version exists in the Python API (`supersede`)
-  but not in MCP/CLI, which only expose add and search. The link between a
-  knowledge item and a symbol is advisory: reindexing may change identifiers,
+  yet. Superseding and staling a knowledge version are available in MCP
+  (`memory_supersede`, `memory_mark_stale`) and CLI (`aiplat memory supersede`,
+  `aiplat memory stale`). The link between a knowledge item and a symbol is
+  advisory: reindexing may change identifiers,
   so `code_symbol_context` honestly returns `symbol_found=false` while keeping
   the knowledge history. There is no hard FK to `code_symbols`.
 - The MCP server is stdio-only and serves one project (the process working
