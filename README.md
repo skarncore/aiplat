@@ -9,7 +9,7 @@
 TypeScript/JavaScript, Java, Kotlin и C/C++ (включая polyglot); новые языки
 добавляются адаптерами с тем же JSON-контрактом.
 
-## Если коротко
+## Что это даёт
 
 - **Понимает структуру кода**: находит функции, классы и методы, показывает
   вызовы, зависимости, API-маршруты и связи React-компонентов; поддерживает
@@ -32,70 +32,6 @@ TypeScript/JavaScript, Java, Kotlin и C/C++ (включая polyglot); новы
   плагин OpenCode; всё хранится локально, без обязательных внешних сервисов.
 - **Полезно даже без кода**: в документационных проектах память, задачи и
   работа с контекстом продолжают работать.
-
-## Что это даёт
-
-**Граф кода**
-
-- **Пять языков и polyglot**: Python, TypeScript/JavaScript, Java, Kotlin,
-  C/C++ в одном графе; автоопределение языка, общий JSON-контракт адаптеров.
-- **Граф кода без пересказа**: символы, вызовы, зависимости, `trace`, поиск
-  по имени и токенам, `code_symbol_context` — символ, связи и знания о нём.
-- **Точность связей**: `resolution=exact|external|unresolved`,
-  `dispatch=direct|interface|virtual`, `internal_resolution_rate`,
-  `unresolved_references`, `coverage` и `diagnostics`; внешние вызовы не
-  считаются дефектом индексации.
-- **React-связи**: `renders` (компонент → компонент) и `hook` (компонент →
-  проектный `use*`) в графе.
-- **FastAPI/Flask**: `route` от handler к объявленному пути.
-- **Области вызовов**: `scope=prod|test|docs` у `callers`/`callees`;
-  счётчики по всем областям и неразрешённые ссылки остаются в ответе.
-- **Java без сборщика и сети**: JDK Compiler API, офлайн-резолв Maven/Gradle
-  jar (включая Android/AAR); явный `--classpath` запоминается между проходами.
-- **Безопасная переиндексация и быстрая проверка изменений**: `mtime`
-  fast-path не хэширует файлы, у которых не изменились размер и время;
-  инкрементальное обновление для всех адаптеров; файловый lock, включая
-  Windows; автоиндексация через `AIPLAT_AUTO_INDEX`/`AIPLAT_AUTO_REINDEX`.
-
-**Память и задачи**
-
-- **Долговременная память** решений с provenance: `status`, `confidence`,
-  `source_ref`, `valid_from`/`valid_to`, `meta`, `decision_id`.
-- **Жизненный цикл знаний**: `hypothesis`/`confirmed`/`stale`,
-  `memory_supersede`, `memory_mark_stale`, защита от дублей по `decision_id`.
-- **Поиск памяти**: FTS5 trigram, русская морфология, `ё→е`, синонимы;
-  `memory_search` по запросу и `symbol_id`, `memory_list` с фильтрами `kind`,
-  `status`, `decision_id`, `source_ref`; `stale` скрыт по умолчанию.
-- **Связь знаний с графом**: `symbol_id` при записи и поиске, знание в
-  `code_symbol_context`; связь совещательная — переиндексация может сменить id.
-- **Задачи**: план, шаги, зависимости, попытки, чекпоинты, события,
-  `acceptance`, восстановление после падения (`task_recover`) и отмена.
-- **Результаты задач**: append-only ревизии с `acceptance_met`/`acceptance_note`,
-  `task_list`, `task_get`, `task_result`.
-
-**Контекст и экономия**
-
-- **Context pack** — детерминированное рабочее множество для handoff:
-  бюджет, must-have, quality gate `packUsable`.
-- **Session journal** — заметки, чекпоинты и handoff
-  (`aiplat context note|checkpoint|pack`).
-- **Hybrid-компакция** — must-have + хвост диалога вместо дорогой summary;
-  fallback на модельную сводку и журнал метрик `.aiplat/compaction_events.jsonl`.
-- **Экономия контекста**: меньше cache read и prompt при том же acceptance.
-- **Меньше служебных токенов**: статус индекса по умолчанию краткий; полный
-  ответ — только по `full=true`.
-
-**Интеграция**
-
-- **MCP-сервер**: 25 инструментов, stdio, один проект; профили
-  `AIPLAT_TOOLS=auto|base|memory|all|graph|none`, инструкции под профиль;
-  граф можно подключить вторым сервером `aiplat-graph`.
-- **CLI**: `index`, `status`, `brief`, `find`, `callers`, `callees`, `trace`,
-  `deps`, `memory`, `task`, `context`, `demo`.
-- **Плагин OpenCode `aiplat-context`**: карточка проекта, session journal,
-  hybrid-компакция, авто-переиндексация по изменениям файлов; ставится
-  отдельно из `integrations/opencode/install.sh`.
-- **Интеграция OpenCode**: MCP-конфиг, глобальные правила, агенты, команды.
 
 ## Демо
 

@@ -22,7 +22,7 @@ Long AI coding sessions drift:
 decisions, task plans, and a deterministic context pack. The agent reads code
 from disk by `file:line`; `aiplat` provides structure and history.
 
-## In short
+## What you get
 
 - **Understands code structure**: finds functions, classes, and methods, and
   shows calls, dependencies, API routes, and React component relations;
@@ -45,74 +45,6 @@ from disk by `file:line`; `aiplat` provides structure and history.
   plugin; everything is stored locally with no mandatory external services.
 - **Useful even without code**: in documentation projects, memory, tasks, and
   context keep working.
-
-## What you get
-
-**Code graph**
-
-- **Five languages and polyglot**: Python, TypeScript/JavaScript, Java,
-  Kotlin, C/C++ in one graph; automatic language detection; adapters share one
-  JSON contract.
-- **Code graph without re-telling**: symbols, calls, dependencies, `trace`,
-  name/token search, `code_symbol_context` — symbol, relations, and related
-  knowledge.
-- **Honest relations**: `resolution=exact|external|unresolved`,
-  `dispatch=direct|interface|virtual`, `internal_resolution_rate`,
-  `unresolved_references`, `coverage`, and `diagnostics`; external calls are
-  not indexing defects.
-- **React relations** — `renders` (component → component) and `hook`
-  (component → project `use*`) in the graph.
-- **FastAPI/Flask** — `route` from a handler to its declared path.
-- **Call scopes** — `scope=prod|test|docs` on `callers`/`callees`; counters
-  for every scope and unresolved references stay in the response.
-- **Java without a build tool or network**: JDK Compiler API, offline
-  Maven/Gradle jar resolution (including Android/AAR); an explicit
-  `--classpath` is remembered between runs.
-- **Safe reindexing and fast change detection**: the `mtime` fast path skips
-  hashing files whose size and modification time did not change; incremental
-  updates for all adapters; file lock including Windows; auto-index via
-  `AIPLAT_AUTO_INDEX`/`AIPLAT_AUTO_REINDEX`.
-
-**Memory and tasks**
-
-- **Durable memory** of decisions with provenance: `status`, `confidence`,
-  `source_ref`, `valid_from`/`valid_to`, `meta`, `decision_id`.
-- **Knowledge lifecycle**: `hypothesis`/`confirmed`/`stale`,
-  `memory_supersede`, `memory_mark_stale`, duplicate protection by
-  `decision_id`.
-- **Memory search**: FTS5 trigram, Russian morphology, `ё→е`, synonyms;
-  `memory_search` by query and `symbol_id`, `memory_list` with `kind`,
-  `status`, `decision_id`, `source_ref` filters; `stale` is hidden by default.
-- **Knowledge–graph link**: `symbol_id` on add/search, knowledge in
-  `code_symbol_context`; the link is advisory — reindexing may change ids.
-- **Tasks**: goals, plans, steps, dependencies, attempts, checkpoints, events,
-  `acceptance`, recovery after a crash (`task_recover`), and cancel.
-- **Task results**: append-only revisions with `acceptance_met`/`acceptance_note`,
-  `task_list`, `task_get`, `task_result`.
-
-**Context and savings**
-
-- **Context pack** — a bounded, deterministic working set for handoff: budget,
-  must-have, `packUsable` quality gate.
-- **Session journal** — notes, checkpoints, and handoff
-  (`aiplat context note|checkpoint|pack`).
-- **Hybrid compaction** — must-have state + a short dialogue tail instead of a
-  costly model summary, with a safe fallback to the model and a metrics journal
-  `.aiplat/compaction_events.jsonl`.
-- **Token savings**: fewer cache reads and prompt tokens at the same acceptance.
-- **Fewer service tokens**: a compact index status by default; the full
-  response is available with `full=true`.
-
-**Integration**
-
-- **MCP server**: 25 tools, stdio, one project; `AIPLAT_TOOLS=auto|base|memory|all|graph|none`
-  profiles with profile-specific instructions; the graph can be attached as a
-  second `aiplat-graph` server.
-- **CLI**: `index`, `status`, `brief`, `find`, `callers`, `callees`, `trace`,
-  `deps`, `memory`, `task`, `context`, `demo`.
-- **OpenCode plugin `aiplat-context`**: project card, session journal, hybrid
-  compaction, auto-reindex on file changes; installed separately from source.
-- **OpenCode integration**: MCP config, global rules, agents, commands.
 
 ## Demo
 
