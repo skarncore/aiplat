@@ -65,8 +65,9 @@ Workflow `.github/workflows/publish.yml` публикует по OIDC, без с
 2. Опубликовать GitHub Release — workflow приложит артефакты и выложит на PyPI.
 3. Проверить установку в чистом окружении.
 
-Плагин и интеграция OpenCode в wheel не входят — только CLI и MCP.
-Плагин ставится из исходников через `integrations/opencode/install.sh`.
+Ассеты интеграции OpenCode входят в wheel: `aiplat opencode install`
+ставит конфиг, правила, агентов, команды и плагин из pipx/PyPI. Из исходников
+то же делает `integrations/opencode/install.sh`.
 
 ### README (структура)
 
@@ -88,7 +89,7 @@ Workflow `.github/workflows/publish.yml` публикует по OIDC, без с
 | Context pack A/B, 10 задач | acceptance 20/20, cache_read −65,7%, prompt_total −64,1% |
 | Hybrid A/B, 5 задач × 2 | acceptance 10/10, total −40,5%, cache −39,8%, время −49,3% |
 | Поиск памяти | recall 1.0 против 0.0 у LIKE |
-| Тесты | 298 |
+| Тесты | 304 |
 
 Формулировка: «на наших задачах и сессиях», с указанием ограничений.
 

@@ -61,9 +61,9 @@ For the next release:
 2. Publish a GitHub Release — the workflow attaches artifacts and uploads to PyPI.
 3. Verify the install in a clean environment.
 
-The OpenCode plugin and integration are not part of the wheel: it ships the
-CLI and MCP server only. Install the plugin from source via
-`integrations/opencode/install.sh`.
+The wheel includes the OpenCode integration assets: `aiplat opencode install`
+installs the config, rules, agents, commands, and plugin from pipx/PyPI.
+From source the same is done by `integrations/opencode/install.sh`.
 
 ### README structure
 
@@ -85,7 +85,7 @@ Our internal measurements (not a universal guarantee):
 | Context pack A/B, 10 tasks | acceptance 20/20, cache_read −65.7%, prompt_total −64.1% |
 | Hybrid A/B, 5 tasks × 2 | acceptance 10/10, total −40.5%, cache −39.8%, time −49.3% |
 | Memory search | recall 1.0 vs 0.0 for the old LIKE search |
-| Tests | 298 |
+| Tests | 304 |
 
 Wording: "on our tasks and sessions", with the limitations stated.
 
