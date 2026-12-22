@@ -150,6 +150,25 @@
           "AIPLAT_AUTO_REINDEX": "1"
         },
         "timeout": { "execution": 600000 }
+      },
+      // Второй сервер: инструменты графа видны модели напрямую,
+      // без Code Mode; память и задачи остаются в основном aiplat.
+      "aiplat-graph": {
+        "type": "local",
+        "codemode": false,
+        "command": [
+          "__AIPLAT_ROOT__/.venv/bin/python",
+          "-m",
+          "aiplat.mcp_server"
+        ],
+        "cwd": ".",
+        "environment": {
+          "PYTHONPATH": "__AIPLAT_ROOT__/src",
+          "AIPLAT_AUTO_INDEX": "1",
+          "AIPLAT_AUTO_REINDEX": "1",
+          "AIPLAT_TOOLS": "graph"
+        },
+        "timeout": { "execution": 600000 }
       }
     }
   }

@@ -56,7 +56,10 @@ validates JSONC and installs:
 | `aiplat-rules.md` | `~/.config/opencode/aiplat-rules.md` |
 | `plugins/opencode/aiplat-context/` | `~/.config/opencode/plugins/aiplat-context/` |
 
-Existing files are saved as `*.bak.<date>` before replacement.
+Existing files are saved as `*.bak.<date>` before replacement. The
+`opencode.jsonc` file is replaced as a whole, not merged: move your own MCP
+servers, model, and other settings into the template or restore them from
+the backup.
 
 The `instructions` path must use `~/` or be absolute: a relative path is
 resolved from the project directory, not from `~/.config/opencode`, and is
@@ -139,6 +142,12 @@ The global config connects the local `aiplat` stdio MCP server from
   `opencode debug config` already sees the server.
 - Check: `opencode mcp list` → `✓ aiplat connected`.
 - End-to-end check: `docs/analysis/2026-10-23-opencode-mcp-e2e.md`.
+
+The template also connects a second `aiplat-graph` server with
+`codemode: false` and `AIPLAT_TOOLS=graph`: 10 graph tools are visible to the
+model directly, while memory and tasks stay in the main `aiplat` server (via
+Code Mode). In a documentation-only project the `graph` profile exposes an
+empty tool set so it does not consume context.
 
 ## `aiplat-context` plugin
 

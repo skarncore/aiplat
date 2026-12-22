@@ -55,7 +55,9 @@ PROJECTS_DIR=$HOME/projects \
 | `aiplat-rules.md` | `~/.config/opencode/aiplat-rules.md` |
 | `plugins/opencode/aiplat-context/` | `~/.config/opencode/plugins/aiplat-context/` |
 
-Перед заменой существующие файлы сохраняются как `*.bak.<дата>`.
+Перед заменой существующие файлы сохраняются как `*.bak.<дата>`. Файл
+`opencode.jsonc` заменяется целиком, а не сливается: свои MCP-серверы,
+модель и прочие настройки перенесите в шаблон или восстановите из бэкапа.
 
 Путь к правилам в `instructions` должен быть с `~/` или абсолютным:
 относительный путь OpenCode ищет от каталога проекта, а не от
@@ -139,6 +141,12 @@ PROJECTS_DIR=$HOME/projects \
   `opencode debug config` уже видит сервер.
 - Проверка: `opencode mcp list` → `✓ aiplat connected`.
 - End-to-end проверка: `docs/analysis/2026-10-23-opencode-mcp-e2e.md`.
+
+Шаблон подключает и второй сервер `aiplat-graph` с `codemode: false` и
+`AIPLAT_TOOLS=graph`: 10 инструментов графа видны модели напрямую, а память
+и задачи остаются в основном `aiplat` (через Code Mode). В документационном
+проекте профиль `graph` отдаёт пустой набор инструментов, чтобы не занимать
+контекст.
 
 ## Плагин `aiplat-context`
 

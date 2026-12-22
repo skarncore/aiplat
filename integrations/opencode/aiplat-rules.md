@@ -4,7 +4,13 @@
 `cwd` — каталог проекта, `AIPLAT_AUTO_INDEX=1`. Ничего не нужно настраивать
 вручную.
 
-## Граф кода
+## Граф кода (приоритет)
+
+**Сначала граф, потом файлы.** В проекте с исходниками инструменты графа
+подключены напрямую (сервер `aiplat-graph`): `code_find_symbol`,
+`code_symbol_context`, `code_callers`, `code_callees`, `code_trace`,
+`code_definition`, `code_dependencies`, `code_index_status`, `code_reindex`,
+`code_project_info`. Вызывай их напрямую, без `search` и `execute`.
 
 1. Перед структурным вопросом о коде вызови `code_index_status`.
    - `mode="docs"` — исходников нет, граф не нужен, переходи к памяти и файлам.
@@ -13,10 +19,24 @@
      граф полный.
 2. Ищи символы через `code_find_symbol`, связи — через `code_callers`,
    `code_callees`, `code_trace`, `code_symbol_context`.
-3. `grep`, `glob`, `read` — только чтобы проверить конкретную строку или
-   отсутствие данных в графе. Не начинай исследование кода с чтения файлов.
+3. **Не начинай исследование кода с `read`/`grep`/`shell`.** `read`, `grep`,
+   `shell` — только чтобы проверить конкретную строку после ответа графа или
+   когда символ в графе не нашёлся.
 4. `resolution=unresolved` и `dispatch=interface` — гипотеза, а не факт.
 5. Если в индексе ничего нет, так и скажи. Не выдумывай символы.
+6. **Если известно имя функции, компонента или handler — первый вызов графовый:**
+
+   | Задача | Первый вызов | Затем |
+   |---|---|---|
+   | «кто вызывает X», перед изменением/удалением X | `code_find_symbol` → `code_callers(scope="prod", limit=20)` | `code_callees`; `unresolved_scopes`; только потом `grep` |
+   | «где рендерится компонент C» | `code_symbol_context(C, edge_limit=20)` | `relations_in` с `kind="renders"` |
+   | «какой маршрут у handler H» | `code_symbol_context(H)` | `relations_out` с `kind="route"` |
+   | «что сломается, если изменить X» | `code_trace(X)` или `code_callees` | чтение найденных `file:line` |
+   | «где это написано» | `code_find_symbol` | `read` по найденному `file:line` |
+
+   Пустой `callers` — это «не разрешено», а не «не вызывается». Проверь
+   `unresolved_scopes` и `unresolved_samples`, затем `grep` по имени. Для
+   вопросов про production ставь `scope="prod"`; тесты — отдельно.
 
 ## Память
 
@@ -62,8 +82,9 @@
 5. Закрывай задачу результатом: `task_complete` с `summary`, `result` и
    `acceptance_met`. Последний `task_step` этого не заменяет. Если
    `task_status` показывает `result_missing=true`, запиши итог.
-6. Инструмента `task_get` нет. Чтение задачи — `task_status` (без `task_id`
-   вернёт последнюю созданную) и `task_result` (последняя ревизия или история).
+6. Чтение задачи — `task_get`/`task_status` (без `task_id` вернёт последнюю
+   созданную), список задач — `task_list`, результат — `task_result`
+   (последняя ревизия или история).
 
 ## Экономия контекста
 
