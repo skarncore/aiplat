@@ -3,6 +3,26 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Added
+
+- `aiplat opencode install` — установка конфига, правил, агентов, команд и
+  плагина OpenCode из wheel/pipx без клонирования репозитория. Ассеты
+  интеграции упакованы в пакет `aiplat` и синхронизируются скриптом
+  `scripts/sync_opencode_assets.py`.
+- В шаблоне OpenCode добавлен второй MCP-сервер `aiplat-graph`
+  (`codemode: false`, `AIPLAT_TOOLS=graph`): инструменты графа видны модели
+  напрямую, память и задачи остаются в основном `aiplat`.
+
+### Changed
+
+- `integrations/opencode/install.sh` использует `aiplat opencode install`;
+  существующий `opencode.jsonc` теперь мержится с сохранением пользовательских
+  настроек (бэкап `*.bak.*`), а не заменяется целиком.
+- `integrations/opencode/aiplat-rules.md` синхронизирован с актуальными
+  правилами (приоритет графа, `task_get`/`task_list`).
+
 ## [1.6.0] — 2026-12-19
 
 ### Added

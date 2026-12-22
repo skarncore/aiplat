@@ -107,6 +107,7 @@ From PyPI (distribution `aiplat-core`, CLI `aiplat`):
 
 ```sh
 pipx install "aiplat-core[mcp]"
+aiplat opencode install          # OpenCode config, rules, agents, and plugin
 ```
 
 From source:
@@ -121,15 +122,17 @@ pip install -e ".[dev,mcp]"
 # optional: TypeScript/JavaScript adapter
 (cd ts && npm install)
 
-pytest -q                      # 298 tests
+pytest -q                      # 304 tests
 aiplat demo                    # demo task: plan → steps → checkpoints → events
 ```
 
 OpenCode integration (MCP, rules, agents, plugin):
 [`integrations/opencode/README.en.md`](integrations/opencode/README.en.md).
-The PyPI package ships the CLI and MCP server; the OpenCode plugin and
-integration are not part of the wheel and are installed from source via
-`integrations/opencode/install.sh`.
+The PyPI package ships the CLI, MCP server, and OpenCode integration assets:
+`aiplat opencode install` installs the config, rules, agents, commands, and
+plugin. From source the same is done by `integrations/opencode/install.sh`.
+An existing `opencode.jsonc` is merged with your settings preserved (with a
+`*.bak.*` backup).
 
 ### OpenCode MCP setup
 

@@ -557,6 +557,22 @@ def cmd_demo(args) -> int:
     return 0 if result.status.value == "done" else 1
 
 
+def cmd_opencode_install(args) -> int:
+    """Установить интеграцию OpenCode из пакета (wheel или исходники)."""
+    from .opencode_setup import install_opencode
+
+    try:
+        result = install_opencode(
+            config_dir=args.config_dir,
+            projects_dir=args.projects_dir,
+        )
+    except (OSError, ValueError) as error:
+        print(f"ошибка установки OpenCode: {error}", file=sys.stderr)
+        return 1
+    _print(result)
+    return 0
+
+
 def package_version() -> str:
     """Версия установленного дистрибутива aiplat-core."""
     try:
@@ -712,6 +728,24 @@ def build_parser() -> argparse.ArgumentParser:
     demo = subparsers.add_parser("demo", help="демо-задача с чекпоинтами")
     demo.add_argument("--goal", default="Демонстрационная задача")
     demo.set_defaults(func=cmd_demo)
+
+    opencode = subparsers.add_parser("opencode", help="интеграция с OpenCode")
+    opencode_sub = opencode.add_subparsers(dest="opencode_command", required=True)
+    opencode_install = opencode_sub.add_parser(
+        "install",
+        help="установить конфиг, правила, агентов и плагин OpenCode",
+    )
+    opencode_install.add_argument(
+        "--config-dir",
+        default=None,
+        help="каталог настроек OpenCode (по умолчанию ~/.config/opencode)",
+    )
+    opencode_install.add_argument(
+        "--projects-dir",
+        default=None,
+        help="папка проектов для permissions (по умолчанию ~/projects)",
+    )
+    opencode_install.set_defaults(func=cmd_opencode_install)
 
     return parser
 

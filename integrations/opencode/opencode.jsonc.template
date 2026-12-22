@@ -4,8 +4,9 @@
   // ───────────────────────────────────────────────────────────────
   //  Общие настройки
   //
-  //  Шаблон: install.sh подставляет __AIPLAT_ROOT__ и копирует файл
-  //  в ~/.config/opencode/opencode.jsonc. Руками не устанавливать.
+  //  Шаблон: aiplat opencode install (или integrations/opencode/install.sh)
+  //  подставляет пути и копирует файл в ~/.config/opencode/opencode.jsonc.
+  //  Существующий конфиг при этом мержится, а не затирается.
   // ───────────────────────────────────────────────────────────────
 
   // Проверять обновления и предупреждать (не устанавливать молча).
@@ -18,15 +19,15 @@
   // Правила aiplat для всех проектов: граф, память, задачи.
   // Путь обязателен с ~/ (или абсолютный): относительный путь
   // ищется от каталога проекта и молча пропускается.
-  "instructions": ["~/.config/opencode/aiplat-rules.md"],
+  "instructions": ["__RULES_PATH__"],
 
   // Автоматическая карточка проекта и переиндексация после правок.
   "plugins": [
     {
       "package": "./plugins/aiplat-context",
       "options": {
-        "python": "__AIPLAT_ROOT__/.venv/bin/python",
-        "pythonpath": "__AIPLAT_ROOT__/src",
+        "python": "__AIPLAT_PYTHON__",
+        "pythonpath": "__AIPLAT_PYTHONPATH__",
         // Если OpenCode запущен не из корня проекта, задайте его явно.
         // Должен совпадать с cwd и AIPLAT_ROOT MCP-сервера.
         // "root": "/abs/path/to/project",
@@ -139,13 +140,13 @@
       "aiplat": {
         "type": "local",
         "command": [
-          "__AIPLAT_ROOT__/.venv/bin/python",
+          "__AIPLAT_PYTHON__",
           "-m",
           "aiplat.mcp_server"
         ],
         "cwd": ".",
         "environment": {
-          "PYTHONPATH": "__AIPLAT_ROOT__/src",
+          "PYTHONPATH": "__AIPLAT_PYTHONPATH__",
           "AIPLAT_AUTO_INDEX": "1",
           "AIPLAT_AUTO_REINDEX": "1"
         },
@@ -157,13 +158,13 @@
         "type": "local",
         "codemode": false,
         "command": [
-          "__AIPLAT_ROOT__/.venv/bin/python",
+          "__AIPLAT_PYTHON__",
           "-m",
           "aiplat.mcp_server"
         ],
         "cwd": ".",
         "environment": {
-          "PYTHONPATH": "__AIPLAT_ROOT__/src",
+          "PYTHONPATH": "__AIPLAT_PYTHONPATH__",
           "AIPLAT_AUTO_INDEX": "1",
           "AIPLAT_AUTO_REINDEX": "1",
           "AIPLAT_TOOLS": "graph"

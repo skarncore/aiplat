@@ -21,8 +21,15 @@
 
 Сначала установите ядро (см. `docs/09-quickstart.md`), затем:
 
-> PyPI-пакет `aiplat-core` содержит только CLI и MCP. Плагин и эта
-> интеграция в wheel не входят — они ставятся из исходников этим скриптом.
+Из PyPI/pipx (без клонирования репозитория):
+
+```sh
+pipx install "aiplat-core[mcp]"
+aiplat opencode install --projects-dir ~/projects
+opencode service restart   # если сервис уже запущен
+```
+
+Из исходников:
 
 ```sh
 git clone https://github.com/skarncore/aiplat.git ~/aiplat
@@ -33,6 +40,9 @@ python3 -m venv .venv
 ./integrations/opencode/install.sh
 opencode service restart   # если сервис уже запущен
 ```
+
+Оба способа используют один установщик: `install.sh` вызывает
+`aiplat opencode install`. Пакет из PyPI уже содержит ассеты интеграции.
 
 По умолчанию скрипт берёт `AIPLAT_ROOT` из корня репозитория, а папку
 проектов — `~/projects`. Переопределить:
@@ -55,9 +65,13 @@ PROJECTS_DIR=$HOME/projects \
 | `aiplat-rules.md` | `~/.config/opencode/aiplat-rules.md` |
 | `plugins/opencode/aiplat-context/` | `~/.config/opencode/plugins/aiplat-context/` |
 
-Перед заменой существующие файлы сохраняются как `*.bak.<дата>`. Файл
-`opencode.jsonc` заменяется целиком, а не сливается: свои MCP-серверы,
-модель и прочие настройки перенесите в шаблон или восстановите из бэкапа.
+Перед заменой существующие файлы сохраняются как `*.bak.<дата>`.
+Существующий `opencode.jsonc` **мержится**: ваши модель, `compaction`,
+другие MCP-серверы, плагины, правила и permissions сохраняются; aiplat
+добавляет/обновляет свои ключи (`instructions`, `plugins`, `mcp.servers`
+`aiplat` и `aiplat-graph`). Комментарии из старого JSONC при мерже не
+сохраняются — они остаются в бэкапе. Можно указать свои каталоги:
+`aiplat opencode install --config-dir ~/.config/opencode --projects-dir ~/my-projects`.
 
 Путь к правилам в `instructions` должен быть с `~/` или абсолютным:
 относительный путь OpenCode ищет от каталога проекта, а не от

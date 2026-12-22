@@ -44,7 +44,16 @@ license-files = ["LICENSE", "NOTICE"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-aiplat = ["java/*.java", "codeintel/ts/*.mjs"]
+aiplat = [
+  "java/*.java",
+  "codeintel/ts/*.mjs",
+  "opencode_assets/*.md",
+  "opencode_assets/*.template",
+  "opencode_assets/agents/*.md",
+  "opencode_assets/commands/*.md",
+  "opencode_assets/plugin/*.js",
+  "opencode_assets/plugin/*.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

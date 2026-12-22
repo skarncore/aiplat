@@ -16,6 +16,7 @@ From PyPI (distribution `aiplat-core`, CLI `aiplat`):
 
 ```sh
 pipx install "aiplat-core[mcp]"
+aiplat opencode install --projects-dir ~/projects
 ```
 
 From source:
@@ -30,9 +31,10 @@ python3 -m venv .venv
 (cd ts && npm install)
 ```
 
-The PyPI package ships the CLI and MCP server. The OpenCode plugin and
-integration are not part of the wheel; install them from source via
-`integrations/opencode/install.sh`.
+The PyPI package ships the CLI, MCP server, and OpenCode integration assets.
+`aiplat opencode install` installs the config (merged with the existing one),
+rules, agents, commands, and plugin into `~/.config/opencode`. From source the
+same is done by `integrations/opencode/install.sh`.
 
 Verify:
 
@@ -99,16 +101,24 @@ The `aiplat-context` plugin provides:
 - checkpoint and hybrid handoff on compaction;
 - JSONL analytics for compactions.
 
-Install from the same repository:
+Install from PyPI/pipx:
+
+```sh
+aiplat opencode install --projects-dir ~/projects
+opencode plugin list   # aiplat.context
+```
+
+Or from the repository:
 
 ```sh
 cd /path/to/aiplat
 ./integrations/opencode/install.sh
-opencode plugin list   # aiplat.context
 ```
 
-The script substitutes the real aiplat path; set `AIPLAT_ROOT` and
-`PROJECTS_DIR` if needed. See
+Both use the same mechanism: the config gets the real aiplat path, an existing
+`opencode.jsonc` is merged (with a `*.bak.*` backup), and other files are
+installed with backups. Use `--config-dir` if needed (from source, set
+`AIPLAT_ROOT` and `PROJECTS_DIR`). See
 [`integrations/opencode/README.en.md`](../../integrations/opencode/README.en.md).
 
 Plugin options in `opencode.jsonc`:

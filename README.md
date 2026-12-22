@@ -106,6 +106,7 @@ context pack работают независимо от языка.
 
 ```sh
 pipx install "aiplat-core[mcp]"
+aiplat opencode install          # конфиг, правила, агенты и плагин OpenCode
 ```
 
 Из исходников:
@@ -120,14 +121,16 @@ pip install -e ".[dev,mcp]"
 # опционально: TypeScript/JavaScript-адаптер
 (cd ts && npm install)
 
-pytest -q                      # 298 тестов
+pytest -q                      # 304 теста
 aiplat demo                    # демо-задача: план → шаги → чекпоинты → события
 ```
 
 Интеграция с OpenCode (MCP, правила, агенты, плагин) — в
 [`integrations/opencode/README.md`](integrations/opencode/README.md).
-PyPI-пакет содержит CLI и MCP; плагин и интеграция OpenCode в wheel не входят
-и ставятся из исходников через `integrations/opencode/install.sh`.
+Пакет из PyPI содержит CLI, MCP и ассеты интеграции OpenCode: команда
+`aiplat opencode install` ставит конфиг, правила, агентов, команды и плагин.
+Из исходников то же делает `integrations/opencode/install.sh`. Существующий
+`opencode.jsonc` мержится с сохранением ваших настроек (бэкап `*.bak.*`).
 
 ## Команды CLI
 

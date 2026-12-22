@@ -21,9 +21,15 @@ agents, rules and the `aiplat-context` plugin.
 
 Install the core first (see `docs/en/09-quickstart.md`), then:
 
-> The `aiplat-core` PyPI package ships only the CLI and MCP server. The plugin
-> and this integration are not part of the wheel; install them from source
-> with this script.
+From PyPI/pipx (without cloning the repository):
+
+```sh
+pipx install "aiplat-core[mcp]"
+aiplat opencode install --projects-dir ~/projects
+opencode service restart   # if the service is already running
+```
+
+From source:
 
 ```sh
 git clone https://github.com/skarncore/aiplat.git ~/aiplat
@@ -34,6 +40,9 @@ python3 -m venv .venv
 ./integrations/opencode/install.sh
 opencode service restart   # if the service is already running
 ```
+
+Both paths use one installer: `install.sh` calls `aiplat opencode install`.
+The PyPI package already contains the integration assets.
 
 By default the script takes `AIPLAT_ROOT` from the repository root and uses
 `~/projects` as the projects directory. Override it if needed:
@@ -56,10 +65,13 @@ validates JSONC and installs:
 | `aiplat-rules.md` | `~/.config/opencode/aiplat-rules.md` |
 | `plugins/opencode/aiplat-context/` | `~/.config/opencode/plugins/aiplat-context/` |
 
-Existing files are saved as `*.bak.<date>` before replacement. The
-`opencode.jsonc` file is replaced as a whole, not merged: move your own MCP
-servers, model, and other settings into the template or restore them from
-the backup.
+Existing files are saved as `*.bak.<date>` before replacement. An existing
+`opencode.jsonc` is **merged**: your model, `compaction`, other MCP servers,
+plugins, instructions, and permissions are preserved; aiplat adds/updates its
+own keys (`instructions`, `plugins`, `mcp.servers` `aiplat` and
+`aiplat-graph`). Comments from the old JSONC are not preserved on merge — they
+remain in the backup. Custom directories are supported:
+`aiplat opencode install --config-dir ~/.config/opencode --projects-dir ~/my-projects`.
 
 The `instructions` path must use `~/` or be absolute: a relative path is
 resolved from the project directory, not from `~/.config/opencode`, and is

@@ -1,0 +1,12 @@
+{
+  "name": "aiplat-context",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode plugin: project card, session journal, context pack",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "file:test-stub"
+  }
+}

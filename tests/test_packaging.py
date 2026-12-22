@@ -26,6 +26,9 @@ def test_package_data_covers_indexers_and_license():
     patterns = data["tool"]["setuptools"]["package-data"]["aiplat"]
     assert "java/*.java" in patterns
     assert "codeintel/ts/*.mjs" in patterns
+    assert "opencode_assets/*.template" in patterns
+    assert "opencode_assets/agents/*.md" in patterns
+    assert "opencode_assets/plugin/*.js" in patterns
 
     license_files = data["tool"]["setuptools"]["license-files"]
     assert "LICENSE" in license_files

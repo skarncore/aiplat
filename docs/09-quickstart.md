@@ -16,6 +16,7 @@
 
 ```sh
 pipx install "aiplat-core[mcp]"
+aiplat opencode install --projects-dir ~/projects
 ```
 
 Из исходников:
@@ -31,8 +32,10 @@ python3 -m venv .venv
 # для wheel/pip-установки: npm i -g typescript
 ```
 
-PyPI-пакет содержит CLI и MCP. Плагин и интеграция OpenCode в wheel не
-входят: они ставятся из исходников через `integrations/opencode/install.sh`.
+PyPI-пакет содержит CLI, MCP и ассеты интеграции OpenCode. Команда
+`aiplat opencode install` ставит конфиг (с мержем существующего), правила,
+агентов, команды и плагин в `~/.config/opencode`. Из исходников то же делает
+`integrations/opencode/install.sh`.
 
 Проверка:
 
@@ -99,16 +102,24 @@ opencode mcp list     # aiplat должен быть connected
 - checkpoint и hybrid-handoff при компакции;
 - JSONL-аналитику компакций.
 
-Установка из этого же репозитория:
+Установка из PyPI/pipx:
+
+```sh
+aiplat opencode install --projects-dir ~/projects
+opencode plugin list   # aiplat.context
+```
+
+Или из репозитория:
 
 ```sh
 cd /path/to/aiplat
 ./integrations/opencode/install.sh
-opencode plugin list   # aiplat.context
 ```
 
-Скрипт подставит реальный путь к aiplat; при необходимости задайте
-`AIPLAT_ROOT` и `PROJECTS_DIR`. Подробнее —
+Оба способа используют один механизм: конфиг подставляет реальный путь к
+aiplat, существующий `opencode.jsonc` мержится (бэкап `*.bak.*`), остальные
+файлы ставятся с бэкапами. При необходимости задайте `--config-dir` (для
+источников — `AIPLAT_ROOT` и `PROJECTS_DIR`). Подробнее —
 [`integrations/opencode/README.md`](../integrations/opencode/README.md).
 
 Опции плагина в `opencode.jsonc`:
