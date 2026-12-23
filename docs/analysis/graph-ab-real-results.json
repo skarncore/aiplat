@@ -1,0 +1,205 @@
+{
+  "repo": "/Users/petrgromov/Documents/Проекты/moex-swing",
+  "head": "b3b70eeba815ce0a12852b2ddefc30eb38d8158e",
+  "tasks": [
+    {
+      "task": "task01",
+      "condition": "graph",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "format\\\",\\\"json\\\",\\\"Задача: Научи normalize_database_url в moex_swing/storage.py принимать scheme postgres:// (алиас PostgreSQL) и обрезать пробелы по краям; postgresql+psycopg:// и postgresql:// по-прежнему нормализуй в postgresql://. Учти, что DSN сохраняют MarketStore, paper_store и другие классы. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task01 tests.test_paper_accounts -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 13.7,
+      "tokens": {
+        "input": 15050,
+        "output": 607,
+        "reasoning": 81,
+        "cache_read": 70400,
+        "cache_write": 0,
+        "prompt_total": 85450
+      },
+      "assistant_messages": 6,
+      "tool_calls": 7,
+      "tools": {
+        "aiplat-graph_code_callers": 1,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 1,
+        "read": 2,
+        "shell": 1
+      },
+      "graph_calls": 2,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 2
+    },
+    {
+      "task": "task01",
+      "condition": "base",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "format\\\",\\\"json\\\",\\\"Задача: Научи normalize_database_url в moex_swing/storage.py принимать scheme postgres:// (алиас PostgreSQL) и обрезать пробелы по краям; postgresql+psycopg:// и postgresql:// по-прежнему нормализуй в postgresql://. Учти, что DSN сохраняют MarketStore, paper_store и другие классы. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task01 tests.test_paper_accounts -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 21.1,
+      "tokens": {
+        "input": 26508,
+        "output": 1128,
+        "reasoning": 491,
+        "cache_read": 97536,
+        "cache_write": 0,
+        "prompt_total": 124044
+      },
+      "assistant_messages": 6,
+      "tool_calls": 10,
+      "tools": {
+        "edit": 1,
+        "execute": 2,
+        "execute:code_callers": 1,
+        "execute:code_find_symbol": 1,
+        "execute:code_index_status": 1,
+        "execute:code_project_info": 1,
+        "grep": 1,
+        "read": 4,
+        "shell": 2
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 2
+    },
+    {
+      "task": "task02",
+      "condition": "base",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "\",\\\"Задача: Добавь в paper_account_config(account_id, settings, *, overrides=None) применение overrides поверх итогового словаря для всех видов счетов (обычные, ew3_cash_yield, mmf_lqdt, portfolio_combo). Overrides не должны мутировать переданный словарь; при overrides=None конфиг не меняется. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task02 tests.test_paper_accounts_config -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 96.8,
+      "tokens": {
+        "input": 43131,
+        "output": 6350,
+        "reasoning": 2780,
+        "cache_read": 746752,
+        "cache_write": 0,
+        "prompt_total": 789883
+      },
+      "assistant_messages": 26,
+      "tool_calls": 37,
+      "tools": {
+        "edit": 5,
+        "execute": 3,
+        "execute:code_index_status": 1,
+        "execute:code_project_info": 1,
+        "execute:code_symbol_context": 1,
+        "grep": 7,
+        "read": 10,
+        "shell": 12
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 1
+    },
+    {
+      "task": "task02",
+      "condition": "graph",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "\",\\\"Задача: Добавь в paper_account_config(account_id, settings, *, overrides=None) применение overrides поверх итогового словаря для всех видов счетов (обычные, ew3_cash_yield, mmf_lqdt, portfolio_combo). Overrides не должны мутировать переданный словарь; при overrides=None конфиг не меняется. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task02 tests.test_paper_accounts_config -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 58.3,
+      "tokens": {
+        "input": 42111,
+        "output": 3798,
+        "reasoning": 3518,
+        "cache_read": 473600,
+        "cache_write": 0,
+        "prompt_total": 515711
+      },
+      "assistant_messages": 18,
+      "tool_calls": 26,
+      "tools": {
+        "aiplat-graph_code_callers": 1,
+        "aiplat-graph_code_find_symbol": 2,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 2,
+        "execute": 1,
+        "grep": 6,
+        "read": 9,
+        "shell": 3
+      },
+      "graph_calls": 4,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 4
+    },
+    {
+      "task": "task03",
+      "condition": "graph",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "ecffeX1Oz7p3akWvSua\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Добавь в held_tickers (moex_swing/dividend_guard.py) параметр include_pending: bool = True; при False ожидающие заявки не учитываются, позиции учитываются как раньше. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task03 tests.test_dividend_guard -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 16.0,
+      "tokens": {
+        "input": 16742,
+        "output": 1090,
+        "reasoning": 159,
+        "cache_read": 83456,
+        "cache_write": 0,
+        "prompt_total": 100198
+      },
+      "assistant_messages": 6,
+      "tool_calls": 8,
+      "tools": {
+        "aiplat-graph_code_find_symbol": 1,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 1,
+        "read": 3,
+        "shell": 1
+      },
+      "graph_calls": 2,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 2
+    },
+    {
+      "task": "task03",
+      "condition": "base",
+      "accepted": true,
+      "tests_intact": true,
+      "acceptance_tail": "----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+      "run_returncode": 0,
+      "run_tail": "35ffeg4HXGoPj1hrV0f\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Добавь в held_tickers (moex_swing/dividend_guard.py) параметр include_pending: bool = True; при False ожидающие заявки не учитываются, позиции учитываются как раньше. Проверь: .venv/bin/python -m unittest tests.test_graph_ab_task03 tests.test_dividend_guard -q. Соблюдай правила проекта (AGENTS.md). Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 29.4,
+      "tokens": {
+        "input": 13293,
+        "output": 1160,
+        "reasoning": 211,
+        "cache_read": 62976,
+        "cache_write": 0,
+        "prompt_total": 76269
+      },
+      "assistant_messages": 6,
+      "tool_calls": 7,
+      "tools": {
+        "edit": 1,
+        "execute": 3,
+        "grep": 1,
+        "read": 1,
+        "shell": 1
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1,
+      "graph_via_execute": 0
+    }
+  ]
+}

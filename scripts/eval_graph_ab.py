@@ -468,8 +468,17 @@ def session_metrics(session_id: str) -> dict:
     finally:
         con.close()
     prompt_total = tokens["input"] + tokens["cache_read"] + tokens["cache_write"]
-    graph_names = [name for name in tools if is_graph_call(name)]
-    graph_calls = sum(tools[name] for name in graph_names)
+    direct_graph = {
+        f"aiplat-graph_{name}" for name in GRAPH_EDGE_TOOLS
+    }
+    graph_calls = sum(
+        count for name, count in tools.items() if name in direct_graph
+    )
+    graph_via_execute = sum(
+        count
+        for name, count in tools.items()
+        if name.startswith("execute:") and is_graph_call(name)
+    )
     return {
         "tokens": {
             "input": tokens["input"],
@@ -485,6 +494,7 @@ def session_metrics(session_id: str) -> dict:
         ),
         "tools": dict(sorted(tools.items())),
         "graph_calls": graph_calls,
+        "graph_via_execute": graph_via_execute,
         "graph_errors": graph_errors,
     }
 
