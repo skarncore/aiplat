@@ -25,7 +25,28 @@ AIPLAT_ROOT = Path(__file__).resolve().parents[1]
 PYTHON = AIPLAT_ROOT / ".venv" / "bin" / "python"
 OPENCODE_DB = Path.home() / ".local/share/opencode/opencode.db"
 CONDITIONS = ("graph", "base")
+GRAPH_EDGE_TOOLS = frozenset(
+    {
+        "code_find_symbol",
+        "code_definition",
+        "code_callers",
+        "code_callees",
+        "code_trace",
+        "code_dependencies",
+        "code_symbol_context",
+        "code_reindex",
+    }
+)
 GRAPH_VIA_EXECUTE = re.compile(r"tools\.aiplat\.(code_[a-z_]+)\(")
+
+
+def is_graph_call(name: str) -> bool:
+    """Навигационный вызов графа (без info-инструментов профиля base)."""
+    if name.startswith("aiplat-graph_"):
+        return name.removeprefix("aiplat-graph_") in GRAPH_EDGE_TOOLS
+    if name.startswith("execute:"):
+        return name.removeprefix("execute:") in GRAPH_EDGE_TOOLS
+    return False
 
 FILES: dict[str, str] = {
     "shop/__init__.py": "",
@@ -447,7 +468,7 @@ def session_metrics(session_id: str) -> dict:
     finally:
         con.close()
     prompt_total = tokens["input"] + tokens["cache_read"] + tokens["cache_write"]
-    graph_names = [name for name in tools if name.startswith("aiplat-graph_") or name.startswith("execute:code_")]
+    graph_names = [name for name in tools if is_graph_call(name)]
     graph_calls = sum(tools[name] for name in graph_names)
     return {
         "tokens": {

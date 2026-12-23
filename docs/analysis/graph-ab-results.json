@@ -1,0 +1,292 @@
+{
+  "tasks": [
+    {
+      "task": "task01",
+      "condition": "graph",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "session\\\",\\\"ses_d5b4a2ccfffeOxvTyiIrC4M2x8\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Исправь применение скидки в shop/pricing.py: discount — доля 0..1, после скидки цена должна быть price * (1 - discount). Проверь, что расчёты в заказах, отчётах и API соответствуют docs/SPEC.md. Проверь: .venv/bin/python -m pytest tests/test_task01.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 19.3,
+      "tokens": {
+        "input": 17119,
+        "output": 1286,
+        "reasoning": 1233,
+        "cache_read": 103424,
+        "cache_write": 0,
+        "prompt_total": 120543
+      },
+      "assistant_messages": 8,
+      "tool_calls": 16,
+      "tools": {
+        "aiplat-graph_code_find_symbol": 3,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 1,
+        "read": 7,
+        "shell": 3
+      },
+      "graph_calls": 4,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task01",
+      "condition": "base",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "session\\\",\\\"ses_d5b49dfffffeOMkTaO3rAyoA1H\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Исправь применение скидки в shop/pricing.py: discount — доля 0..1, после скидки цена должна быть price * (1 - discount). Проверь, что расчёты в заказах, отчётах и API соответствуют docs/SPEC.md. Проверь: .venv/bin/python -m pytest tests/test_task01.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 11.9,
+      "tokens": {
+        "input": 10879,
+        "output": 391,
+        "reasoning": 933,
+        "cache_read": 43392,
+        "cache_write": 0,
+        "prompt_total": 54271
+      },
+      "assistant_messages": 5,
+      "tool_calls": 5,
+      "tools": {
+        "edit": 1,
+        "shell": 4
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task02",
+      "condition": "base",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b49afd9ffe8C1Sjp0kVqWX9c\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Исправь validate_coupon по docs/SPEC.md: регистр не важен, префикс SALE или VIP, дефис, ровно 4 цифры. Проверь вызовы в заказах и API. Проверь: .venv/bin/python -m pytest tests/test_task02.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 10.0,
+      "tokens": {
+        "input": 8940,
+        "output": 566,
+        "reasoning": 216,
+        "cache_read": 31232,
+        "cache_write": 0,
+        "prompt_total": 40172
+      },
+      "assistant_messages": 4,
+      "tool_calls": 8,
+      "tools": {
+        "edit": 1,
+        "grep": 1,
+        "read": 3,
+        "shell": 3
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task02",
+      "condition": "graph",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b49870dffeyPy5E2HaJzTYxJ\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Исправь validate_coupon по docs/SPEC.md: регистр не важен, префикс SALE или VIP, дефис, ровно 4 цифры. Проверь вызовы в заказах и API. Проверь: .venv/bin/python -m pytest tests/test_task02.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 15.9,
+      "tokens": {
+        "input": 14338,
+        "output": 722,
+        "reasoning": 331,
+        "cache_read": 70656,
+        "cache_write": 0,
+        "prompt_total": 84994
+      },
+      "assistant_messages": 6,
+      "tool_calls": 11,
+      "tools": {
+        "aiplat-graph_code_callers": 1,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 1,
+        "glob": 1,
+        "read": 5,
+        "shell": 1
+      },
+      "graph_calls": 2,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task03",
+      "condition": "graph",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "e51588 message=\"cli starting\" version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b494785ffe3mUSgRsida7hna\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Переименуй функцию apply_tax в with_tax в shop/money.py и обнови все импорты и вызовы. Старое имя удали. Проверь: .venv/bin/python -m pytest tests/test_task03.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 17.8,
+      "tokens": {
+        "input": 14085,
+        "output": 1227,
+        "reasoning": 611,
+        "cache_read": 121344,
+        "cache_write": 0,
+        "prompt_total": 135429
+      },
+      "assistant_messages": 10,
+      "tool_calls": 17,
+      "tools": {
+        "aiplat-graph_code_callers": 1,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 1,
+        "edit": 6,
+        "glob": 1,
+        "grep": 1,
+        "read": 4,
+        "shell": 2
+      },
+      "graph_calls": 2,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task03",
+      "condition": "base",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "480c82 message=\"cli starting\" version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b490051ffexjkcCcud4tNd0N\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Переименуй функцию apply_tax в with_tax в shop/money.py и обнови все импорты и вызовы. Старое имя удали. Проверь: .venv/bin/python -m pytest tests/test_task03.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 13.2,
+      "tokens": {
+        "input": 9639,
+        "output": 502,
+        "reasoning": 280,
+        "cache_read": 50944,
+        "cache_write": 0,
+        "prompt_total": 60583
+      },
+      "assistant_messages": 6,
+      "tool_calls": 5,
+      "tools": {
+        "shell": 5
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task04",
+      "condition": "base",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": " version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b48cb28ffe7MUOWamxt7f10D\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Добавь параметр tax_rate=0.2 в final_price, order_total и handle_quote (и нужные внутренние вызовы), сохранив поведение по умолчанию. Проверь: .venv/bin/python -m pytest tests/test_task04.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 21.0,
+      "tokens": {
+        "input": 11130,
+        "output": 1383,
+        "reasoning": 418,
+        "cache_read": 77568,
+        "cache_write": 0,
+        "prompt_total": 88698
+      },
+      "assistant_messages": 8,
+      "tool_calls": 10,
+      "tools": {
+        "edit": 3,
+        "shell": 7
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task04",
+      "condition": "graph",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": " version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b4877baffeI6XUR3y89AThgS\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: Добавь параметр tax_rate=0.2 в final_price, order_total и handle_quote (и нужные внутренние вызовы), сохранив поведение по умолчанию. Проверь: .venv/bin/python -m pytest tests/test_task04.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 37.5,
+      "tokens": {
+        "input": 19785,
+        "output": 1568,
+        "reasoning": 1117,
+        "cache_read": 117504,
+        "cache_write": 0,
+        "prompt_total": 137289
+      },
+      "assistant_messages": 8,
+      "tool_calls": 24,
+      "tools": {
+        "aiplat-graph_code_callers": 3,
+        "aiplat-graph_code_find_symbol": 3,
+        "aiplat-graph_code_index_status": 1,
+        "aiplat-graph_code_symbol_context": 3,
+        "edit": 3,
+        "read": 7,
+        "shell": 4
+      },
+      "graph_calls": 9,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task05",
+      "condition": "graph",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "NFO run=ae8be4f9 message=\"cli starting\" version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b47e3a9ffe0OAuhprNdpJc2b\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: В summarize_orders добавь поле max_total — максимальная сумма заказа (0.0 для пустого списка). Проверь: .venv/bin/python -m pytest tests/test_task05.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 20.4,
+      "tokens": {
+        "input": 12903,
+        "output": 743,
+        "reasoning": 325,
+        "cache_read": 127232,
+        "cache_write": 0,
+        "prompt_total": 140135
+      },
+      "assistant_messages": 11,
+      "tool_calls": 12,
+      "tools": {
+        "aiplat-graph_code_find_symbol": 1,
+        "aiplat-graph_code_index_status": 1,
+        "edit": 2,
+        "read": 5,
+        "shell": 3
+      },
+      "graph_calls": 1,
+      "graph_errors": 0,
+      "repeat": 1
+    },
+    {
+      "task": "task05",
+      "condition": "base",
+      "accepted": true,
+      "acceptance_tail": ".                                                                        [100%]\n1 passed in 0.00s\n",
+      "run_returncode": 0,
+      "run_tail": "NFO run=6dfa1f2e message=\"cli starting\" version=2.6.7 channel=latest local=false args=\"[\\\"run\\\",\\\"--session\\\",\\\"ses_d5b47927bffeej88yyhw5s6pf5\\\",\\\"--auto\\\",\\\"--model\\\",\\\"opencode-go/deepseek-v4.1-flash\\\",\\\"--agent\\\",\\\"build\\\",\\\"--format\\\",\\\"json\\\",\\\"Задача: В summarize_orders добавь поле max_total — максимальная сумма заказа (0.0 для пустого списка). Проверь: .venv/bin/python -m pytest tests/test_task05.py -q. Следуй docs/SPEC.md. Не меняй тесты. Не задавай вопросов. Ответь кратко.\\\"]\" role=cli\n",
+      "seconds": 29.7,
+      "tokens": {
+        "input": 15686,
+        "output": 1105,
+        "reasoning": 962,
+        "cache_read": 153600,
+        "cache_write": 0,
+        "prompt_total": 169286
+      },
+      "assistant_messages": 13,
+      "tool_calls": 20,
+      "tools": {
+        "edit": 2,
+        "execute": 3,
+        "execute:code_index_status": 1,
+        "execute:code_project_info": 1,
+        "read": 10,
+        "shell": 5
+      },
+      "graph_calls": 0,
+      "graph_errors": 0,
+      "repeat": 1
+    }
+  ]
+}

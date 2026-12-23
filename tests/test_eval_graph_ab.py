@@ -46,6 +46,15 @@ def test_project_config_rejects_unknown_condition():
         raise AssertionError("ожидалась ValueError")
 
 
+def test_graph_call_skips_info_tools():
+    module = _load()
+    assert module.is_graph_call("aiplat-graph_code_find_symbol") is True
+    assert module.is_graph_call("execute:code_symbol_context") is True
+    assert module.is_graph_call("aiplat-graph_code_index_status") is False
+    assert module.is_graph_call("execute:code_project_info") is False
+    assert module.is_graph_call("read") is False
+
+
 def test_aggregate_and_summary():
     module = _load()
     results = [
